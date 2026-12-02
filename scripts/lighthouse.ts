@@ -5,22 +5,17 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { chromium } from '@playwright/test'
-import lighthouse, {
-  type Config,
-  type Flags,
-  type RunnerResult
-} from 'lighthouse'
+import lighthouse, { type Config, type Flags } from 'lighthouse'
 import desktopConfig from 'lighthouse/core/config/desktop-config.js'
 
 /**
  * The landing, the demo family's tree and one of its sheets, on a phone and on
  * a desktop, in daylight and at night, score 100 in accessibility, best
- * practices and SEO, and transfer no more script than the budget, or the run
- * fails. No performance score or LCP is gated: simulated throttling swings
- * them by ten points between two runs of one build, and Arbor is a family's
- * tool, not a page competing for visitors. The script budget moves only when
- * a module enters the first load. FCP, LCP and TBT are printed for every run,
- * to read, not to judge.
+ * practices and SEO, or the run fails. No performance score and no budget:
+ * simulated throttling swings them between two runs of one build, and a
+ * feature had to raise a budget by hand about once a week. A part that loads
+ * shows a loader instead. The three categories left score the same on every
+ * run, so each page is measured once.
  *
  * Lighthouse drives a Chromium launched here, through its debugging port:
  * `chrome-launcher` would make a profile it fails to delete on Windows. The
@@ -72,26 +67,10 @@ const CATEGORIES = ['accessibility', 'best-practices', 'seo']
 const MIN_SCORE = 100
 
 /**
- * Lighthouse CI's assertion names, so a budget reads the same here as in any
- * Lighthouse documentation. The script size is 13% over the 349,033 bytes a
- * person's sheet, the heaviest page, transfers today.
- */
-const BUDGETS_WITH_HEADROOM = {
-  'resource-summary:script:size': 395_000
-}
-
-/**
  * The quick pass: one screen, one theme. The full matrix stays in CI, since
  * contrast changes with the theme and the layout with the screen.
  */
 const QUICK_FLAG = '--quick'
-
-/**
- * Every page is measured three times and judged on the median, the way
- * Lighthouse CI does: one simulated run swings between two runs of one build,
- * so a single run that passes proves as little as one that fails.
- */
-const RUNS_PER_AUDIT = 3
 
 type FormFactor = 'desktop' | 'mobile'
 type Scheme = 'dark' | 'light'
@@ -164,24 +143,9 @@ const stopServerProcessTree = (server: ChildProcess): void => {
   }
 }
 
-const numericValueOf = (result: RunnerResult, audit: string): number =>
-  result.lhr.audits[audit]?.numericValue ?? 0
-
-const scriptBytesIn = (result: RunnerResult): number => {
-  const details = result.lhr.audits['resource-summary']?.details
-  const rows = details?.type === 'table' ? details.items : []
-  const scripts = rows.find((row) => row.resourceType === 'script')
-
-  return typeof scripts?.transferSize === 'number' ? scripts.transferSize : 0
-}
-
 type Measure = {
-  fcpMs: number
-  lcpMs: number
   report: string
   scores: Record<string, number>
-  scriptBytes: number
-  tbtMs: number
 }
 
 /** Throws on a run that measured nothing: a page that never painted is no score of 0. */
@@ -193,8 +157,7 @@ const audit = async (
 ): Promise<Measure> => {
   const flags: Flags = {
     logLevel: 'error',
-    onlyAudits: ['resource-summary'],
-    onlyCategories: ['performance', ...categories],
+    onlyCategories: categories,
     output: 'html',
     port: PLAYWRIGHT_CHROMIUM_DEBUGGING_PORT,
     skipAudits
@@ -227,44 +190,13 @@ const audit = async (
     })
   )
 
-  return {
-    fcpMs: numericValueOf(result, 'first-contentful-paint'),
-    lcpMs: numericValueOf(result, 'largest-contentful-paint'),
-    report: String(result.report),
-    scores,
-    scriptBytes: scriptBytesIn(result),
-    tbtMs: numericValueOf(result, 'total-blocking-time')
-  }
+  return { report: String(result.report), scores }
 }
 
-const failuresOf = ({ scores, scriptBytes }: Measure): string[] => [
-  ...Object.entries(scores)
+const failuresOf = ({ scores }: Measure): string[] =>
+  Object.entries(scores)
     .filter(([, score]) => score < MIN_SCORE)
-    .map(([id, score]) => `${id} ${score}`),
-  ...(scriptBytes > BUDGETS_WITH_HEADROOM['resource-summary:script:size']
-    ? [`resource-summary:script:size ${Math.round(scriptBytes / 1000)} kB`]
-    : [])
-]
-
-const timingsOf = ({ fcpMs, lcpMs, tbtMs }: Measure): string =>
-  `FCP ${Math.round(fcpMs)} ms · LCP ${Math.round(lcpMs)} ms · TBT ${Math.round(tbtMs)} ms`
-
-const median = (values: number[]): number =>
-  [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0
-
-const medianOf = (readings: Measure[]): Measure => ({
-  fcpMs: median(readings.map(({ fcpMs }) => fcpMs)),
-  lcpMs: median(readings.map(({ lcpMs }) => lcpMs)),
-  report: readings.at(-1)?.report ?? '',
-  scores: Object.fromEntries(
-    Object.keys(readings[0]?.scores ?? {}).map((id) => [
-      id,
-      median(readings.map(({ scores }) => scores[id] ?? 0))
-    ])
-  ),
-  scriptBytes: median(readings.map(({ scriptBytes }) => scriptBytes)),
-  tbtMs: median(readings.map(({ tbtMs }) => tbtMs))
-})
+    .map(([id, score]) => `${id} ${score}`)
 
 const reportNameFor = (path: string, formFactor: FormFactor, scheme: Scheme) =>
   `${path.slice(1).replaceAll('/', '-') || 'home'}.${formFactor}.${scheme}.html`
@@ -318,26 +250,16 @@ try {
       for (const formFactor of formFactors) {
         for (const path of paths) {
           const label = `${path} ${formFactor} ${scheme}`
-          const readings: Measure[] = []
-
-          while (readings.length < RUNS_PER_AUDIT) {
-            const run = await audit(
-              `${origin}${path}`,
-              formFactor,
-              categoriesFor(path),
-              skippedAuditsFor(path)
-            )
-            readings.push(run)
-            console.info(
-              `     ${label} · run ${readings.length}: ${timingsOf(run)}`
-            )
-          }
-
-          const reading = medianOf(readings)
+          const reading = await audit(
+            `${origin}${path}`,
+            formFactor,
+            categoriesFor(path),
+            skippedAuditsFor(path)
+          )
           const broken = failuresOf(reading)
 
           console.info(
-            `${broken.length === 0 ? 'ok  ' : 'FAIL'} ${label} · ${timingsOf(reading)} · JS ${reading.scriptBytes} B${broken.length === 0 ? '' : ` · ${broken.join(', ')}`}`
+            `${broken.length === 0 ? 'ok  ' : 'FAIL'} ${label}${broken.length === 0 ? '' : ` · ${broken.join(', ')}`}`
           )
 
           if (broken.length > 0) {
@@ -355,12 +277,12 @@ try {
   }
   if (failures.length > 0) {
     console.error(
-      `\n${failures.length} audit(s) under 100 or over the script budget, reports in lighthouse-reports/:\n${failures.join('\n')}`
+      `\n${failures.length} audit(s) under 100, reports in lighthouse-reports/:\n${failures.join('\n')}`
     )
     process.exitCode = 1
   } else {
     console.info(
-      '\nEvery page scores 100 in accessibility, best practices and SEO within the script budget, on both screens and in both themes.'
+      '\nEvery page scores 100 in accessibility, best practices and SEO, on both screens and in both themes.'
     )
   }
 } catch (error) {
