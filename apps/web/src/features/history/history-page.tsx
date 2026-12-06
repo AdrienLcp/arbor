@@ -135,7 +135,7 @@ export const HistoryPage: React.FC = () => {
           </div>
         </div>
         {log.status === 'loading' ? (
-          <ViewTransition default='none' exit='auto'>
+          <ViewTransition default='none' exit='fade-leave'>
             <Skeleton
               className='history-days-skeleton'
               label={translate('history.loading')}
@@ -158,7 +158,7 @@ export const HistoryPage: React.FC = () => {
           </p>
         ) : null}
         {log.status === 'loaded' ? (
-          <ViewTransition default='none' enter='auto'>
+          <ViewTransition default='none' enter='fade-reveal'>
             {days.map(({ dayKey, runs }) => (
               <section
                 aria-labelledby={`${titleId}-${dayKey}`}

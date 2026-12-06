@@ -148,14 +148,14 @@ export const BinPage: React.FC = () => {
                 <li className='bin-person' key={id}>
                   <PersonLine isMe={false} listed={listed} />
                   {isLogOnItsWay ? (
-                    <ViewTransition default='none' exit='auto'>
+                    <ViewTransition default='none' exit='fade-leave'>
                       <p className='bin-person-when'>
                         <Bone className='line bin-when-bone' />
                       </p>
                     </ViewTransition>
                   ) : null}
                   {when === null ? null : (
-                    <ViewTransition default='none' enter='auto'>
+                    <ViewTransition default='none' enter='fade-reveal'>
                       <p className='bin-person-when'>{when}</p>
                     </ViewTransition>
                   )}

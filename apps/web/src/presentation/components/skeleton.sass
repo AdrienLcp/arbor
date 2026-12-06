@@ -1,24 +1,19 @@
 @use '@adrienlcp/styles/skeleton'
 
 @layer components
-  .skeleton.after-a-beat
-    @include skeleton.after-a-beat
+  .skeleton
+    @include skeleton.shrinks
 
-  // A paragraph's lines ask for their width without forcing it: the boxes around them shrink to the screen as text would.
-  :where(.skeleton *)
-    min-width: 0
+    &.after-a-beat
+      @include skeleton.after-a-beat
 
   .bone
     @include skeleton.bone
     display: block
 
-    // One line of the text it stands in: a letter's height, centred in the line's.
     // A paragraph's width whether or not its box stretches; a narrower bone says its own.
     &.line
-      height: 0.75em
-      margin-block: calc((1lh - 0.75em) / 2)
-      max-width: 100%
-      width: 32em
+      @include skeleton.line(32em)
 
       &.ending
         width: 65%

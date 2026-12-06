@@ -1,5 +1,6 @@
 @use '@adrienlcp/styles/reset.css'
 @use '@adrienlcp/styles/reduced-motion.css'
+@use '@adrienlcp/styles/skeleton'
 @use '@adrienlcp/theme-preference/color-scheme.css'
 @use 'tokens'
 @use 'focus'
@@ -7,6 +8,9 @@
 @use 'generations'
 @use 'layout'
 @use 'typography'
+
+// The page arriving fades in over the one leaving, which fades only once covered.
+@include skeleton.view-transitions
 
 @layer base
   @include focus.ring-focusables

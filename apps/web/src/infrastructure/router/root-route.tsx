@@ -1,6 +1,10 @@
-import { AriaRouterProvider } from '@adrienlcp/react-router'
+import {
+  AriaRouterProvider,
+  NavigationStage,
+  useSlowNavigation
+} from '@adrienlcp/react-router'
 import type React from 'react'
-import { useEffect, useRef, useState, ViewTransition } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 
 import { markAppHydrated } from '@/infrastructure/browser'
@@ -8,7 +12,7 @@ import { focusMain } from '@/presentation/components/main'
 import { PageCameThroughSkeleton } from '@/presentation/components/skeleton'
 import { SiteFooter } from '@/presentation/site-footer'
 
-import { pageUnderneath, usePathOnItsWay } from './navigation'
+import { pageUnderneath } from './navigation'
 import { PageSkeleton } from './page-skeleton'
 
 /** A full load starts at the top on its own; a client-side navigation leaves focus on the link that started it. */
@@ -25,25 +29,30 @@ const useFocusMainOnNavigation = (pathname: string): void => {
   }, [pathname])
 }
 
-/** The layout every page sits in: client-side links, a cross-fade between pages and the skeletons of pages on their way, the footer, focus and scroll. */
-export const RootRoute: React.FC = () => {
-  const { pathname } = useLocation()
-  const pathOnItsWay = usePathOnItsWay()
-  useFocusMainOnNavigation(pathname)
+/** Whether the page on screen took the place of its own skeleton, which `NavigationStage` drew for it. */
+const useCameThroughSkeleton = (pathname: string): boolean => {
+  const slow = useSlowNavigation()
   const page = pageUnderneath(pathname)
-  const pageOnItsWay =
-    pathOnItsWay === null ? null : pageUnderneath(pathOnItsWay)
-  const isWaitingForPage = pageOnItsWay !== null && pageOnItsWay !== page
+  const coming = slow === null ? null : pageUnderneath(slow.pathname)
   // The first page always stood as a skeleton while the app loaded.
   const [arrival, setArrival] = useState({ page, viaSkeleton: true })
 
-  if (isWaitingForPage) {
-    if (arrival.page !== pageOnItsWay || !arrival.viaSkeleton) {
-      setArrival({ page: pageOnItsWay, viaSkeleton: true })
+  if (coming !== null && coming !== page) {
+    if (arrival.page !== coming || !arrival.viaSkeleton) {
+      setArrival({ page: coming, viaSkeleton: true })
     }
   } else if (arrival.page !== page) {
     setArrival({ page, viaSkeleton: false })
   }
+
+  return arrival.viaSkeleton
+}
+
+/** The layout every page sits in: client-side links, a cross-fade between pages and the skeletons of pages on their way, the footer, focus and scroll. */
+export const RootRoute: React.FC = () => {
+  const { pathname } = useLocation()
+  useFocusMainOnNavigation(pathname)
+  const cameThroughSkeleton = useCameThroughSkeleton(pathname)
 
   useEffect(() => {
     markAppHydrated()
@@ -51,20 +60,16 @@ export const RootRoute: React.FC = () => {
 
   return (
     <AriaRouterProvider>
-      <ViewTransition
-        default='none'
-        enter='auto'
-        exit='auto'
-        key={isWaitingForPage ? `${pageOnItsWay}:skeleton` : page}
-      >
-        {isWaitingForPage ? (
-          <PageSkeleton hasWaitedABeat pathname={pathOnItsWay ?? page} />
-        ) : (
-          <PageCameThroughSkeleton value={arrival.viaSkeleton}>
-            <Outlet />
-          </PageCameThroughSkeleton>
+      <NavigationStage
+        pageOf={pageUnderneath}
+        skeletonOf={(location) => (
+          <PageSkeleton hasWaitedABeat pathname={location.pathname} />
         )}
-      </ViewTransition>
+      >
+        <PageCameThroughSkeleton value={cameThroughSkeleton}>
+          <Outlet />
+        </PageCameThroughSkeleton>
+      </NavigationStage>
       <SiteFooter />
       <ScrollRestoration />
     </AriaRouterProvider>

@@ -279,7 +279,7 @@ export const PrintTreePage: React.FC = () => {
               <FailureNotice>{translate('print.fontsFailed')}</FailureNotice>
             ) : null}
             {fonts.kind === 'loading' ? (
-              <ViewTransition default='none' exit='auto'>
+              <ViewTransition default='none' exit='fade-leave'>
                 <Skeleton
                   className='print-result-skeleton'
                   label={translate('print.loading')}
@@ -291,7 +291,7 @@ export const PrintTreePage: React.FC = () => {
               </ViewTransition>
             ) : null}
             {fonts.kind === 'ready' ? (
-              <ViewTransition default='none' enter='auto'>
+              <ViewTransition default='none' enter='fade-reveal'>
                 <div
                   className='print-tree-preview'
                   style={{

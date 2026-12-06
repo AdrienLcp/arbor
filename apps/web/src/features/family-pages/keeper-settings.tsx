@@ -27,7 +27,7 @@ const OverviewSettings: React.FC<{ onChanged: () => void }> = ({
 
   if (overview === 'loading') {
     return (
-      <ViewTransition default='none' exit='auto'>
+      <ViewTransition default='none' exit='fade-leave'>
         <Skeleton
           className='settings-overview-skeleton'
           label={translate('familySettings.loading')}
@@ -43,7 +43,7 @@ const OverviewSettings: React.FC<{ onChanged: () => void }> = ({
   }
 
   return (
-    <ViewTransition default='none' enter='auto'>
+    <ViewTransition default='none' enter='fade-reveal'>
       <ReaderLinkSettings keys={overview.keys} onChanged={onChanged} />
       <StorageUsageSettings usage={overview.usage} />
     </ViewTransition>

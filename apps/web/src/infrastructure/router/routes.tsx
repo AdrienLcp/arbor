@@ -116,7 +116,7 @@ const RouteFallback: React.FC = () => {
   const { pathname } = useLocation()
 
   return (
-    <ViewTransition default='none' exit='auto'>
+    <ViewTransition default='none' exit='fade-leave'>
       <PageSkeleton pathname={pathname} />
     </ViewTransition>
   )

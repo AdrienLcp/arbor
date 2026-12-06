@@ -2,8 +2,6 @@ import { composeClassName } from '@adrienlcp/react-aria'
 import type React from 'react'
 import { Link as AriaLink, type LinkProps } from 'react-aria-components'
 
-import { useIsOnItsWayTo } from '@/infrastructure/router/navigation'
-
 import type { ButtonVariant } from './button-variant'
 
 import './button.sass'
@@ -20,19 +18,14 @@ export const ButtonLink: React.FC<ButtonLinkProps> = ({
   isBlock = false,
   variant = 'primary',
   ...props
-}) => {
-  const isOnItsWay = useIsOnItsWayTo(props.href)
-
-  return (
-    <AriaLink
-      {...props}
-      className={composeClassName(
-        className,
-        'button',
-        variant,
-        isBlock && 'block'
-      )}
-      data-pending={isOnItsWay || undefined}
-    />
-  )
-}
+}) => (
+  <AriaLink
+    {...props}
+    className={composeClassName(
+      className,
+      'button',
+      variant,
+      isBlock && 'block'
+    )}
+  />
+)

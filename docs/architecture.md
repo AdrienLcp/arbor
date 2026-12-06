@@ -198,9 +198,13 @@ Built in step 07, closed 2026-10-08.
   encode WebP), recorded with `photo.create`, then its files go up in the
   save's `afterRecording` step. A failed upload records the photo's
   withdrawal, so the log never points at files that do not exist.
-- **View transitions:** the root `ViewTransition` is keyed by
-  `pageUnderneath(pathname)`, not the pathname, so opening a sheet does not
-  replay the tree's entrance. Sheet-to-sheet moves replace history, so the
+- **View transitions:** the root route's `NavigationStage`
+  (`@adrienlcp/react-router`) takes `pageUnderneath` as `pageOf`, so opening a
+  sheet does not replay the tree's entrance, and draws a page's skeleton once
+  its navigation outlasts a beat. Every page swap and every skeleton swapped
+  in place uses the brick's `fade-reveal` / `fade-leave` names, styled once by
+  `skeleton.view-transitions` in `globals.sass`; a pending link is the
+  `data-pending` that `AriaRouterProvider` marks on its `<a>`. Sheet-to-sheet moves replace history, so the
   sheet's Back closes it. Sheet rows never morph (`isMorphing={false}`): a
   name shared with the tree under them would collide.
 - The running Vite dev server caches a failed Sass `@use`: a partial created

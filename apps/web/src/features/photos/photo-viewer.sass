@@ -1,5 +1,4 @@
 @use '@adrienlcp/styles/skeleton'
-@use '../../presentation/styles/arrival'
 @use '../../presentation/styles/typography'
 
 @layer components
@@ -23,7 +22,7 @@
       @include skeleton.bone(var(--radius-sticker))
 
     .photo-viewer-image
-      @include arrival.fades-in
+      @include skeleton.fades-in
       display: block
       max-height: 60dvh
       max-width: 100%
