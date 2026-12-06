@@ -1,6 +1,7 @@
+import { WAITING_STATUS_DELAY_MS } from '@adrienlcp/react'
 import { ignoreSupersededNavigation } from '@adrienlcp/react-router'
 import type React from 'react'
-import { createElement } from 'react'
+import { createElement, startTransition, useEffect, useState } from 'react'
 import {
   generatePath,
   matchPath,
@@ -9,6 +10,7 @@ import {
   useLoaderData,
   useLocation,
   useNavigate,
+  useNavigation,
   useOutlet,
   useRevalidator,
   useRouteLoaderData,
@@ -190,6 +192,41 @@ export const useNavigateTo = (): ((
       ignoreSupersededNavigation
     )
   }
+}
+
+/**
+ * The address a navigation is taking the visitor to, once it has lasted a
+ * beat; `null` until then, and when nothing is on its way. Under a beat the
+ * page being left stays as it is.
+ */
+export const usePathOnItsWay = (): string | null => {
+  const { location } = useNavigation()
+  const [lateKey, setLateKey] = useState<string | null>(null)
+  const pendingKey = location?.key ?? null
+
+  useEffect(() => {
+    if (pendingKey === null) return
+    const timer = setTimeout(
+      () => startTransition(() => setLateKey(pendingKey)),
+      WAITING_STATUS_DELAY_MS
+    )
+    return () => clearTimeout(timer)
+  }, [pendingKey])
+
+  return location !== undefined && lateKey === pendingKey
+    ? location.pathname
+    : null
+}
+
+/** Whether a press on a link to `href` started the navigation still on its way. */
+export const useIsOnItsWayTo = (href: string | undefined): boolean => {
+  const { location } = useNavigation()
+
+  return (
+    href !== undefined &&
+    location !== undefined &&
+    `${location.pathname}${location.search}` === href
+  )
 }
 
 /** What the page that sent the visitor here told it, `null` when it was opened from its address. */

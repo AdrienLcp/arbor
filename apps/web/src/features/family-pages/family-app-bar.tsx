@@ -8,6 +8,8 @@ import {
   Popover
 } from 'react-aria-components'
 
+import type { FamilyId, Role } from '@arbor/protocol/access'
+
 import {
   familyBinPathFor,
   familyHistoryPathFor,
@@ -34,7 +36,7 @@ import { useOpenFamily } from './family-loader'
 
 import './family-app-bar.sass'
 
-type BarAction = {
+export type BarAction = {
   href: string
   Icon: React.FC<React.SVGProps<SVGSVGElement>>
   /** Folded into the "More" menu on a phone, so the family's name keeps its width. */
@@ -42,18 +44,16 @@ type BarAction = {
   key: 'bin' | 'history' | 'print' | 'settings' | 'share'
 }
 
-type FamilyAppBarProps = {
-  /** Sections the page folds into the phone's "More" menu, above the bar's own: the tree's view and who the visitor is. */
-  menuSections?: React.ReactNode
-}
-
-/** The bar over every page of an open family: its name, back to its tree, what changed and the bin, and the ways to share and set it up. On a phone, "More" also holds the legal notice. */
-export const FamilyAppBar: React.FC<FamilyAppBarProps> = ({ menuSections }) => {
-  const translate = useTranslate()
-  const { family, familyId } = useOpenFamily()
-
+/** The pages the bar leads to: what changed and the bin only for whoever may edit. */
+export const barActionsFor = ({
+  familyId,
+  role
+}: {
+  familyId: FamilyId
+  role: Role
+}): readonly BarAction[] => {
   const editorActions: readonly BarAction[] =
-    family.role === 'reader'
+    role === 'reader'
       ? []
       : [
           {
@@ -69,7 +69,7 @@ export const FamilyAppBar: React.FC<FamilyAppBarProps> = ({ menuSections }) => {
             key: 'bin'
           }
         ]
-  const actions: readonly BarAction[] = [
+  return [
     ...editorActions,
     {
       href: familySharePathFor(familyId),
@@ -90,6 +90,19 @@ export const FamilyAppBar: React.FC<FamilyAppBarProps> = ({ menuSections }) => {
       key: 'settings'
     }
   ]
+}
+
+type FamilyAppBarProps = {
+  /** Sections the page folds into the phone's "More" menu, above the bar's own: the tree's view and who the visitor is. */
+  menuSections?: React.ReactNode
+}
+
+/** The bar over every page of an open family: its name, back to its tree, what changed and the bin, and the ways to share and set it up. On a phone, "More" also holds the legal notice. */
+export const FamilyAppBar: React.FC<FamilyAppBarProps> = ({ menuSections }) => {
+  const translate = useTranslate()
+  const { family, familyId } = useOpenFamily()
+
+  const actions = barActionsFor({ familyId, role: family.role })
   const foldedActions = actions.filter((action) => action.isFoldedOnPhone)
 
   return (

@@ -1,0 +1,34 @@
+@use '@adrienlcp/styles/skeleton'
+
+@layer components
+  .skeleton.after-a-beat
+    @include skeleton.after-a-beat
+
+  // A paragraph's lines ask for their width without forcing it: the boxes around them shrink to the screen as text would.
+  :where(.skeleton *)
+    min-width: 0
+
+  .bone
+    @include skeleton.bone
+    display: block
+
+    // One line of the text it stands in: a letter's height, centred in the line's.
+    // A paragraph's width whether or not its box stretches; a narrower bone says its own.
+    &.line
+      height: 0.75em
+      margin-block: calc((1lh - 0.75em) / 2)
+      max-width: 100%
+      width: 32em
+
+      &.ending
+        width: 65%
+
+    &.field-box
+      border-radius: var(--radius-frame)
+      min-height: calc(var(--control-height) + var(--space-xs))
+
+  // A screen's skeleton takes the page's place in the column under the address bar, the footer kept at the foot.
+  .page-skeleton
+    display: flex
+    flex: 1 0 auto
+    flex-direction: column

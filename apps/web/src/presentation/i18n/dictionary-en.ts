@@ -112,6 +112,7 @@ export const EN_DICTIONARY = defineDictionary({
     failed:
       'That did not work. Check your Internet connection, then try again.',
     home: 'Back to the home page',
+    loading: 'Loading…',
     openTree: 'Open the tree',
     unnamedPerson: 'No name',
     unnamedTree: 'Unnamed tree'

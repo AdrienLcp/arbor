@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 
 import type { ChangeLogEntry } from '@arbor/protocol/change-log'
 
@@ -48,7 +48,8 @@ export const useChangeLog = ({
       return { entries, status: 'loaded' }
     }
     void readSince().then((read) => {
-      if (!controller.signal.aborted) setLog(read)
+      // A transition, so the skeleton cross-fades into the days it stood for.
+      if (!controller.signal.aborted) startTransition(() => setLog(read))
     })
     return () => controller.abort()
   }, [familyId, isWanted, key, log, response.revision])

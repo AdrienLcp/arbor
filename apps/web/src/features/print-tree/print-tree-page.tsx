@@ -1,5 +1,11 @@
 import type React from 'react'
-import { useEffect, useRef, useState } from 'react'
+import {
+  startTransition,
+  useEffect,
+  useRef,
+  useState,
+  ViewTransition
+} from 'react'
 
 import { familyLinkFor } from '@arbor/protocol/family-link'
 
@@ -32,6 +38,7 @@ import { Button } from '@/presentation/components/button'
 import { FailureNotice } from '@/presentation/components/failure-notice'
 import { DownloadIcon } from '@/presentation/components/icons'
 import { Main } from '@/presentation/components/main'
+import { Skeleton } from '@/presentation/components/skeleton'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
@@ -47,6 +54,7 @@ import {
   type PrintScope
 } from './print-scope'
 import { PrintSheet } from './print-sheet'
+import { PrintResultSkeleton } from './print-tree-page-skeleton'
 import { PRINT_VOICES } from './print-voices'
 import { usePrintPortraits } from './use-print-portraits'
 
@@ -80,10 +88,13 @@ const usePrintFonts = (): Fonts => {
     void loadPrintFonts(Object.values(PRINT_VOICES), controller.signal).then(
       (loaded) => {
         if (controller.signal.aborted) return
-        setFonts(
-          loaded.status === 'success'
-            ? { fonts: loaded.data, kind: 'ready' }
-            : { kind: 'failed' }
+        // A transition, so the skeleton cross-fades into the sheet it stood for.
+        startTransition(() =>
+          setFonts(
+            loaded.status === 'success'
+              ? { fonts: loaded.data, kind: 'ready' }
+              : { kind: 'failed' }
+          )
         )
       }
     )
@@ -268,10 +279,19 @@ export const PrintTreePage: React.FC = () => {
               <FailureNotice>{translate('print.fontsFailed')}</FailureNotice>
             ) : null}
             {fonts.kind === 'loading' ? (
-              <p className='print-tree-loading'>{translate('print.loading')}</p>
+              <ViewTransition default='none' exit='auto'>
+                <Skeleton
+                  className='print-result-skeleton'
+                  label={translate('print.loading')}
+                >
+                  <PrintResultSkeleton
+                    sheetRatio={plan.drawing.width / plan.drawing.height}
+                  />
+                </Skeleton>
+              </ViewTransition>
             ) : null}
             {fonts.kind === 'ready' ? (
-              <>
+              <ViewTransition default='none' enter='auto'>
                 <div
                   className='print-tree-preview'
                   style={{
@@ -339,7 +359,7 @@ export const PrintTreePage: React.FC = () => {
                     {translate('print.share.failed')}
                   </FailureNotice>
                 ) : null}
-              </>
+              </ViewTransition>
             ) : null}
           </div>
         </div>

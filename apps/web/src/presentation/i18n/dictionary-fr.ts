@@ -113,6 +113,7 @@ export const FR_DICTIONARY = defineDictionary({
     failed:
       'Ça n’a pas marché. Vérifiez votre connexion à Internet, puis réessayez.',
     home: 'Revenir à l’accueil',
+    loading: 'Chargement…',
     openTree: 'Ouvrir l’arbre',
     unnamedPerson: 'Sans nom',
     unnamedTree: 'Arbre sans nom'

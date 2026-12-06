@@ -1,5 +1,5 @@
 import type React from 'react'
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState, ViewTransition } from 'react'
 
 import type { ChangeLogEntry } from '@arbor/protocol/change-log'
 
@@ -21,12 +21,14 @@ import { ButtonLink } from '@/presentation/components/button-link'
 import { FailureNotice } from '@/presentation/components/failure-notice'
 import { BinIcon, HistoryIcon } from '@/presentation/components/icons'
 import { Main } from '@/presentation/components/main'
+import { Skeleton } from '@/presentation/components/skeleton'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { useLocale, useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { namesInLog, storiesOf } from './entry-story'
 import { historyDays } from './history-days'
 import { HistoryEntry, type TakenBackBy } from './history-entry'
+import { HistoryDaysSkeleton } from './history-page-skeleton'
 import { HistoryRun } from './history-run'
 import { ofName } from './of-name'
 import { RestoreDialog } from './restore-dialog'
@@ -133,9 +135,14 @@ export const HistoryPage: React.FC = () => {
           </div>
         </div>
         {log.status === 'loading' ? (
-          <p className='history-status' role='status'>
-            {translate('history.loading')}
-          </p>
+          <ViewTransition default='none' exit='auto'>
+            <Skeleton
+              className='history-days-skeleton'
+              label={translate('history.loading')}
+            >
+              <HistoryDaysSkeleton />
+            </Skeleton>
+          </ViewTransition>
         ) : null}
         {log.status === 'failed' ? (
           <div className='history-status'>
@@ -150,58 +157,62 @@ export const HistoryPage: React.FC = () => {
             {translate('history.nothingForPerson')}
           </p>
         ) : null}
-        {days.map(({ dayKey, runs }) => (
-          <section
-            aria-labelledby={`${titleId}-${dayKey}`}
-            className='history-day'
-            key={dayKey}
-          >
-            <h2 className='history-day-title' id={`${titleId}-${dayKey}`}>
-              {clock.dayLabelOf(dayKey)}
-            </h2>
-            <ol className='history-runs'>
-              {runs.map((run) => {
-                const undoable = run.entries.filter(canUndo)
-                return (
-                  <HistoryRun
-                    authorFace={
-                      run.author.kind === 'person'
-                        ? faces.get(run.author.personId)
-                        : undefined
-                    }
-                    authorName={authorName(run.author)}
-                    key={run.entries[0]?.revision}
-                    onUndoAll={() =>
-                      setChoosing(undoable.map(({ revision }) => revision))
-                    }
-                    undoableCount={undoable.length}
-                  >
-                    {run.entries.map((entry) => (
-                      <HistoryEntry
-                        entry={entry}
-                        key={entry.revision}
-                        lines={stories.get(entry.revision)?.lines ?? []}
-                        onRestore={
-                          canRestore(entry)
-                            ? () => setRestoringTo(entry.revision)
-                            : null
+        {log.status === 'loaded' ? (
+          <ViewTransition default='none' enter='auto'>
+            {days.map(({ dayKey, runs }) => (
+              <section
+                aria-labelledby={`${titleId}-${dayKey}`}
+                className='history-day'
+                key={dayKey}
+              >
+                <h2 className='history-day-title' id={`${titleId}-${dayKey}`}>
+                  {clock.dayLabelOf(dayKey)}
+                </h2>
+                <ol className='history-runs'>
+                  {runs.map((run) => {
+                    const undoable = run.entries.filter(canUndo)
+                    return (
+                      <HistoryRun
+                        authorFace={
+                          run.author.kind === 'person'
+                            ? faces.get(run.author.personId)
+                            : undefined
                         }
-                        onUndo={
-                          canUndo(entry)
-                            ? () => setChoosing([entry.revision])
-                            : null
+                        authorName={authorName(run.author)}
+                        key={run.entries[0]?.revision}
+                        onUndoAll={() =>
+                          setChoosing(undoable.map(({ revision }) => revision))
                         }
-                        takenBackBy={takenBackBy(entry)}
-                        time={clock.timeOf(entry.at)}
-                        wordLine={wordLine}
-                      />
-                    ))}
-                  </HistoryRun>
-                )
-              })}
-            </ol>
-          </section>
-        ))}
+                        undoableCount={undoable.length}
+                      >
+                        {run.entries.map((entry) => (
+                          <HistoryEntry
+                            entry={entry}
+                            key={entry.revision}
+                            lines={stories.get(entry.revision)?.lines ?? []}
+                            onRestore={
+                              canRestore(entry)
+                                ? () => setRestoringTo(entry.revision)
+                                : null
+                            }
+                            onUndo={
+                              canUndo(entry)
+                                ? () => setChoosing([entry.revision])
+                                : null
+                            }
+                            takenBackBy={takenBackBy(entry)}
+                            time={clock.timeOf(entry.at)}
+                            wordLine={wordLine}
+                          />
+                        ))}
+                      </HistoryRun>
+                    )
+                  })}
+                </ol>
+              </section>
+            ))}
+          </ViewTransition>
+        ) : null}
         <UndoDialog
           clock={clock}
           entries={entries}

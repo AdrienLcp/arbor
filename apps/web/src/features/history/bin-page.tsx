@@ -1,5 +1,5 @@
 import type React from 'react'
-import { useId, useState } from 'react'
+import { useId, useState, ViewTransition } from 'react'
 
 import type { EntityId } from '@arbor/protocol/entity-id'
 
@@ -26,6 +26,7 @@ import { Button } from '@/presentation/components/button'
 import { ButtonLink } from '@/presentation/components/button-link'
 import { HistoryIcon, UnbinIcon } from '@/presentation/components/icons'
 import { Main } from '@/presentation/components/main'
+import { Bone } from '@/presentation/components/skeleton'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 import { useWordList } from '@/presentation/i18n/word-list'
@@ -34,6 +35,7 @@ import { useChangeLog } from './use-change-log'
 import { useEntryClock } from './use-entry-clock'
 
 import './bin-page.sass'
+import './bin-page-skeleton.sass'
 
 type Restored = { name: string; personId: EntityId }
 
@@ -45,6 +47,7 @@ export const BinPage: React.FC = () => {
   const { family: response, familyId } = useOpenFamily()
   const isReader = response.role === 'reader'
   const { log } = useChangeLog({ isWanted: !isReader })
+  const isLogOnItsWay = !isReader && log.status === 'loading'
   const clock = useEntryClock()
   const authorName = useAuthorName()
   const edit = useFamilyEdit()
@@ -144,8 +147,17 @@ export const BinPage: React.FC = () => {
               return (
                 <li className='bin-person' key={id}>
                   <PersonLine isMe={false} listed={listed} />
+                  {isLogOnItsWay ? (
+                    <ViewTransition default='none' exit='auto'>
+                      <p className='bin-person-when'>
+                        <Bone className='line bin-when-bone' />
+                      </p>
+                    </ViewTransition>
+                  ) : null}
                   {when === null ? null : (
-                    <p className='bin-person-when'>{when}</p>
+                    <ViewTransition default='none' enter='auto'>
+                      <p className='bin-person-when'>{when}</p>
+                    </ViewTransition>
                   )}
                   {links.length === 0 ? null : (
                     <div className='bin-person-links'>

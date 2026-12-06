@@ -15,7 +15,7 @@
     padding: 0 var(--space-xl)
     text-align: center
     text-decoration: none
-    transition: translate var(--transition-fast) var(--ease-out), box-shadow var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out)
+    transition: translate var(--transition-fast) var(--ease-out), box-shadow var(--transition-fast) var(--ease-out), background-color var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out)
 
     svg
       flex: none
@@ -29,8 +29,10 @@
       cursor: not-allowed
       opacity: 0.5
 
+    // Pressed and waiting on what it started: dimmed at once, so a press on a phone shows it was taken.
     &[data-pending]
       cursor: progress
+      opacity: 0.7
 
     &.primary,
     &.cover

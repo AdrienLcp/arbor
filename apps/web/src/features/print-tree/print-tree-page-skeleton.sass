@@ -1,0 +1,14 @@
+@layer components
+  .print-tree-page
+    // The sheet's paper still blank: as wide as the preview, as tall as its shape makes it.
+    .print-preview-bone
+      aspect-ratio: var(--sheet-ratio)
+      border-radius: 0
+      color: var(--ink)
+
+  // Stands where the sheet and its press will, laid out as they are.
+  .print-tree-result .print-result-skeleton
+    display: grid
+    gap: var(--space-l)
+    justify-items: start
+    justify-self: stretch

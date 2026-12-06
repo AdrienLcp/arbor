@@ -1,13 +1,15 @@
 import type React from 'react'
-import { useId, useState } from 'react'
+import { useId, useState, ViewTransition } from 'react'
 
 import { DeleteFamilySettings } from '@/features/family-deletion/delete-family-settings'
 import { FailureNotice } from '@/presentation/components/failure-notice'
+import { Skeleton } from '@/presentation/components/skeleton'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { FamilyLinkSettings } from './family-link-settings'
 import { useOpenFamily } from './family-loader'
 import { FamilyNameSettings } from './family-name-settings'
+import { KeeperOverviewSkeleton } from './family-settings-page-skeleton'
 import { NewKeeperSettings } from './new-keeper-settings'
 import { ReaderLinkSettings } from './reader-link-settings'
 import { StorageUsageSettings } from './storage-usage-settings'
@@ -25,9 +27,14 @@ const OverviewSettings: React.FC<{ onChanged: () => void }> = ({
 
   if (overview === 'loading') {
     return (
-      <p className='settings-item-body' role='status'>
-        {translate('familySettings.loading')}
-      </p>
+      <ViewTransition default='none' exit='auto'>
+        <Skeleton
+          className='settings-overview-skeleton'
+          label={translate('familySettings.loading')}
+        >
+          <KeeperOverviewSkeleton />
+        </Skeleton>
+      </ViewTransition>
     )
   }
 
@@ -36,10 +43,10 @@ const OverviewSettings: React.FC<{ onChanged: () => void }> = ({
   }
 
   return (
-    <>
+    <ViewTransition default='none' enter='auto'>
       <ReaderLinkSettings keys={overview.keys} onChanged={onChanged} />
       <StorageUsageSettings usage={overview.usage} />
-    </>
+    </ViewTransition>
   )
 }
 

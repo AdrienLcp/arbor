@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 
 import type { AccessKey, FamilyId, KeyView } from '@arbor/protocol/access'
 import type { StorageUsage } from '@arbor/protocol/routes'
@@ -37,10 +37,13 @@ export const useKeeperOverview = ({
         return
       }
 
-      setOverview(
-        keys.status === 'success' && usage.status === 'success'
-          ? { keys: keys.data, usage: usage.data }
-          : 'failed'
+      // A transition, so the skeleton cross-fades into the settings it stood for.
+      startTransition(() =>
+        setOverview(
+          keys.status === 'success' && usage.status === 'success'
+            ? { keys: keys.data, usage: usage.data }
+            : 'failed'
+        )
       )
     }
 

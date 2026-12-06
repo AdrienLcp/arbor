@@ -375,6 +375,10 @@ A 68px row in the person sheet: a mini sticker (48 by 60), the name in Atkinson 
 
 One motion: when a person is added, their sticker presses into its slot (starts lifted 16px, tilted -3.5deg, scaled 1.07 with a deep shadow; overshoots to 0.985; settles), 560ms on `cubic-bezier(0.16, 1, 0.3, 1)`. It is switched off under `prefers-reduced-motion`. Everything else is a 160 to 200ms state transition, the focus ring's arrival included: on a computer a person's sheet slides in from the right as it opens, 200ms on `--ease-out` (it disappears at once when closed: it is a page of the address, gone with it), and on a phone the bottom sheet rises and leaves by its own scroll, the swipe it answers to.
 
+### Waits
+
+A wait shows the skeleton of the screen to come, one file beside each page (`foo-page-skeleton.tsx` + `.sass`): its regions at their real sizes, the labels the app already knows written for real, everything the server owes drawn as a bone with a slow sheen (`@adrienlcp/styles/skeleton`, still under reduced motion), and a press drawn as a disabled button. Under 250ms nothing new shows: the screen being left stays up and the link or button that started the wait dims to 0.7 (`data-pending`). Past it the skeleton fades in, `WaitingStatus` says the wait to a screen reader, and the loaded page cross-fades into the same boxes through a `<ViewTransition>`; a page reached through a skeleton shows its own in-page skeletons (change log, keeper settings, print fonts) at once, so the two read as one wait. A photo frame is a bone until its picture arrives, and the picture fades in.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -396,5 +400,5 @@ One motion: when a person is added, their sticker presses into its slot (starts 
 - **Don't** put a gloss or drop shadow on anything that is not a sticker, the primary button or a floating panel.
 - **Don't** tell a relation kind, a death or an absence by colour alone.
 - **Don't** set sentences, buttons or given names in Barlow Condensed, or headings and numbers in Atkinson.
-- **Don't** add motion beyond the sticker press and short state transitions.
+- **Don't** add motion beyond the sticker press, short state transitions and the skeleton's sheen and cross-fade.
 - **Don't** use pure white for the page; pure white is reserved for the printed sheet and the sticker stock.

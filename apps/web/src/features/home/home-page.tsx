@@ -13,11 +13,10 @@ import { DocumentTitle } from '@/presentation/head/document-title'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { CoverSpread } from './cover-spread'
+import { HOME_STEPS } from './home-steps'
 import { RememberedTrees } from './remembered-trees'
 
 import './home-page.sass'
-
-const STEPS = ['create', 'send', 'complete'] as const
 
 /** The album's cover: what Arbor is, the way in for a new family, and the trees this device already opened. */
 export const HomePage: React.FC = () => {
@@ -59,7 +58,7 @@ export const HomePage: React.FC = () => {
             aria-label={translate('home.steps.label')}
             className='cover-steps'
           >
-            {STEPS.map((step, index) => (
+            {HOME_STEPS.map((step, index) => (
               <li className='cover-step' key={step}>
                 <span aria-hidden='true' className='cover-step-number'>
                   {index + 1}

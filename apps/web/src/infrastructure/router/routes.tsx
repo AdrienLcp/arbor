@@ -1,8 +1,11 @@
-import type { RouteObject } from 'react-router'
+import type React from 'react'
+import { ViewTransition } from 'react'
+import { type RouteObject, useLocation } from 'react-router'
 
 import { familyLoader } from '@/features/family-pages/family-loader'
 
 import { familyIdParam, paths, ROUTE_IDS } from './navigation'
+import { PageSkeleton } from './page-skeleton'
 import { RootRoute } from './root-route'
 import { ErrorScreen, NotFoundPage } from './route-error'
 
@@ -83,7 +86,11 @@ const familyRoute: RouteObject = {
         lazy: pageFor[over],
         path: over
       })),
-      lazy: pageFor[path],
+      // A page drawn over this one starts loading with it, so a press opening it waits on nothing.
+      lazy: () => {
+        for (const over of PAGES_OVER[path] ?? []) void pageFor[over]()
+        return pageFor[path]()
+      },
       path
     }))
   ],
@@ -104,8 +111,16 @@ const OUTSIDE_A_FAMILY = [
   paths.openLink
 ] as const satisfies readonly RoutedPath[]
 
-/** Nothing while the first page's code loads: it arrives in a blink. */
-const RouteFallback = () => null
+/** The first page's skeleton while its code and its family load, cross-faded into the page once they are in. */
+const RouteFallback: React.FC = () => {
+  const { pathname } = useLocation()
+
+  return (
+    <ViewTransition default='none' exit='auto'>
+      <PageSkeleton pathname={pathname} />
+    </ViewTransition>
+  )
+}
 
 export const routes: RouteObject[] = [
   {

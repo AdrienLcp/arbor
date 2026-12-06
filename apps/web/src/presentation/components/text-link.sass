@@ -11,5 +11,9 @@
     &[data-hovered]
       text-decoration-thickness: var(--stroke-bold)
 
-    &[data-pressed]
+    &[data-pressed],
+    &[data-pending]
       opacity: 0.7
+
+    &[data-pending]
+      cursor: progress

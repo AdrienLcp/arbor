@@ -1,3 +1,4 @@
+@use '../styles/arrival'
 @use '../styles/sticker-photo'
 @use '../styles/typography'
 
@@ -36,6 +37,7 @@
       position: relative
 
       .sticker-portrait
+        @include arrival.fades-in
         @include sticker-photo.art-photo
 
     &.deceased

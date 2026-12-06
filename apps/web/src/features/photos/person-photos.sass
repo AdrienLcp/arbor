@@ -1,3 +1,5 @@
+@use '@adrienlcp/styles/skeleton'
+@use '../../presentation/styles/arrival'
 @use '../../presentation/styles/typography'
 
 @layer components
@@ -29,7 +31,12 @@
       display: block
       overflow: hidden
 
+      // A thumbnail still on its way sweeps its frame.
+      &:not(:has(img))
+        @include skeleton.bone(var(--radius-sticker))
+
       img
+        @include arrival.fades-in
         display: block
         height: 100%
         object-fit: cover
