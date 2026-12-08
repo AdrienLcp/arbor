@@ -5,42 +5,20 @@
     .tree-title-bone
       width: 22rem
 
-    .tree-scope-bone
-      border-radius: var(--radius-control)
-      height: var(--target)
-      width: 26rem
-
-    // A couple over their child, where the canvas centres the first person it shows.
+    // The wait in words where the canvas centres the first person it shows.
     .tree-drawing-skeleton
       align-content: center
-      gap: var(--space-2xl)
       grid-template-rows: none
       justify-items: center
 
-    .tree-couple-skeleton
-      display: flex
-      gap: var(--space-2xl)
-
-    // A sticker's size on the canvas, at the zoom it opens on.
-    .tree-sticker-bone
-      border-radius: var(--radius-sticker)
-      height: 8.5rem
-      width: 6.5rem
-
-    // The phone's toolbar under the canvas; beside a wide canvas the tools float in its corner.
+    // The phone's toolbar frame under the canvas, its tools left to the role the family gives; beside a wide canvas the tools float in its corner.
     .tree-tools-skeleton
       display: none
 
       @include layout.folded-bar
-        align-items: center
         block-size: var(--tree-toolbar-height)
         border-top: var(--hairline)
         bottom: 0
-        display: flex
+        display: block
         inset-inline: 0
-        justify-content: space-around
         position: absolute
-
-    .tree-tool-bone
-      height: 1.5rem
-      width: 1.5rem

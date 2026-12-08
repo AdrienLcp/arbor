@@ -1,25 +1,40 @@
+@use '@adrienlcp/styles/skeleton'
+
 @layer components
   .settings-group
-    .settings-title-bone
-      width: 12rem
+    // "No reader link yet." or "A reader link is in use.", in the sentence's type.
+    .settings-status-bone
+      width: 10rem
 
-    // The sentence over its link, whose padding widens what a finger hits.
+    // "1.2 MB of 500 MB".
+    .settings-usage-bone
+      width: 8rem
+
+    // "You are …" and its link, on the one line most names fit on.
     .settings-me-bone
-      display: block
-      min-height: 4.75rem
       width: 16rem
 
     .settings-button-bone
       border-radius: var(--radius-control)
       height: var(--control-height)
-      width: 14rem
+      width: 13.5rem
 
-    .settings-meter-bone
-      border-radius: var(--radius-pill)
-      height: 1rem
-      width: 100%
+    // A switch whose state and a meter whose fill the overview says: their boxes as blocks, no knob, no fill.
+    .switch-track.bone,
+    .meter-bar.bone
+      @include skeleton.bone(var(--radius-pill))
+      border-color: transparent
 
-  // Takes the place of the overview's settings in the keeper's group, spaced as they are.
+      &::after
+        content: none
+
+
+  // Takes the place of the overview's settings in the keeper's group, spaced and ruled as they are: its wrapper stands between the items the rule between two neighbours reads.
   .settings-overview-skeleton
     display: grid
     gap: var(--space-2xl)
+
+    > .settings-item:first-child,
+    & ~ .settings-item
+      border-top: var(--hairline)
+      padding-top: var(--space-2xl)

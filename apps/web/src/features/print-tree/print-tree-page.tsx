@@ -44,15 +44,14 @@ import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { lifePlaces } from './life-places'
 import { printFormatOf } from './paper-choice'
-import { DEFAULT_PRINT_CONTENT } from './print-content'
-import { type PrintChoices, PrintOptions } from './print-options'
+import {
+  OPENING_CHOICES,
+  type PrintChoices,
+  PrintOptions
+} from './print-options'
 import { type PrintPage, printPlan } from './print-pages'
 import { PRINT_PALETTE } from './print-palette'
-import {
-  DEFAULT_PRINT_DEPTH,
-  layoutOfPrintScope,
-  type PrintScope
-} from './print-scope'
+import { layoutOfPrintScope, type PrintScope } from './print-scope'
 import { PrintSheet } from './print-sheet'
 import { PrintResultSkeleton } from './print-tree-page-skeleton'
 import { PRINT_VOICES } from './print-voices'
@@ -132,10 +131,7 @@ export const PrintTreePage: React.FC = () => {
   )
   const me = rememberedMe(familyId)
   const [choices, setChoices] = useState<PrintChoices>(() => ({
-    content: DEFAULT_PRINT_CONTENT,
-    depth: DEFAULT_PRINT_DEPTH,
-    orientation: 'landscape',
-    paper: 'a3',
+    ...OPENING_CHOICES,
     personId:
       firstFocusId({
         family,
@@ -143,8 +139,7 @@ export const PrintTreePage: React.FC = () => {
           me !== null && me !== ONLOOKER && me.kind === 'person'
             ? me.personId
             : null
-      }) ?? '',
-    scopeKind: 'whole'
+      }) ?? ''
   }))
   const [making, setMaking] = useState<Making>(null)
   const sheet = useRef<SVGSVGElement>(null)

@@ -12,6 +12,13 @@
 // The page arriving fades in over the one leaving, which fades only once covered.
 @include skeleton.view-transitions
 
+// The wait in words arrives with its skeleton and leaves first, at once, rather than sit over the page arriving in its place.
+::view-transition-new(skeleton-words)
+  animation: fade-reveal calc(var(--transition-base) * 0.75) var(--ease-out) both
+
+::view-transition-old(skeleton-words)
+  animation: fade-leave calc(var(--transition-base) * 0.5) linear both
+
 @layer base
   @include focus.ring-focusables
   @include focus.ring-arrival

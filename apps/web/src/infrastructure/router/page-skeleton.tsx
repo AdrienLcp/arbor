@@ -30,7 +30,7 @@ const OUTSIDE_A_FAMILY: Partial<Record<RoutedPath, React.FC>> = {
 
 /** A family's own address opens its tree, and a sheet slides in over the tree once it is drawn. */
 const INSIDE_A_FAMILY: Partial<
-  Record<RoutedPath, React.FC<{ familyId: FamilyId }>>
+  Record<RoutedPath, React.FC<{ familyId: FamilyId; search: string }>>
 > = {
   [paths.family]: FamilyTreePageSkeleton,
   [paths.familyBin]: BinPageSkeleton,
@@ -43,7 +43,13 @@ const INSIDE_A_FAMILY: Partial<
   [paths.whoAmI]: WhoAmIPageSkeleton
 }
 
-const screenOf = (pathname: string): React.ReactNode => {
+const screenOf = ({
+  pathname,
+  search
+}: {
+  pathname: string
+  search: string
+}): React.ReactNode => {
   const isAt = (path: string) => matchPath(path, pathname) !== null
   const familyId = familyIdInPath(pathname)
   const OutsideScreen = Object.entries(OUTSIDE_A_FAMILY).find(([path]) =>
@@ -55,25 +61,35 @@ const screenOf = (pathname: string): React.ReactNode => {
 
   if (OutsideScreen !== undefined) return <OutsideScreen />
   if (InsideScreen !== undefined && familyId !== null) {
-    return <InsideScreen familyId={familyId} />
+    return <InsideScreen familyId={familyId} search={search} />
   }
   return null
 }
 
-type PageSkeletonProps = {
-  /** The wait already lasted a beat: the skeleton stands at once, brought in by the page's view transition. */
-  hasWaitedABeat?: boolean
+type PageAddress = {
   /** The address of the page on its way. */
   pathname: string
+  /** Its query, which some pages read to choose what they show. */
+  search: string
+}
+
+/** Whether the address opens a page with a skeleton: `NavigationStage` keeps the page being left rather than draw nothing in its place. */
+export const hasPageSkeleton = (address: PageAddress): boolean =>
+  screenOf(address) !== null
+
+type PageSkeletonProps = PageAddress & {
+  /** The wait already lasted a beat: the skeleton stands at once, brought in by the page's view transition. */
+  hasWaitedABeat?: boolean
 }
 
 /** The skeleton of the page an address opens; nothing for an address no page answers, which has nothing to wait for. */
 export const PageSkeleton: React.FC<PageSkeletonProps> = ({
   hasWaitedABeat = false,
-  pathname
+  pathname,
+  search
 }) => {
   const translate = useTranslate()
-  const screen = screenOf(pathname)
+  const screen = screenOf({ pathname, search })
 
   return screen === null ? null : (
     <Skeleton

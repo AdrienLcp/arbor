@@ -15,12 +15,14 @@
     &.line
       @include skeleton.line(32em)
 
-      &.ending
-        width: 65%
-
     &.field-box
       border-radius: var(--radius-frame)
       min-height: calc(var(--control-height) + var(--space-xs))
+
+  // The wait in words, where the content will stand for a screen whose shape the data still on its way decides; its own picture in a view transition, which `globals.sass` takes away first.
+  .skeleton-words
+    color: var(--ink-soft)
+    view-transition-name: skeleton-words
 
   // A screen's skeleton takes the page's place in the column under the address bar, the footer kept at the foot.
   .page-skeleton

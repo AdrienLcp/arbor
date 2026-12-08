@@ -11,9 +11,13 @@ import { Switch } from '@/presentation/components/switch'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { isShopPaper, PAPER_CHOICES, type PaperChoice } from './paper-choice'
-import type { PrintContent } from './print-content'
+import { DEFAULT_PRINT_CONTENT, type PrintContent } from './print-content'
 import type { Orientation } from './print-pages'
-import { PRINT_DEPTHS, type PrintDepth } from './print-scope'
+import {
+  DEFAULT_PRINT_DEPTH,
+  PRINT_DEPTHS,
+  type PrintDepth
+} from './print-scope'
 
 import './print-options.sass'
 
@@ -28,6 +32,15 @@ export type PrintChoices = {
   personId: EntityId
   scopeKind: ScopeKind
 }
+
+/** What the options open on, whoever the family holds: the whole family on an A3 lying on its side. */
+export const OPENING_CHOICES = {
+  content: DEFAULT_PRINT_CONTENT,
+  depth: DEFAULT_PRINT_DEPTH,
+  orientation: 'landscape',
+  paper: 'a3',
+  scopeKind: 'whole'
+} as const satisfies Omit<PrintChoices, 'personId'>
 
 type PrintOptionsProps = {
   choices: PrintChoices

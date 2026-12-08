@@ -3,6 +3,7 @@ import { ViewTransition } from 'react'
 import { type RouteObject, useLocation } from 'react-router'
 
 import { familyLoader } from '@/features/family-pages/family-loader'
+import { SiteFooter } from '@/presentation/site-footer'
 
 import { familyIdParam, paths, ROUTE_IDS } from './navigation'
 import { PageSkeleton } from './page-skeleton'
@@ -111,14 +112,17 @@ const OUTSIDE_A_FAMILY = [
   paths.openLink
 ] as const satisfies readonly RoutedPath[]
 
-/** The first page's skeleton while its code and its family load, cross-faded into the page once they are in. */
+/** The first page's skeleton while its code and its family load, cross-faded into the page once they are in, over the footer the page keeps. */
 const RouteFallback: React.FC = () => {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
 
   return (
-    <ViewTransition default='none' exit='fade-leave'>
-      <PageSkeleton pathname={pathname} />
-    </ViewTransition>
+    <>
+      <ViewTransition default='none' exit='fade-leave'>
+        <PageSkeleton pathname={pathname} search={search} />
+      </ViewTransition>
+      <SiteFooter />
+    </>
   )
 }
 

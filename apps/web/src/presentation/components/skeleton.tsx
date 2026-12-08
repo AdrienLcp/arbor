@@ -53,26 +53,10 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   )
 }
 
-/** The numbers from 1 to `count`: one key for each block a skeleton repeats, which never move. */
-export const countTo = (count: number): number[] =>
-  Array.from({ length: count }, (_, index) => index + 1)
-
 /** A block standing in for a piece of the screen; its stylesheet gives it its size. */
 export const Bone: React.FC<{ className?: string }> = ({ className }) => (
   <span className={classNames('bone', className)} />
 )
-
-/** A paragraph's lines, each as tall as the text around it; the last one shorter, as a paragraph ends. */
-export const BoneLines: React.FC<{ count: number }> = ({ count }) =>
-  countTo(count).map((line) => (
-    <span
-      className={classNames(
-        'bone line',
-        count > 1 && line === count && 'ending'
-      )}
-      key={line}
-    />
-  ))
 
 /** A text field still on its way: its label and its hint, already known, around the box it types into. */
 export const FieldBone: React.FC<{ description?: string; label: string }> = ({

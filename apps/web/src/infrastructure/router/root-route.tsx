@@ -13,7 +13,7 @@ import { PageCameThroughSkeleton } from '@/presentation/components/skeleton'
 import { SiteFooter } from '@/presentation/site-footer'
 
 import { pageUnderneath } from './navigation'
-import { PageSkeleton } from './page-skeleton'
+import { hasPageSkeleton, PageSkeleton } from './page-skeleton'
 
 /** A full load starts at the top on its own; a client-side navigation leaves focus on the link that started it. */
 const useFocusMainOnNavigation = (pathname: string): void => {
@@ -62,9 +62,15 @@ export const RootRoute: React.FC = () => {
     <AriaRouterProvider>
       <NavigationStage
         pageOf={pageUnderneath}
-        skeletonOf={(location) => (
-          <PageSkeleton hasWaitedABeat pathname={location.pathname} />
-        )}
+        skeletonOf={(location) =>
+          hasPageSkeleton(location) ? (
+            <PageSkeleton
+              hasWaitedABeat
+              pathname={location.pathname}
+              search={location.search}
+            />
+          ) : null
+        }
       >
         <PageCameThroughSkeleton value={cameThroughSkeleton}>
           <Outlet />

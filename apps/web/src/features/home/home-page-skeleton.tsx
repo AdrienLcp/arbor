@@ -1,49 +1,24 @@
 import type React from 'react'
 
-import { rememberedFamilyList } from '@/features/family-access/remembered-families'
 import { Button } from '@/presentation/components/button'
 import { AddIcon, LookIcon, PasteIcon } from '@/presentation/components/icons'
-import { Bone } from '@/presentation/components/skeleton'
 import { TreeMark } from '@/presentation/components/tree-mark'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
+import { CoverSpread } from './cover-spread'
 import { HOME_STEPS } from './home-steps'
+import { RememberedTrees } from './remembered-trees'
 
 import '@/presentation/components/button.sass'
-import './cover-spread.sass'
 import './home-page.sass'
-import './home-page-skeleton.sass'
-import './remembered-trees.sass'
 
-/** The cover while its page is on its way: everything it says already known, the trees this device remembers by name, the spread and the roles as blocks. */
+/** The cover while its page is on its way: everything on it already known, the trees this device remembers and the spread drawn as the page draws them, its presses disabled. */
 export const HomePageSkeleton: React.FC = () => {
   const translate = useTranslate()
-  const trees = rememberedFamilyList()
 
   return (
     <div className='home-page'>
-      {trees.length === 0 ? null : (
-        <div className='remembered-trees'>
-          <p className='trees-title'>{translate('home.trees.title')}</p>
-          <ul className='tree-list'>
-            {trees.map(({ access, familyId }) => (
-              <li key={familyId}>
-                <span className='button quiet tree-row'>
-                  <TreeMark />
-                  <span className='tree-text'>
-                    <span className='tree-name'>
-                      {access.name ?? translate('common.unnamedTree')}
-                    </span>
-                    <span className='tree-role'>
-                      <Bone className='line tree-role-bone' />
-                    </span>
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <RememberedTrees />
       <div className='album-cover'>
         <p className='cover-brand'>
           <TreeMark isOnCover />
@@ -82,9 +57,7 @@ export const HomePageSkeleton: React.FC = () => {
             ))}
           </ol>
         </div>
-        <div className='cover-spread'>
-          <Bone className='cover-spread-bone' />
-        </div>
+        <CoverSpread />
       </div>
     </div>
   )

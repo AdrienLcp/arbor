@@ -2,9 +2,12 @@ import type React from 'react'
 
 import type { FamilyId } from '@arbor/protocol/access'
 
+import { DemoNotice } from '@/features/demo/demo-notice'
 import { Button } from '@/presentation/components/button'
 import { ChooseIcon } from '@/presentation/components/icons'
-import { Bone, countTo } from '@/presentation/components/skeleton'
+import { PHONE_SCREEN } from '@/presentation/components/phone-screen'
+import { Bone } from '@/presentation/components/skeleton'
+import { useMediaQuery } from '@/presentation/components/use-media-query'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { FamilyAppBarSkeleton } from './family-app-bar-skeleton'
@@ -14,13 +17,17 @@ import '@/presentation/components/segmented-control.sass'
 import './family-tree-page.sass'
 import './family-tree-page-skeleton.sass'
 
-const TOOL_COUNT = 5
+/** The views the head offers, as the tree page lists them on each screen. */
+const SCOPES_ON_A_PHONE = ['tree', 'page', 'list'] as const
+const SCOPES_ON_A_COMPUTER = ['around', 'whole', 'generations', 'list'] as const
 
-/** The tree while its family is on its way: the head's controls as blocks, and on the canvas a couple over their child. */
+/** The tree while its family is on its way: the head's controls as they stand, none chosen yet, and the wait in words on the canvas, whose drawing the family decides. */
 export const FamilyTreePageSkeleton: React.FC<{ familyId: FamilyId }> = ({
   familyId
 }) => {
   const translate = useTranslate()
+  const isPhone = useMediaQuery(PHONE_SCREEN)
+  const scopes = isPhone ? SCOPES_ON_A_PHONE : SCOPES_ON_A_COMPUTER
 
   return (
     <div className='family-tree-screen'>
@@ -31,14 +38,22 @@ export const FamilyTreePageSkeleton: React.FC<{ familyId: FamilyId }> = ({
             <p className='family-tree-title'>
               <Bone className='line tree-title-bone' />
             </p>
-            <div className='family-tree-notes' />
+            <div className='family-tree-notes'>
+              <DemoNotice familyId={familyId} />
+            </div>
           </div>
           <div className='family-tree-controls'>
             <div className='segmented-control'>
               <span className='segmented-label'>
                 {translate('tree.scope.label')}
               </span>
-              <Bone className='tree-scope-bone' />
+              <span className='segmented-options'>
+                {scopes.map((scope) => (
+                  <span className='segmented-option' key={scope}>
+                    {translate(`tree.scope.${scope}`)}
+                  </span>
+                ))}
+              </span>
             </div>
             <div className='combo-box person-search'>
               <span className='combo-box-label'>
@@ -54,16 +69,8 @@ export const FamilyTreePageSkeleton: React.FC<{ familyId: FamilyId }> = ({
         </div>
         <div className='family-tree-stage'>
           <div className='family-tree-drawing tree-drawing-skeleton'>
-            <div className='tree-couple-skeleton'>
-              <Bone className='tree-sticker-bone' />
-              <Bone className='tree-sticker-bone' />
-            </div>
-            <Bone className='tree-sticker-bone' />
-            <div className='tree-tools-skeleton'>
-              {countTo(TOOL_COUNT).map((tool) => (
-                <Bone className='tree-tool-bone' key={tool} />
-              ))}
-            </div>
+            <p className='skeleton-words'>{translate('common.loading')}</p>
+            <div className='tree-tools-skeleton' />
           </div>
         </div>
       </div>

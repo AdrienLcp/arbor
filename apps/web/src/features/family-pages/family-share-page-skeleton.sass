@@ -1,10 +1,7 @@
 @layer components
-  .family-share-page
-    // A link's card: its title, its words, its address and its buttons.
-    .shared-link-bone
-      border-radius: var(--radius-frame)
-      height: 16rem
-      width: 100%
-
-    .share-open-bone
-      width: 8rem
+  // The QR code's box, as the shared link draws it.
+  .shared-link .shared-link-qr-bone
+    aspect-ratio: 1
+    border-radius: var(--radius-frame)
+    margin-top: var(--space-s)
+    width: min(100%, 15rem)

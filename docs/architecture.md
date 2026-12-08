@@ -201,7 +201,17 @@ Built in step 07, closed 2026-10-08.
 - **View transitions:** the root route's `NavigationStage`
   (`@adrienlcp/react-router`) takes `pageUnderneath` as `pageOf`, so opening a
   sheet does not replay the tree's entrance, and draws a page's skeleton once
-  its navigation outlasts a beat. Every page swap and every skeleton swapped
+  its navigation outlasts a beat; an address with no skeleton
+  (`hasPageSkeleton`) keeps the page being left on screen instead of a
+  blank. A skeleton draws only blocks its screen will have: where the data
+  decides the shape (the bin's people, who to pick on "Who are you?", the
+  tree's drawing, one person's history), it says `common.loading` in muted
+  ink (`.skeleton-words`) where that content will stand, under a view
+  transition name of its own that `globals.sass` fades out first. A page the
+  same for everyone draws its skeleton from the page's own parts
+  (`LegalDocument`, `CoverSpread`, `RememberedTrees`, `PrintOptions` on
+  `OPENING_CHOICES`). The cold load's `HydrateFallback` draws the footer
+  under the skeleton, so the page lands in the same boxes. Every page swap and every skeleton swapped
   in place uses the brick's `fade-reveal` / `fade-leave` names, styled once by
   `skeleton.view-transitions` in `globals.sass`; a pending link is the
   `data-pending` that `AriaRouterProvider` marks on its `<a>`. Sheet-to-sheet moves replace history, so the
