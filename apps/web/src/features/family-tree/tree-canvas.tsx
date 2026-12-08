@@ -394,7 +394,9 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       if (isNewWholeTreeView) {
         showWholeTreeOnArrival()
       } else {
-        centreOn(focusKeyIn(placed, focusId), isNewScene ? 0 : GLIDE_MS, {
+        // Inside a view transition the tree's picture is already taken: a glide after it would end in a jump.
+        const isCarried = isNewScene || document.activeViewTransition
+        centreOn(focusKeyIn(placed, focusId), isCarried ? 0 : GLIDE_MS, {
           bottomShare
         })
       }

@@ -1,6 +1,6 @@
 import { classNames } from '@adrienlcp/react'
 import type React from 'react'
-import { useId, ViewTransition } from 'react'
+import { useId } from 'react'
 
 import type { EntityId } from '@arbor/protocol/entity-id'
 import type { Union } from '@arbor/protocol/union'
@@ -15,6 +15,7 @@ import { useKinWords } from './kin-words'
 import { unionLineStyle } from './line-style'
 import { LineSwatch } from './line-swatch'
 import type { PersonFace } from './person-face'
+import { PersonTravel } from './person-travel'
 import { RelativeButton } from './relative-button'
 import { useUnionWords } from './union-words'
 
@@ -35,7 +36,7 @@ type FocusCouplesProps = {
 }
 
 const FocusSticker: React.FC<{ focus: PersonFace }> = ({ focus }) => (
-  <ViewTransition name={`person-${focus.id}`}>
+  <PersonTravel personId={focus.id}>
     <Sticker
       className='focus focus-couples-self'
       generation={focus.generation}
@@ -46,7 +47,7 @@ const FocusSticker: React.FC<{ focus: PersonFace }> = ({ focus }) => (
       portrait={<PortraitImage photoId={focus.portraitPhotoId} />}
       surname={focus.surname}
     />
-  </ViewTransition>
+  </PersonTravel>
 )
 
 const CoupleTie: React.FC<{ union: Union | null }> = ({ union }) => (
@@ -130,7 +131,7 @@ export const FocusCouples: React.FC<FocusCouplesProps> = ({
             }
             onPress={() => onPressPerson(partner.id)}
           >
-            <ViewTransition name={`person-${partner.id}`}>
+            <PersonTravel personId={partner.id}>
               <Sticker
                 generation={partner.generation}
                 givenNames={partner.givenNames}
@@ -140,7 +141,7 @@ export const FocusCouples: React.FC<FocusCouplesProps> = ({
                 portrait={<PortraitImage photoId={partner.portraitPhotoId} />}
                 surname={partner.surname}
               />
-            </ViewTransition>
+            </PersonTravel>
           </SlotButton>
         )}
       </div>

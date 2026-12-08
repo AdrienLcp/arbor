@@ -19,6 +19,19 @@
 ::view-transition-old(skeleton-words)
   animation: fade-leave calc(var(--transition-base) * 0.5) linear both
 
+// The theme switched: the other scheme opens over the whole screen as a circle from the choice pressed (`theme-switch.tsx`), the old one held still under it.
+html[data-theme-turns]::view-transition-old(root)
+  animation: none
+
+html[data-theme-turns]::view-transition-new(root)
+  animation: theme-opens calc(var(--transition-base) * 2.5) cubic-bezier(0.55, 0, 0.35, 1) both
+
+@keyframes theme-opens
+  from
+    clip-path: circle(0 at var(--press-x, 50%) var(--press-y, 50%))
+  to
+    clip-path: circle(150vmax at var(--press-x, 50%) var(--press-y, 50%))
+
 @layer base
   @include focus.ring-focusables
   @include focus.ring-arrival

@@ -9,6 +9,7 @@ import type { FamilyState } from '@arbor/core/family/family-state'
 import { familyWarnings } from '@arbor/core/family/family-warnings'
 
 import type { PersonFace } from '@/features/family-tree/person-face'
+import { PersonTravel } from '@/features/family-tree/person-travel'
 import { SheetKinship } from '@/features/kinship/sheet-kinship'
 import { PersonPhotos } from '@/features/photos/person-photos'
 import { PortraitImage } from '@/features/photos/portrait-image'
@@ -77,16 +78,18 @@ export const PersonSheet: React.FC<PersonSheetProps> = ({
       <header
         className={classNames('sheet-hero', generationClass(face.generation))}
       >
-        <Sticker
-          generation={face.generation}
-          givenNames={face.givenNames}
-          isDeceased={face.isDeceased}
-          isOpen
-          lifeYears={face.years}
-          monogram={face.monogram}
-          portrait={<PortraitImage photoId={face.portraitPhotoId} />}
-          surname={face.surname}
-        />
+        <PersonTravel isSheet key={face.id} personId={face.id}>
+          <Sticker
+            generation={face.generation}
+            givenNames={face.givenNames}
+            isDeceased={face.isDeceased}
+            isOpen
+            lifeYears={face.years}
+            monogram={face.monogram}
+            portrait={<PortraitImage photoId={face.portraitPhotoId} />}
+            surname={face.surname}
+          />
+        </PersonTravel>
         <div className='sheet-identity'>
           <h2 className='sheet-name' id={headingId}>
             {face.givenNames === '' ? null : (

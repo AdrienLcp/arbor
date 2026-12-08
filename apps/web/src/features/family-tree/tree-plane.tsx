@@ -1,6 +1,5 @@
 import { classNames } from '@adrienlcp/react'
 import type React from 'react'
-import { ViewTransition } from 'react'
 import type { ButtonProps } from 'react-aria-components'
 
 import type { EntityId } from '@arbor/protocol/entity-id'
@@ -24,6 +23,7 @@ import { Sticker } from '@/presentation/components/sticker'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { hiddenConnectors, isCardHidden } from './hidden-connectors'
+import { PersonTravel } from './person-travel'
 import { RelationWords } from './relation-words'
 import { pathOf, TreeLines } from './tree-lines'
 import type { TreeScene } from './tree-scene'
@@ -259,9 +259,9 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
     return card.isRepeated ? (
       sticker
     ) : (
-      <ViewTransition key={card.key} name={`person-${card.personId}`}>
+      <PersonTravel key={card.key} personId={card.personId}>
         {sticker}
-      </ViewTransition>
+      </PersonTravel>
     )
   }
 

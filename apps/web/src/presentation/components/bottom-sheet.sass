@@ -3,6 +3,7 @@
   .bottom-sheet-overlay
     z-index: 5
 
+
   // A faint veil: the page above stays readable, and touching it closes the sheet.
   .bottom-sheet-backdrop
     background: color-mix(in oklch, var(--shadow-ink) 14%, transparent)
@@ -20,6 +21,8 @@
     // The handle's strip sits above the content, so what scrolls never slides under the handle.
     padding-top: var(--space-l)
     position: relative
+    // Its own picture in a view transition, so the tree turning to the person beneath it glides under it rather than over it.
+    view-transition-name: bottom-sheet
     width: 100%
 
   .bottom-sheet-handle
@@ -42,3 +45,14 @@
   // Half open, a swipe on the content raises the sheet rather than scrolling inside it.
   .bottom-sheet:not([data-expanded]) .bottom-sheet-content
     overflow-y: hidden
+
+// It rises as it opens and sinks as it closes, over the tree turning beneath it.
+::view-transition-new(bottom-sheet):only-child
+  animation: bottom-sheet-rise var(--transition-base) var(--ease-out) both
+
+::view-transition-old(bottom-sheet):only-child
+  animation: bottom-sheet-rise var(--transition-base) ease-in reverse both
+
+@keyframes bottom-sheet-rise
+  from
+    translate: 0 100%

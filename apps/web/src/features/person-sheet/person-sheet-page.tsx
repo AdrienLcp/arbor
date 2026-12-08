@@ -1,10 +1,12 @@
 import type React from 'react'
+import { startTransition, use } from 'react'
 
 import { familyStateOfSnapshot } from '@arbor/core/family/family-state-of-snapshot'
 
 import { useAuthorName } from '@/features/family-edits/use-author-name'
 import { useOpenFamily } from '@/features/family-pages/family-loader'
 import { usePersonFaces } from '@/features/family-pages/use-person-faces'
+import { SheetFoldContext } from '@/features/family-tree/person-travel'
 import {
   familyTreePathFor,
   useGoBack,
@@ -28,6 +30,11 @@ export const PersonSheetPage: React.FC = () => {
   const personId = useSheetPersonId()
   const faces = usePersonFaces()
   const goBack = useGoBack(familyTreePathFor(familyId))
+  const foldSheet = use(SheetFoldContext)
+  const close = () => {
+    if (foldSheet === null || personId === null) goBack()
+    else startTransition(() => foldSheet(personId))
+  }
   const family = familyStateOfSnapshot(response.family)
   const person = personId === null ? undefined : family.persons.get(personId)
   const face = personId === null ? undefined : faces.get(personId)
@@ -47,7 +54,7 @@ export const PersonSheetPage: React.FC = () => {
   return (
     <article className='person-sheet-page'>
       <div className='sheet-top'>
-        <Button onPress={goBack} variant='quiet'>
+        <Button onPress={close} variant='quiet'>
           <ClearIcon aria-hidden='true' />
           {translate('sheet.close')}
         </Button>

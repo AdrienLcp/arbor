@@ -1,5 +1,4 @@
 import type React from 'react'
-import { ViewTransition } from 'react'
 import { Button } from 'react-aria-components'
 
 import { PortraitImage } from '@/features/photos/portrait-image'
@@ -8,6 +7,7 @@ import { MiniSticker } from '@/presentation/components/mini-sticker'
 import type { LineStyle } from './line-style'
 import { LineSwatch } from './line-swatch'
 import type { PersonFace } from './person-face'
+import { PersonTravel } from './person-travel'
 
 import './relative-button.sass'
 
@@ -46,7 +46,7 @@ export const RelativeLine: React.FC<RelativeLineProps> = ({
   return (
     <>
       {isMorphing ? (
-        <ViewTransition name={`person-${face.id}`}>{sticker}</ViewTransition>
+        <PersonTravel personId={face.id}>{sticker}</PersonTravel>
       ) : (
         sticker
       )}

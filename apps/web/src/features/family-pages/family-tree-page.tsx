@@ -1,6 +1,12 @@
 import { classNames } from '@adrienlcp/react'
 import type React from 'react'
-import { useState } from 'react'
+import {
+  startTransition,
+  useEffect,
+  useEffectEvent,
+  useState,
+  ViewTransition
+} from 'react'
 
 import type { EntityId } from '@arbor/protocol/entity-id'
 
@@ -25,6 +31,10 @@ import { useFamilyEdit } from '@/features/family-edits/use-family-edit'
 import { FocusCard } from '@/features/family-tree/focus-card'
 import type { PersonFace } from '@/features/family-tree/person-face'
 import { PersonSearch } from '@/features/family-tree/person-search'
+import {
+  LiftedPersonContext,
+  SheetFoldContext
+} from '@/features/family-tree/person-travel'
 import { TreeAddButton } from '@/features/family-tree/tree-add-button'
 import { TreeCanvas } from '@/features/family-tree/tree-canvas'
 import { TreeOutline } from '@/features/family-tree/tree-outline'
@@ -169,14 +179,39 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
   const isShort = useMediaQuery(SHORT_SCREEN)
   const sheet = useChildPage()
   const sheetPersonId = useSheetPersonId()
+  const closeSheet = useGoBack(familyTreePathFor(familyId))
+  // Going back is a popstate, which React renders at once with no view transition and which cuts a running one short: the sheet folds away in a transition of its own first, and the address follows once it has.
+  const [foldingId, setFoldingId] = useState<EntityId | null>(null)
+  // The fold holds only the sheet it was started on: once the address has moved on, whatever moved it, it is over.
+  const isFolding = foldingId !== null && foldingId === sheetPersonId
+  const goBackOnceFolded = useEffectEvent((personId: EntityId) => {
+    const foldedPath = personSheetPathFor({ familyId, personId })
+    // Whatever was pressed while the sheet folded has moved the address on, and going back would undo it.
+    const goBackIfStill = () => {
+      if (window.location.pathname === foldedPath) closeSheet()
+      setFoldingId(null)
+    }
+    const fold = document.activeViewTransition
+    // A browser without `activeViewTransition` leaves it undefined.
+    if (fold) void fold.finished.finally(goBackIfStill)
+    else goBackIfStill()
+  })
+  useEffect(() => {
+    if (foldingId !== null) goBackOnceFolded(foldingId)
+  }, [foldingId])
+  const openPersonId = isFolding ? null : sheetPersonId
+  const openSheet = isFolding ? null : sheet
+  // Both held steady, a function from `useState` and an id, or every sticker the tree draws would draw again on every change of the page.
+  const foldSheet = setFoldingId
+  const liftedPersonId = isPhone ? null : openPersonId
   const { setFocus, setScope, showAround, view } = useTreeView({
     fallbackFocusId,
     initialFocusId,
     isInTree: (personId) => isInTree(family, personId),
     myPersonId,
     // A computer's side sheet lies over the tree, which stays still beneath it; a phone's bottom sheet would hide the person touched, so the tree turns to them.
-    shownPersonId: isPhone ? sheetPersonId : null,
-    turnsToMe: sheetPersonId === null
+    shownPersonId: isPhone ? openPersonId : null,
+    turnsToMe: openPersonId === null
   })
   const faces = usePersonFaces()
   const choice = useHiddenPeople()
@@ -186,7 +221,6 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
   /** Opens "Add someone" next to a person, the one in the middle of the tree by default. */
   const startAdding = (tie: Tie | null, personId: EntityId | null) =>
     setAdding({ anchorId: personId ?? view.focusId, tie })
-  const closeSheet = useGoBack(familyTreePathFor(familyId))
   const isSpread = isPhone && view.scope === 'spread'
   const lit = isSpread ? null : litKinship
   const isChoosing = choice.isChoosing && lit === null
@@ -344,9 +378,11 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
             {chooseTool}
           </>
         }
-        coveredBottomShare={sheet !== null && isPhone ? BOTTOM_SHEET_PEEK : 0}
+        coveredBottomShare={
+          openSheet !== null && isPhone ? BOTTOM_SHEET_PEEK : 0
+        }
         focusCard={
-          focus === undefined || sheet !== null || isChoosing ? null : (
+          focus === undefined || openSheet !== null || isChoosing ? null : (
             <FocusCard face={focus} sheetPath={focusSheetPath} />
           )
         }
@@ -359,7 +395,7 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
         onPressUnknownParent={
           edit.canEdit ? (childId) => startAdding('parent', childId) : undefined
         }
-        openPersonId={sheetPersonId}
+        openPersonId={openPersonId}
         peopleToCheck={peopleToCheck(familyWarnings(family))}
         persons={family.persons}
         scene={scene}
@@ -387,97 +423,120 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
           />
         }
       />
-      <Main className='family-tree-page'>
-        {sheet === null ? (
-          <DocumentTitle>{`${title} — ${response.settings.name}`}</DocumentTitle>
-        ) : null}
-        <div className='family-tree-head'>
-          <div className='family-tree-heading'>
-            <h1
-              className={classNames('family-tree-title', lit && 'is-sentence')}
-            >
-              {title}
-            </h1>
-            <div className='family-tree-notes'>
-              <DemoNotice familyId={familyId} />
-              {isChoosing || lit !== null ? null : (
-                <HiddenNote
-                  count={choice.hidden.hiddenIds.size}
-                  onChoose={startChoosing}
-                />
-              )}
-              <MeSummary />
-            </div>
-          </div>
-          {isChoosing ? (
-            <ChooseBar
-              help={translate(
-                shownScope === 'list'
-                  ? 'tree.choose.helpList'
-                  : 'tree.choose.help'
-              )}
-              hiddenCount={choice.hidden.hiddenIds.size}
-              onDone={choice.stopChoosing}
-              onOpenList={
-                isPhone && shownScope !== 'list'
-                  ? () => setScope('list')
-                  : undefined
-              }
-              onShowEveryone={choice.showEveryone}
-              sentence={hiddenWords.sentenceOf(choice.lastChange)}
-            />
-          ) : (
-            <>
-              <div className='family-tree-controls'>
-                {lit === null ? null : (
-                  <Button
-                    onPress={() => navigateTo(familyTreePathFor(familyId))}
-                    variant='ghost'
-                  >
-                    {translate('kinship.clear')}
-                  </Button>
-                )}
-                {lit !== null ? null : (
-                  <SegmentedControl<TreeScope>
-                    label={translate('tree.scope.label')}
-                    onChange={setScope}
-                    options={scopeOptions}
-                    value={shownScope}
-                  />
-                )}
-                {sidewaysChooseTool}
-                <PersonSearch
-                  onPick={pickPerson}
-                  people={[...faces.values()]}
-                />
-                {chooseButton}
+      <SheetFoldContext value={foldSheet}>
+        <LiftedPersonContext value={liftedPersonId}>
+          <Main className='family-tree-page'>
+            {sheet === null ? (
+              <DocumentTitle>{`${title} — ${response.settings.name}`}</DocumentTitle>
+            ) : null}
+            <div className='family-tree-head'>
+              <div className='family-tree-heading'>
+                <h1
+                  className={classNames(
+                    'family-tree-title',
+                    lit && 'is-sentence'
+                  )}
+                >
+                  {title}
+                </h1>
+                <div className='family-tree-notes'>
+                  <DemoNotice familyId={familyId} />
+                  {isChoosing || lit !== null ? null : (
+                    <HiddenNote
+                      count={choice.hidden.hiddenIds.size}
+                      onChoose={startChoosing}
+                    />
+                  )}
+                  <MeSummary />
+                </div>
               </div>
-              <UnplacedTray
-                faces={faces}
-                onPressPerson={openSheetOf}
-                personIds={unplacedPeople(family)}
-              />
-            </>
-          )}
-        </div>
-        <div
-          className='family-tree-stage'
-          style={{ '--side-sheet-width': `${SIDE_SHEET_WIDTH}px` }}
-        >
-          <div className='family-tree-drawing'>{drawing()}</div>
-          {isPhone ? null : sheet}
-        </div>
-        {isPhone ? (
-          <BottomSheet
-            isOpen={sheet !== null}
-            label={translate('sheet.title', { name: sheetName })}
-            onClose={closeSheet}
-          >
-            {sheet}
-          </BottomSheet>
-        ) : null}
-        <AddPersonDialog onClose={() => setAdding(null)} start={adding} />
-      </Main>
+              {isChoosing ? (
+                <ChooseBar
+                  help={translate(
+                    shownScope === 'list'
+                      ? 'tree.choose.helpList'
+                      : 'tree.choose.help'
+                  )}
+                  hiddenCount={choice.hidden.hiddenIds.size}
+                  onDone={choice.stopChoosing}
+                  onOpenList={
+                    isPhone && shownScope !== 'list'
+                      ? () => setScope('list')
+                      : undefined
+                  }
+                  onShowEveryone={choice.showEveryone}
+                  sentence={hiddenWords.sentenceOf(choice.lastChange)}
+                />
+              ) : (
+                <>
+                  <div className='family-tree-controls'>
+                    {lit === null ? null : (
+                      <Button
+                        onPress={() => navigateTo(familyTreePathFor(familyId))}
+                        variant='ghost'
+                      >
+                        {translate('kinship.clear')}
+                      </Button>
+                    )}
+                    {lit !== null ? null : (
+                      <SegmentedControl<TreeScope>
+                        label={translate('tree.scope.label')}
+                        onChange={setScope}
+                        options={scopeOptions}
+                        value={shownScope}
+                      />
+                    )}
+                    {sidewaysChooseTool}
+                    <PersonSearch
+                      onPick={pickPerson}
+                      people={[...faces.values()]}
+                    />
+                    {chooseButton}
+                  </div>
+                  <UnplacedTray
+                    faces={faces}
+                    onPressPerson={openSheetOf}
+                    personIds={unplacedPeople(family)}
+                  />
+                </>
+              )}
+            </div>
+            <div
+              className='family-tree-stage'
+              style={{ '--side-sheet-width': `${SIDE_SHEET_WIDTH}px` }}
+            >
+              <div className='family-tree-drawing'>{drawing()}</div>
+              {isPhone || openSheet === null ? null : (
+                // The sheet slides in and out as a view transition rather than a keyframe, so the sticker lifted from the tree lands where the sheet stands once in.
+                <ViewTransition
+                  default='none'
+                  enter='side-sheet-in'
+                  exit='side-sheet-out'
+                >
+                  {sheet}
+                </ViewTransition>
+              )}
+            </div>
+            {/* A fold takes the sheet off the page in its own commit: react-aria closing it would answer in a commit of its own, which cuts the fold short. */}
+            {isPhone && !isFolding ? (
+              <BottomSheet
+                isOpen={sheet !== null}
+                label={translate('sheet.title', { name: sheetName })}
+                onClose={() => {
+                  const personId = sheetPersonId
+                  if (personId !== null)
+                    startTransition(() =>
+                      foldSheet((folding) => folding ?? personId)
+                    )
+                }}
+              >
+                {sheet}
+              </BottomSheet>
+            ) : null}
+            <AddPersonDialog onClose={() => setAdding(null)} start={adding} />
+          </Main>
+        </LiftedPersonContext>
+      </SheetFoldContext>
     </>
   )
 }

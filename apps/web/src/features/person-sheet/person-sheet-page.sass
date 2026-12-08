@@ -11,8 +11,6 @@
 
     @include layout.canvas-screen
       --sheet-inset-start: 0px
-      // Slides in over the canvas's right side once, as the sheet opens; moving on to another person keeps it in place.
-      animation: side-sheet-arrival var(--transition-base) var(--ease-out)
       border-left: var(--stroke-thin) solid var(--ghost-soft)
       bottom: 0
       box-shadow: var(--shadow-sheet)
@@ -41,6 +39,19 @@
     .sheet-missing-title
       @include typography.title
 
-  @keyframes side-sheet-arrival
-    from
-      translate: 100% 0
+// Slides in over the canvas's right side as the sheet opens and back out as it closes, a view transition the tree page names; moving on to another person keeps it in place.
+::view-transition-new(.side-sheet-in)
+  animation: side-sheet-in var(--transition-base) var(--ease-out) both
+
+::view-transition-old(.side-sheet-out)
+  animation: side-sheet-in var(--transition-base) ease-in reverse both
+
+@keyframes side-sheet-in
+  from
+    translate: 100% 0
+
+// The sticker lifted from the tree into the sheet, or folded back into it: the one thing that travels, so the last to land, over the sheet sliding beneath it.
+::view-transition-group(.person-lift)
+  animation-duration: calc(var(--transition-base) * 1.75)
+  animation-timing-function: var(--ease-out)
+  z-index: 1

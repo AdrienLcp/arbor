@@ -373,7 +373,9 @@ A 68px row in the person sheet: a mini sticker (48 by 60), the name in Atkinson 
 
 ### Motion
 
-One motion: when a person is added, their sticker presses into its slot (starts lifted 16px, tilted -3.5deg, scaled 1.07 with a deep shadow; overshoots to 0.985; settles), 560ms on `cubic-bezier(0.16, 1, 0.3, 1)`. It is switched off under `prefers-reduced-motion`. Everything else is a 160 to 200ms state transition, the focus ring's arrival included: on a computer a person's sheet slides in from the right as it opens, 200ms on `--ease-out` (it disappears at once when closed: it is a page of the address, gone with it), and on a phone the bottom sheet rises and leaves by its own scroll, the swipe it answers to.
+One motion: when a person is added, their sticker presses into its slot (starts lifted 16px, tilted -3.5deg, scaled 1.07 with a deep shadow; overshoots to 0.985; settles), 560ms on `cubic-bezier(0.16, 1, 0.3, 1)`. It is switched off under `prefers-reduced-motion`. Everything else is a 160 to 200ms state transition, the focus ring's arrival included.
+
+Between the tree and a sheet, the sticker travels (`PersonTravel`, one `person-${id}` name on every place a person stands). On a computer the sticker touched lifts off the tree and lands in the sheet's head, 350ms on `--ease-out`, while the sheet slides in from the right underneath it; another person touched trades places, the old sticker going back into the tree as the new one comes out; closing folds the sheet out to the right and the sticker back into its slot. On a phone the bottom sheet rises over the tree, which glides up to keep the person in sight, and sinks again as it closes. Closing is a step back in the history, which React renders with no view transition and which cuts a running one short, so the sheet folds away in a transition of its own first and the address follows once it has (`family-tree-page.tsx`). The appearance setting opens the new scheme as a circle from the choice pressed.
 
 ### Waits
 
@@ -400,5 +402,5 @@ A wait shows the skeleton of the screen to come, one file beside each page (`foo
 - **Don't** put a gloss or drop shadow on anything that is not a sticker, the primary button or a floating panel.
 - **Don't** tell a relation kind, a death or an absence by colour alone.
 - **Don't** set sentences, buttons or given names in Barlow Condensed, or headings and numbers in Atkinson.
-- **Don't** add motion beyond the sticker press, short state transitions and the skeleton's sheen and cross-fade.
+- **Don't** add motion beyond the sticker press, the sticker travelling between the tree and its sheet, short state transitions, the theme's circle and the skeleton's sheen and cross-fade.
 - **Don't** use pure white for the page; pure white is reserved for the printed sheet and the sticker stock.
