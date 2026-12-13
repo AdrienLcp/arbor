@@ -58,3 +58,14 @@ export const photoWithdrawalOperations = ({
     : []),
   { photo, type: 'photo.remove' }
 ]
+
+/** The changes that remove a photo; a portrait leaves the sticker first, since a portrait cannot be removed. */
+export const photoRemovalOperations = (
+  person: Person,
+  photo: Photo
+): EntityOperation[] => [
+  ...(person.portraitPhotoId === photo.id
+    ? [portraitSwap(person, photo.id, null)]
+    : []),
+  { photo, type: 'photo.remove' }
+]

@@ -5,6 +5,7 @@ import type { Photo } from '@arbor/protocol/photo'
 
 import {
   photoAdditionOperations,
+  photoRemovalOperations,
   photoWithdrawalOperations,
   portraitOperation
 } from './photo-addition'
@@ -82,5 +83,26 @@ describe('photoWithdrawalOperations', () => {
 describe('portraitOperation', () => {
   it('changes nothing for the photo already on the sticker', () => {
     expect(portraitOperation(jeanne, 'old-portrait')).toBeNull()
+  })
+})
+
+describe('photoRemovalOperations', () => {
+  it('takes the portrait off the sticker before removing it', () => {
+    const portrait = { ...wedding, id: 'old-portrait' }
+    expect(photoRemovalOperations(jeanne, portrait)).toEqual([
+      {
+        after: { portraitPhotoId: null },
+        before: { portraitPhotoId: 'old-portrait' },
+        personId: 'jeanne',
+        type: 'person.update'
+      },
+      { photo: portrait, type: 'photo.remove' }
+    ])
+  })
+
+  it('removes any other photo alone', () => {
+    expect(photoRemovalOperations(jeanne, wedding)).toEqual([
+      { photo: wedding, type: 'photo.remove' }
+    ])
   })
 })

@@ -7,10 +7,10 @@ import { EditFailureNotice } from '@/features/family-edits/edit-failure-notice'
 import type { FamilyEdit } from '@/features/family-edits/use-family-edit'
 import { Button } from '@/presentation/components/button'
 import { FormDialog } from '@/presentation/components/form-dialog'
-import { PersonIcon } from '@/presentation/components/icons'
+import { BinIcon, PersonIcon } from '@/presentation/components/icons'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
-import { portraitOperation } from './photo-addition'
+import { photoRemovalOperations, portraitOperation } from './photo-addition'
 import { usePhotoUrl } from './use-photo-url'
 
 import './photo-viewer.sass'
@@ -36,7 +36,7 @@ const PhotoImage: React.FC<{ photo: Photo }> = ({ photo }) => {
   )
 }
 
-/** One photo at full size, its caption, and the way to put it on the person's sticker. */
+/** One photo at full size, its caption, and the ways to put it on the person's sticker or remove it (undone from the history). */
 export const PhotoViewer: React.FC<PhotoViewerProps> = ({
   canEdit,
   edit,
@@ -83,6 +83,19 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
             >
               <PersonIcon aria-hidden='true' />
               {translate('photos.makePortrait')}
+            </Button>
+          ) : null}
+          {canEdit ? (
+            <Button
+              isBlock
+              isPending={edit.isPending}
+              onPress={() =>
+                edit.save(photoRemovalOperations(person, photo), close)
+              }
+              variant='ghost'
+            >
+              <BinIcon aria-hidden='true' />
+              {translate('photos.remove')}
             </Button>
           ) : null}
           <Button

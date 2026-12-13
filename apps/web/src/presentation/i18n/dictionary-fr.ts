@@ -729,6 +729,7 @@ export const FR_DICTIONARY = defineDictionary({
       unreadable:
         'Ce fichier n’est pas une photo que l’appareil sait lire. Choisissez une photo.'
     },
+    remove: 'Retirer la photo',
     save: 'Ajouter la photo',
     title: 'Photos',
     untitled: 'Photo de {name}'

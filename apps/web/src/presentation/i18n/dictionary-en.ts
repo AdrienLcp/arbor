@@ -722,6 +722,7 @@ export const EN_DICTIONARY = defineDictionary({
         'This image is still too heavy once reduced. Pick another one.',
       unreadable: 'This file is not a photo the device can read. Pick a photo.'
     },
+    remove: 'Remove the photo',
     save: 'Add the photo',
     title: 'Photos',
     untitled: 'Photo of {name}'
