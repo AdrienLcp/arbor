@@ -31,7 +31,12 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   testDir: '.',
   timeout: 60_000,
-  use: { baseURL: APP_URL, trace: 'retain-on-failure' },
+  use: {
+    baseURL: APP_URL,
+    // A press during a view transition meets the page's snapshot, and Playwright's retry scrolls a phone's sheet away: reduced motion, which the app honours, ends each transition at once.
+    reducedMotion: 'reduce',
+    trace: 'retain-on-failure'
+  },
   // The worker serves the built pages as in production, and every journey crosses its Durable Object.
   webServer: process.env.E2E_BASE_URL
     ? undefined
