@@ -7,6 +7,7 @@ import { HomeIcon } from '@/presentation/components/icons'
 import { Main } from '@/presentation/components/main'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
+import { PhotoToneSwitch } from '@/presentation/theme/photo-tone'
 import { ThemeSwitch } from '@/presentation/theme/theme-switch'
 
 import { FamilyAppBar } from './family-app-bar'
@@ -40,6 +41,9 @@ export const FamilySettingsPage: React.FC = () => {
           </div>
           <div className='settings-item'>
             <ThemeSwitch />
+          </div>
+          <div className='settings-item'>
+            <PhotoToneSwitch />
           </div>
           <div className='settings-item'>
             <ButtonLink href={paths.home} variant='link'>

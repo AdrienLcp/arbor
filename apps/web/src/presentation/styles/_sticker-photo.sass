@@ -1,4 +1,4 @@
-// A photo on a sticker's art prints in greyscale, like the halftone it covers (DESIGN.md, Sticker).
+// A photo on a sticker's art prints in greyscale, like the halftone it covers (DESIGN.md, Sticker), unless the device chose colour (`photo-tone.tsx`).
 @mixin art-photo
   border-radius: inherit
   filter: grayscale(1) contrast(1.05)
@@ -7,3 +7,6 @@
   object-fit: cover
   position: absolute
   width: 100%
+
+  :root[data-photo-tone='colour'] &
+    filter: none

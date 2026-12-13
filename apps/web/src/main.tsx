@@ -8,6 +8,7 @@ import { adoptFamilyLink } from '@/features/family-access/adopt-family-link'
 import { watchAddressFragment } from '@/infrastructure/browser'
 import { routes } from '@/infrastructure/router/routes'
 import { AppProviders } from '@/presentation/app-providers'
+import { applyPhotoTone } from '@/presentation/theme/photo-tone'
 
 import '@/presentation/styles/globals.sass'
 
@@ -17,6 +18,7 @@ if (container === null) {
   throw new Error('Missing #root in index.html')
 }
 
+applyPhotoTone()
 adoptFamilyLink()
 
 const router = createBrowserRouter(routes)

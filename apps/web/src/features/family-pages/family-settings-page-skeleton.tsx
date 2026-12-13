@@ -15,6 +15,7 @@ import {
 } from '@/presentation/components/icons'
 import { Bone, FieldBone } from '@/presentation/components/skeleton'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
+import { PhotoToneSwitch } from '@/presentation/theme/photo-tone'
 import { ThemeSwitch } from '@/presentation/theme/theme-switch'
 
 import { FamilyAppBarSkeleton } from './family-app-bar-skeleton'
@@ -161,6 +162,9 @@ export const FamilySettingsPageSkeleton: React.FC<{ familyId: FamilyId }> = ({
           </div>
           <div className='settings-item'>
             <ThemeSwitch />
+          </div>
+          <div className='settings-item'>
+            <PhotoToneSwitch />
           </div>
           <div className='settings-item'>
             <Button isDisabled variant='link'>

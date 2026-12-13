@@ -616,6 +616,7 @@ export const FR_DICTIONARY = defineDictionary({
       families:
         'Les familles ouvertes sur cet appareil : leur nom, les liens qui les ouvrent, la personne que vous avez dit être dans chacune et les personnes que vous avez choisi de cacher.',
       heading: 'Ce que garde votre appareil',
+      photoTone: 'Les photos des vignettes, en noir et blanc ou en couleur.',
       theme: 'Le thème choisi, clair ou sombre.'
     },
     host: {
@@ -883,6 +884,11 @@ export const FR_DICTIONARY = defineDictionary({
     dark: 'Sombre',
     label: 'Apparence',
     light: 'Clair',
+    photos: {
+      colour: 'En couleur',
+      grey: 'En noir et blanc',
+      label: 'Photos des vignettes'
+    },
     system: 'Comme l’appareil'
   },
   tree: {

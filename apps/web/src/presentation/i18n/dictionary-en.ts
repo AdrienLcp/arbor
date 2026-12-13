@@ -611,6 +611,7 @@ export const EN_DICTIONARY = defineDictionary({
       families:
         'The families opened on this device: their name, the links that open them, who you said you are in each, and the people you chose to hide.',
       heading: 'What your device keeps',
+      photoTone: 'The photos on stickers, in black and white or in colour.',
       theme: 'The theme you picked, light or dark.'
     },
     host: {
@@ -874,6 +875,11 @@ export const EN_DICTIONARY = defineDictionary({
     dark: 'Dark',
     label: 'Appearance',
     light: 'Light',
+    photos: {
+      colour: 'In colour',
+      grey: 'In black and white',
+      label: 'Photos on stickers'
+    },
     system: 'Same as the device'
   },
   tree: {
