@@ -88,6 +88,7 @@ export const AddPhotoForm: React.FC<AddPhotoFormProps> = ({
       photo: {
         caption: caption.trim(),
         date: null,
+        framing: null,
         id: photoId,
         personId: person.id
       }

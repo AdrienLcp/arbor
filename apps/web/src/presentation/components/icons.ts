@@ -10,6 +10,7 @@ export {
   ChevronRight as ChevronIcon,
   ClipboardPaste as PasteIcon,
   Copy as CopyIcon,
+  Crop as FrameIcon,
   Download as DownloadIcon,
   Ellipsis as MoreIcon,
   Expand as FitIcon,

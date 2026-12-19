@@ -1,0 +1,49 @@
+@use '../styles/focus'
+@use '../styles/typography'
+
+@layer components
+  .slider
+    display: grid
+    gap: var(--space-xs)
+
+    .slider-label
+      @include typography.label
+      color: var(--ink-soft)
+
+    // The whole height of a target, so a finger lands on the track without aiming at its line.
+    .slider-track
+      height: var(--target)
+      position: relative
+
+      &::before
+        background: var(--ghost-soft)
+        border: var(--stroke-thin) solid var(--ghost)
+        border-radius: var(--radius-pill)
+        content: ''
+        height: 0.5rem
+        inset-inline: 0
+        position: absolute
+        top: 50%
+        translate: 0 -50%
+
+    .slider-fill
+      background: var(--g1)
+      border-radius: var(--radius-pill)
+      height: 0.5rem
+      inset-inline-start: 0
+      position: absolute
+      top: 50%
+      translate: 0 -50%
+      width: calc(var(--fill) * 100%)
+
+    .slider-thumb
+      background: var(--ink)
+      border-radius: 50%
+      height: 1.75rem
+      top: 50%
+      transition: scale var(--transition-fast) var(--ease-out)
+      width: 1.75rem
+      @include focus.ring
+
+      &[data-dragging]
+        scale: 1.15

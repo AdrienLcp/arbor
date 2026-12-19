@@ -1,8 +1,9 @@
 @use '@adrienlcp/styles/skeleton'
-@use '../../presentation/styles/typography'
 
 @layer components
   .photo-viewer
+    // The photo and its framing take turns in one dialog: each fades in as the other goes (`portrait-framing.sass`).
+    animation: fade-reveal var(--transition-base) var(--ease-out) both
     display: grid
     gap: var(--space-l)
 
@@ -26,7 +27,3 @@
       display: block
       max-height: 60dvh
       max-width: 100%
-
-    .photo-viewer-note
-      @include typography.body-small
-      color: var(--ink-soft)

@@ -452,6 +452,7 @@ describe('[privacy] the read-only link', () => {
           photo: {
             caption: '',
             date: null,
+            framing: null,
             id: 'lucie-photo',
             personId: 'lucie'
           },
@@ -501,6 +502,7 @@ describe('[photos] images', () => {
           photo: {
             caption: 'Mariage',
             date: null,
+            framing: null,
             id: 'wedding',
             personId: null
           },
@@ -664,6 +666,7 @@ describe('[deletion] deleting the family', () => {
           photo: {
             caption: 'Lucie',
             date: null,
+            framing: null,
             id: 'lucie-photo',
             personId: 'lucie'
           },
@@ -745,6 +748,7 @@ describe('[erasure] erasing one person', () => {
           photo: {
             caption: '',
             date: null,
+            framing: null,
             id: 'lucie-photo',
             personId: 'lucie'
           },

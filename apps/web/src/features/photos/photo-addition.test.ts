@@ -26,6 +26,7 @@ const jeanne: Person = {
 const wedding: Photo = {
   caption: 'Le mariage, 1931',
   date: null,
+  framing: null,
   id: 'wedding',
   personId: 'jeanne'
 }

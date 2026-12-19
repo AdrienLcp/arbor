@@ -1,0 +1,39 @@
+@use '../../presentation/styles/focus'
+@use '../../presentation/styles/sticker-photo'
+@use '../../presentation/styles/typography'
+
+@layer components
+  .portrait-framing
+    // Takes the photo's place in its dialog, fading in (`photo-viewer.sass`).
+    animation: fade-reveal var(--transition-base) var(--ease-out) both
+    display: grid
+    gap: var(--space-l)
+
+    // The sticker's art, larger: what shows in it is what the sticker shows.
+    .portrait-framing-box
+      @include focus.ring
+      aspect-ratio: var(--art-ratio)
+      background: var(--paper-2)
+      border: 5px solid var(--sticker)
+      border-radius: var(--radius-sticker)
+      box-shadow: 0 0 0 1px var(--sticker-edge)
+      cursor: grab
+      display: block
+      justify-self: center
+      overflow: hidden
+      padding: 0
+      position: relative
+      touch-action: none
+      width: min(100%, 22rem)
+
+      &:active
+        cursor: grabbing
+
+    .portrait-framing-image
+      @include sticker-photo.art-photo
+      pointer-events: none
+      user-select: none
+
+    .portrait-framing-hint
+      @include typography.body-small
+      color: var(--ink-soft)

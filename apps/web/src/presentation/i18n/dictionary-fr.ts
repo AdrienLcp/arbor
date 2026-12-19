@@ -721,7 +721,15 @@ export const FR_DICTIONARY = defineDictionary({
       whole: 'Toute la photo'
     },
     dialogTitle: 'Une photo de {name}',
-    isPortrait: 'C’est le portrait de {name}, sur sa vignette.',
+    framing: {
+      area: 'Cadre de la vignette',
+      cancel: 'Annuler',
+      centre: 'Recentrer',
+      hint: 'Faites glisser la photo : la vignette montre ce qui se voit dans ce cadre.',
+      open: 'Cadrer la vignette',
+      save: 'Garder ce cadrage',
+      zoom: 'Agrandir la photo'
+    },
     makePortrait: 'En faire son portrait',
     portrait: 'Portrait',
     problem: {

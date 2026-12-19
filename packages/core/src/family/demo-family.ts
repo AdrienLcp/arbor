@@ -130,6 +130,7 @@ export const DEMO_FAMILY_OPERATIONS: readonly Operation[] = [
     photo: {
       caption: 'Mariage d’Auguste et Marie, devant l’église de Pouldergat',
       date: dated('20 SEP 1904'),
+      framing: null,
       id: 'auguste-marie-wedding',
       personId: null
     },
@@ -139,6 +140,7 @@ export const DEMO_FAMILY_OPERATIONS: readonly Operation[] = [
     photo: {
       caption: 'Auguste sur le port',
       date: dated('ABT 1930'),
+      framing: null,
       id: 'auguste-portrait',
       personId: 'auguste-morel'
     },

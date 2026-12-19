@@ -32,8 +32,14 @@ const family: FamilyState = {
   ]),
   persons: new Map(['auguste', 'louis', 'jeanne', 'anne', 'ghost'].map(person)),
   photos: new Map([
-    ['p1', { caption: '', date: null, id: 'p1', personId: 'louis' }],
-    ['p2', { caption: '', date: null, id: 'p2', personId: 'anne' }]
+    [
+      'p1',
+      { caption: '', date: null, framing: null, id: 'p1', personId: 'louis' }
+    ],
+    [
+      'p2',
+      { caption: '', date: null, framing: null, id: 'p2', personId: 'anne' }
+    ]
   ]),
   unions: new Map([
     [

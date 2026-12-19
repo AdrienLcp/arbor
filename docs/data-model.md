@@ -36,8 +36,11 @@ day before a "before", the day after an "after"); display says the qualifier
 ("vers 1880"). A warning fires only when no reading of two dates can make them
 plausible, an "about" stretching two years either side.
 
-**Photo** — id, owner person (optional), caption, date, the full image and a
-thumbnail (see storage in `docs/architecture.md`).
+**Photo** — id, owner person (optional), caption, date, its framing on a
+sticker (`null` is centred; a photo stored before framing existed reads as
+`null`), the full image and a thumbnail (see storage in
+`docs/architecture.md`). The framing is the photo's, so a portrait given up
+and taken back keeps it.
 
 ## The change log is the source of truth
 

@@ -1,11 +1,19 @@
 // A photo on a sticker's art keeps its colours, unless the device chose greyscale, like the halftone it covers (`photo-tone.tsx`).
+// Framed by `--framing-x`, `--framing-y` and `--framing-zoom` (`photo-framing.ts`): the box `zoom` times the art, slid like
+// `object-position`, lands the picture where `framedImageRect` draws it on a printed sheet.
 @mixin art-photo
+  --zoom: var(--framing-zoom, 1)
+  --x: var(--framing-x, 0.5)
+  --y: var(--framing-y, 0.5)
   border-radius: inherit
-  height: 100%
-  inset: 0
+  height: calc(var(--zoom) * 100%)
+  left: calc((1 - var(--zoom)) * var(--x) * 100%)
+  max-width: none
   object-fit: cover
+  object-position: calc(var(--x) * 100%) calc(var(--y) * 100%)
   position: absolute
-  width: 100%
+  top: calc((1 - var(--zoom)) * var(--y) * 100%)
+  width: calc(var(--zoom) * 100%)
 
   :root[data-photo-tone='grey'] &
     filter: grayscale(1) contrast(1.05)

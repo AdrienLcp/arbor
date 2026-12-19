@@ -46,7 +46,13 @@ const person = (id: string, givenNames: string): Person => ({
 })
 
 const photoOf = (personId: string): Operation => ({
-  photo: { caption: '', date: null, id: `${personId}-photo`, personId },
+  photo: {
+    caption: '',
+    date: null,
+    framing: null,
+    id: `${personId}-photo`,
+    personId
+  },
   type: 'photo.create'
 })
 
