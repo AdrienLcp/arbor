@@ -722,13 +722,12 @@ export const FR_DICTIONARY = defineDictionary({
     },
     dialogTitle: 'Une photo de {name}',
     framing: {
-      area: 'Cadre de la vignette',
+      area: 'Faire glisser la photo dans le cadre de la vignette',
       cancel: 'Annuler',
       centre: 'Recentrer',
-      hint: 'Faites glisser la photo : la vignette montre ce qui se voit dans ce cadre.',
       open: 'Cadrer la vignette',
-      save: 'Garder ce cadrage',
-      zoom: 'Agrandir la photo'
+      save: 'Garder',
+      zoom: 'Zoom'
     },
     makePortrait: 'En faire son portrait',
     portrait: 'Portrait',

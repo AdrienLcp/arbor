@@ -1,6 +1,7 @@
 import type React from 'react'
 import { useEffect, useState } from 'react'
 
+import type { EntityId } from '@arbor/protocol/entity-id'
 import type { Person } from '@arbor/protocol/person'
 
 import type { FamilyEdit } from '@/features/family-edits/use-family-edit'
@@ -34,6 +35,8 @@ type AddPhotoDialogProps = {
   file: File | null
   name: string
   onClose: () => void
+  /** A photo just added as the portrait, to be framed on the sticker next. */
+  onPortraitAdded: (photoId: EntityId) => void
   person: Person
 }
 
@@ -43,6 +46,7 @@ export const AddPhotoDialog: React.FC<AddPhotoDialogProps> = ({
   file,
   name,
   onClose,
+  onPortraitAdded,
   person
 }) => {
   const translate = useTranslate()
@@ -94,7 +98,10 @@ export const AddPhotoDialog: React.FC<AddPhotoDialogProps> = ({
             edit={edit}
             file={picking.file}
             name={name}
-            onDone={close}
+            onDone={(newPortraitId) => {
+              close()
+              if (newPortraitId !== null) onPortraitAdded(newPortraitId)
+            }}
             person={person}
             previewUrl={picking.previewUrl}
             resized={picking.resized}

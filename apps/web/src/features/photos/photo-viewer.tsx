@@ -1,5 +1,4 @@
 import type React from 'react'
-import { useState } from 'react'
 
 import type { Person } from '@arbor/protocol/person'
 import type { Photo } from '@arbor/protocol/photo'
@@ -20,8 +19,11 @@ import './photo-viewer.sass'
 type PhotoViewerProps = {
   canEdit: boolean
   edit: FamilyEdit
+  /** Whether the portrait's framing shows in place of the photo. */
+  isFraming: boolean
   name: string
   onClose: () => void
+  onFraming: (isFraming: boolean) => void
   person: Person
   /** The photo shown; `null` when the viewer is closed. */
   photo: Photo | null
@@ -42,16 +44,16 @@ const PhotoImage: React.FC<{ photo: Photo }> = ({ photo }) => {
 export const PhotoViewer: React.FC<PhotoViewerProps> = ({
   canEdit,
   edit,
+  isFraming,
   name,
   onClose,
+  onFraming,
   person,
   photo
 }) => {
   const translate = useTranslate()
-  const [isFraming, setIsFraming] = useState(false)
   const close = () => {
     edit.dismissFailure()
-    setIsFraming(false)
     onClose()
   }
   const toPortrait = photo === null ? null : portraitOperation(person, photo.id)
@@ -72,7 +74,7 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
         <PortraitFraming
           edit={edit}
           key='framing'
-          onDone={() => setIsFraming(false)}
+          onDone={() => onFraming(false)}
           photo={photo}
         />
       ) : (
@@ -85,7 +87,8 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
             <Button
               isBlock
               isPending={edit.isPending}
-              onPress={() => edit.save([toPortrait], close)}
+              // Its framing comes next: the sticker shows it at once.
+              onPress={() => edit.save([toPortrait], () => onFraming(true))}
             >
               <PersonIcon aria-hidden='true' />
               {translate('photos.makePortrait')}
@@ -95,7 +98,7 @@ export const PhotoViewer: React.FC<PhotoViewerProps> = ({
             <Button
               isBlock
               isDisabled={edit.isPending}
-              onPress={() => setIsFraming(true)}
+              onPress={() => onFraming(true)}
               variant='ghost'
             >
               <FrameIcon aria-hidden='true' />

@@ -94,7 +94,6 @@ export const PortraitFraming: React.FC<PortraitFramingProps> = ({
   return (
     <div className='portrait-framing'>
       <button
-        aria-describedby='portrait-framing-hint'
         aria-label={translate('photos.framing.area')}
         className='portrait-framing-box'
         onKeyDown={(event) => {
@@ -143,9 +142,6 @@ export const PortraitFraming: React.FC<PortraitFramingProps> = ({
           />
         )}
       </button>
-      <p className='portrait-framing-hint' id='portrait-framing-hint'>
-        {translate('photos.framing.hint')}
-      </p>
       <Slider
         label={translate('photos.framing.zoom')}
         maxValue={PHOTO_FRAMING_MAX_ZOOM}

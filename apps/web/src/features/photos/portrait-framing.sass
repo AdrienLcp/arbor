@@ -1,6 +1,5 @@
 @use '../../presentation/styles/focus'
 @use '../../presentation/styles/sticker-photo'
-@use '../../presentation/styles/typography'
 
 @layer components
   .portrait-framing
@@ -33,7 +32,3 @@
       @include sticker-photo.art-photo
       pointer-events: none
       user-select: none
-
-    .portrait-framing-hint
-      @include typography.body-small
-      color: var(--ink-soft)

@@ -63,7 +63,10 @@ export const PersonPhotos: React.FC<PersonPhotosProps> = ({
   const translate = useTranslate()
   const edit = useFamilyEdit()
   const [picked, setPicked] = useState<File | null>(null)
-  const [shownId, setShownId] = useState<EntityId | null>(null)
+  const [shown, setShown] = useState<{
+    id: EntityId
+    isFraming: boolean
+  } | null>(null)
   const photos = [...family.photos.values()].filter(
     (photo) => photo.personId === person.id
   )
@@ -83,7 +86,7 @@ export const PersonPhotos: React.FC<PersonPhotosProps> = ({
                 ? translate('photos.untitled', { name })
                 : photo.caption
             }
-            onPress={() => setShownId(photo.id)}
+            onPress={() => setShown({ id: photo.id, isFraming: false })}
             photo={photo}
             portraitWord={translate('photos.portrait')}
           />
@@ -108,15 +111,20 @@ export const PersonPhotos: React.FC<PersonPhotosProps> = ({
         file={picked}
         name={name}
         onClose={() => setPicked(null)}
+        onPortraitAdded={(id) => setShown({ id, isFraming: true })}
         person={person}
       />
       <PhotoViewer
         canEdit={edit.canEdit}
         edit={edit}
+        isFraming={shown?.isFraming ?? false}
         name={name}
-        onClose={() => setShownId(null)}
+        onClose={() => setShown(null)}
+        onFraming={(isFraming) =>
+          setShown((current) => current && { ...current, isFraming })
+        }
         person={person}
-        photo={shownId === null ? null : (family.photos.get(shownId) ?? null)}
+        photo={shown === null ? null : (family.photos.get(shown.id) ?? null)}
       />
     </div>
   )

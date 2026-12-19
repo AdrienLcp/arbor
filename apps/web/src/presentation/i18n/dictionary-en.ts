@@ -716,13 +716,12 @@ export const EN_DICTIONARY = defineDictionary({
     },
     dialogTitle: 'A photo of {name}',
     framing: {
-      area: 'Sticker frame',
+      area: 'Slide the photo in the sticker frame',
       cancel: 'Cancel',
       centre: 'Centre again',
-      hint: 'Slide the photo: the sticker shows what shows in this frame.',
       open: 'Frame the sticker',
-      save: 'Keep this framing',
-      zoom: 'Enlarge the photo'
+      save: 'Keep',
+      zoom: 'Zoom'
     },
     makePortrait: 'Make it their portrait',
     portrait: 'Portrait',

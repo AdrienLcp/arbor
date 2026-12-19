@@ -1,6 +1,7 @@
 import type React from 'react'
 import { useState } from 'react'
 
+import type { EntityId } from '@arbor/protocol/entity-id'
 import type { Person } from '@arbor/protocol/person'
 
 import { EditFailureNotice } from '@/features/family-edits/edit-failure-notice'
@@ -38,7 +39,8 @@ type AddPhotoFormProps = {
   /** The file as picked: a crop is cut from it, at its full size, rather than from the lighter copy. */
   file: File
   name: string
-  onDone: () => void
+  /** Called once saved, with the photo's id when it became the portrait, so its framing can follow. */
+  onDone: (newPortraitId: EntityId | null) => void
   person: Person
   /** Where the picked picture shows before it is saved. */
   previewUrl: string
@@ -93,27 +95,31 @@ export const AddPhotoForm: React.FC<AddPhotoFormProps> = ({
         personId: person.id
       }
     }
-    edit.save(photoAdditionOperations(addition), onDone, async (revision) => {
-      const uploaded = await uploadPhotoFiles({
-        familyId,
-        files: kept,
-        key,
-        photoId
-      })
-      if (uploaded.status === 'failure') {
-        // A photo whose images never arrived would show as an empty frame: take it back.
-        await recordOperations({
+    edit.save(
+      photoAdditionOperations(addition),
+      () => onDone(asPortrait ? photoId : null),
+      async (revision) => {
+        const uploaded = await uploadPhotoFiles({
           familyId,
-          input: {
-            author,
-            baseRevision: revision,
-            operations: photoWithdrawalOperations(addition)
-          },
-          key
+          files: kept,
+          key,
+          photoId
         })
+        if (uploaded.status === 'failure') {
+          // A photo whose images never arrived would show as an empty frame: take it back.
+          await recordOperations({
+            familyId,
+            input: {
+              author,
+              baseRevision: revision,
+              operations: photoWithdrawalOperations(addition)
+            },
+            key
+          })
+        }
+        return uploaded
       }
-      return uploaded
-    })
+    )
   }
 
   return (
