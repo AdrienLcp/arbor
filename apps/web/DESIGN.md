@@ -142,7 +142,7 @@ components:
     rounded: "{rounded.sticker}"
     padding: "5px"
     width: "112px"
-    height: "150px"
+    height: "186px"
   ghost-slot:
     backgroundColor: "{colors.paper-2}"
     textColor: "{colors.ink-soft}"
@@ -265,7 +265,7 @@ A family opens on its tree, on every screen: a canvas to pan, pinch and zoom, ce
 
 Generations are a secondary reading, never the default. On a computer, "Par générations", a fourth choice of "Afficher" beside "Autour d’une personne", "Toute la famille" (the default) and "En liste", lays a full-width tinted band under each row, with a rail on the left (band head, year range, count). On a phone, "Page par page" shows one spread at a time around a focus person: parents strip above, the focus person large in the middle (160 by 200px) between their unions, children strip below, with a spread bar in Generation Pine for moving between spreads.
 
-Slots have a fixed sticker ratio of roughly 3:4: 112 by 150px by default, 104 by 140 on the cover spread, 132 by 164 in phone rows, 124 by 158 in the sheet hero.
+A slot is as tall as its width (the square art) plus its caption (`--slot-caption`): 112 by 186px by default, 104 by 173 on the cover spread, 132 by 224 in phone rows, 124 by 202 in the sheet hero.
 
 Spacing is loose rather than a strict scale: 4, 8, 12, 16, 24, 32, 48 and 88px are the recurring steps, with 10, 14, 18 and 22 used inside components. Touch targets are 44px minimum, list rows 64 to 76px.
 
@@ -316,7 +316,7 @@ Solid, tall, plain-spoken.
 
 ### Sticker (signature)
 
-The person. A `sticker`-white card (7px, 5px padding) inside a printed slot. Top 47% is the art: the generation ink with a fine 5px halftone dot and a 1px inner rule in `on-gc`, holding a Barlow 800 monogram or a photo (in colour, or greyscale if the device chose it). Below, centred: given name (Atkinson 700), surname (Barlow 600 uppercase, tracked 0.08em, `ink-soft`), dates (Barlow 600 tabular, "†" before a death date). Variants: **deceased** (matte, see Colors), **focus** (foil gradient and double ring inside the slot frame, which it hides), **open** (the bookmark ribbon, below), **far** (flattened). Focus and open are told apart by shape, never by colour, and one person may carry both. A **verify tag** (amber, Barlow 700 uppercase, rotated 4deg, alert icon) is stuck on the top-right corner when a date is inconsistent.
+The person. A `sticker`-white card (7px, 5px padding) inside a printed slot. The art is a square across the card's top (a face reads whole in it): the generation ink with a fine 5px halftone dot and a 1px inner rule in `on-gc`, holding a Barlow 800 monogram or a photo (in colour, or greyscale if the device chose it). Below, centred: given name (Atkinson 700), surname (Barlow 600 uppercase, tracked 0.08em, `ink-soft`), dates (Barlow 600 tabular, "†" before a death date). Variants: **deceased** (matte, see Colors), **focus** (foil gradient and double ring inside the slot frame, which it hides), **open** (the bookmark ribbon, below), **far** (flattened). Focus and open are told apart by shape, never by colour, and one person may carry both. A **verify tag** (amber, Barlow 700 uppercase, rotated 4deg, alert icon) is stuck on the top-right corner when a date is inconsistent.
 
 ### Bookmark ribbon
 

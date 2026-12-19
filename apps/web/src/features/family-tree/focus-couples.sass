@@ -4,7 +4,6 @@
   // Phone row of the focus and their partner, a pair of equal stickers: they shrink with the screen, never under the 16px text floor.
   .focus-couples
     --partner-width: min(32vw, 8.25rem)
-    --partner-height: calc(var(--partner-width) * 1.25 + 1.5rem)
     margin-top: var(--space-s)
 
     .focus-couples-row
@@ -18,7 +17,7 @@
 
     .focus-couples-self
       --slot-width: min(32vw, 8.25rem)
-      --slot-height: calc(var(--slot-width) * 1.25 + 1.5rem)
+      --slot-caption: 5.75rem
 
     .focus-couples-partner
       display: grid
@@ -26,7 +25,7 @@
       width: var(--partner-width)
 
       .slot
-        --slot-height: var(--partner-height)
+        --slot-caption: 5.75rem
         --slot-width: var(--partner-width)
 
       .sticker-given-names
@@ -35,7 +34,7 @@
     // Level with the partners' art, where the union line runs on the canvas.
     .focus-couples-tie
       flex: none
-      padding-top: calc(var(--partner-height) * 0.24)
+      padding-top: calc(var(--partner-width) * 0.5)
 
     // Under the partner, out to the page's edge: a slot is too narrow for "divorced 1968".
     .focus-couples-tags
@@ -62,7 +61,7 @@
       flex-direction: column
 
       .focus-couples-self
-        --slot-height: 12.5rem
+        --slot-caption: 6.25rem
         --slot-width: 10rem
 
         .sticker

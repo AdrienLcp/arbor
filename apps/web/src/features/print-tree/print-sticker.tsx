@@ -16,10 +16,10 @@ const CAPTION_WIDTH = CARD_WIDTH - 2 * PADDING - 2
 const CENTRE = CARD_WIDTH / 2
 /** A deceased person's art, dulled toward grey (The Matte Means Gone Rule). */
 const MATTE_SHARE = 0.58
-/** The caption's baselines from the sticker's top: three lines spread out, four drawn closer so the place fits. */
+/** The caption's baselines from the art's bottom: three lines spread out, four drawn closer so the place fits. */
 const CAPTION_BASELINES = {
-  four: [94, 109, 125, 141],
-  three: [98, 114, 133]
+  four: [23, 38, 54, 70],
+  three: [27, 43, 62]
 } as const
 
 /** The halftone pattern of a generation's art, declared once per sheet. */
@@ -127,6 +127,7 @@ export const PrintSticker: React.FC<
       ? CAPTION_BASELINES.four
       : CAPTION_BASELINES.three
   const [givenY, surnameY, yearsY, placeY] = baselines
+  const captionTop = y + PADDING + ART_HEIGHT
   const artClipId = `${idPrefix}-art-${Math.round(x)}-${Math.round(y)}`
 
   return (
@@ -219,7 +220,7 @@ export const PrintSticker: React.FC<
         text={face.givenNames}
         voice='name'
         x={x}
-        y={y + givenY}
+        y={captionTop + givenY}
       />
       <CaptionLine
         fill={PRINT_PALETTE.inkSoft}
@@ -229,7 +230,7 @@ export const PrintSticker: React.FC<
         tracking={0.9}
         voice='label'
         x={x}
-        y={y + surnameY}
+        y={captionTop + surnameY}
       />
       {years === '' ? null : (
         <CaptionLine
@@ -239,7 +240,7 @@ export const PrintSticker: React.FC<
           text={years}
           voice='label'
           x={x}
-          y={y + yearsY}
+          y={captionTop + yearsY}
         />
       )}
       {place === '' ? null : (
@@ -250,7 +251,7 @@ export const PrintSticker: React.FC<
           text={place}
           voice='text'
           x={x}
-          y={y + (years === '' ? yearsY : (placeY ?? yearsY))}
+          y={captionTop + (years === '' ? yearsY : (placeY ?? yearsY))}
         />
       )}
     </g>

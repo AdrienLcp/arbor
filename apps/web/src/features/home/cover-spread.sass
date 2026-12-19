@@ -17,7 +17,7 @@
 
     .spread-tree
       --place-width: 6.5rem
-      --place-height: 8.75rem
+      --place-caption: 4.3125rem
       --partner-gap: 2.5rem
       --row-gap: 3rem
       --tree-line: var(--stroke-line-plain) solid var(--ghost)
@@ -28,7 +28,7 @@
 
       @include layout.container-wide(34rem)
         --place-width: 7.5rem
-        --place-height: 10rem
+        --place-caption: 5rem
         --partner-gap: 4rem
         padding: var(--space-xl) var(--space-xl) var(--space-l)
 
@@ -39,7 +39,7 @@
       position: relative
 
       .slot
-        --slot-height: var(--place-height)
+        --slot-caption: var(--place-caption)
         --slot-width: var(--place-width)
 
     .spread-place

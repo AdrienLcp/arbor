@@ -2,7 +2,9 @@ import { FIRST_GENERATION } from '../family/generation-numbers'
 
 /** A sticker's slot on the desktop canvas, as `apps/web/DESIGN.md` sizes it. */
 export const CARD_WIDTH = 112
-export const CARD_HEIGHT = 150
+/** Under the square art (as wide as the card inside its 5px padding): the names and the years. */
+const CARD_CAPTION_HEIGHT = 74
+export const CARD_HEIGHT = CARD_WIDTH + CARD_CAPTION_HEIGHT
 
 /** The widest pill a union's words fill between two partners, each word over its year: "union libre", "civil union". */
 export const UNION_WORDS_WIDTH = 72
@@ -20,7 +22,8 @@ export const SIBLING_BLOCK_GAP = 40
 export const FAMILIES_GAP = SIBLING_BLOCK_GAP * 4
 
 /** From one generation's cards to the next one's: room for the sibling bars and the union brackets. */
-export const ROW_HEIGHT = 262
+const ROOM_BETWEEN_ROWS = 112
+export const ROW_HEIGHT = CARD_HEIGHT + ROOM_BETWEEN_ROWS
 
 /** The top of the cards of a generation. */
 export const rowY = (generation: number) =>

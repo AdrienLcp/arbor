@@ -6,7 +6,9 @@
 
 @layer components
   .slot
-    --slot-height: 9.375rem
+    // The art is square, as wide as the sticker inside its padding: the height is the width, plus the caption under it.
+    --slot-caption: 4.625rem
+    --slot-height: calc(var(--slot-width) + var(--slot-caption))
     --slot-width: 7rem
     display: block
     flex: none
@@ -50,7 +52,8 @@
       border-radius: var(--radius-art)
       color: var(--on-gc)
       display: grid
-      flex: 0 0 47%
+      aspect-ratio: 1
+      flex: none
       @include typography.monogram
       font-size: calc(var(--slot-width) * 0.36)
       overflow: hidden
