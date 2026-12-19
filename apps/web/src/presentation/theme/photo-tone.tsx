@@ -15,15 +15,15 @@ const isPhotoTone = (value: string | null): value is PhotoTone =>
 
 const storedPhotoTone = (): PhotoTone => {
   const stored = localStorage.getItem(PHOTO_TONE_STORAGE_KEY)
-  return isPhotoTone(stored) ? stored : 'grey'
+  return isPhotoTone(stored) ? stored : 'colour'
 }
 
-/** Read by `_sticker-photo.sass`: the photos on stickers stay greyscale unless the device chose colour. */
+/** Read by `_sticker-photo.sass`: the photos on stickers keep their colours unless the device chose greyscale. */
 export const applyPhotoTone = (tone: PhotoTone = storedPhotoTone()): void => {
   document.documentElement.dataset.photoTone = tone
 }
 
-/** Greyscale, like the halftone it covers (the default), or the photo's own colours, for this device. */
+/** The photo's own colours (the default), or greyscale like the halftone it covers, for this device. */
 export const PhotoToneSwitch: React.FC = () => {
   const translate = useTranslate()
   const [tone, setTone] = useState(storedPhotoTone)

@@ -316,7 +316,7 @@ Solid, tall, plain-spoken.
 
 ### Sticker (signature)
 
-The person. A `sticker`-white card (7px, 5px padding) inside a printed slot. Top 47% is the art: the generation ink with a fine 5px halftone dot and a 1px inner rule in `on-gc`, holding a Barlow 800 monogram or a greyscale photo. Below, centred: given name (Atkinson 700), surname (Barlow 600 uppercase, tracked 0.08em, `ink-soft`), dates (Barlow 600 tabular, "†" before a death date). Variants: **deceased** (matte, see Colors), **focus** (foil gradient and double ring inside the slot frame, which it hides), **open** (the bookmark ribbon, below), **far** (flattened). Focus and open are told apart by shape, never by colour, and one person may carry both. A **verify tag** (amber, Barlow 700 uppercase, rotated 4deg, alert icon) is stuck on the top-right corner when a date is inconsistent.
+The person. A `sticker`-white card (7px, 5px padding) inside a printed slot. Top 47% is the art: the generation ink with a fine 5px halftone dot and a 1px inner rule in `on-gc`, holding a Barlow 800 monogram or a photo (in colour, or greyscale if the device chose it). Below, centred: given name (Atkinson 700), surname (Barlow 600 uppercase, tracked 0.08em, `ink-soft`), dates (Barlow 600 tabular, "†" before a death date). Variants: **deceased** (matte, see Colors), **focus** (foil gradient and double ring inside the slot frame, which it hides), **open** (the bookmark ribbon, below), **far** (flattened). Focus and open are told apart by shape, never by colour, and one person may carry both. A **verify tag** (amber, Barlow 700 uppercase, rotated 4deg, alert icon) is stuck on the top-right corner when a date is inconsistent.
 
 ### Bookmark ribbon
 
