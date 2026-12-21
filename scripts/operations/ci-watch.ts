@@ -81,6 +81,12 @@ if (values.help) {
   process.exit(0)
 }
 const workflow = values.workflow
+if (!/^[\w.-]+\.ya?ml$/.test(workflow)) {
+  process.stderr.write(
+    `${SCOPE}: --workflow takes a file name such as ci.yml\n${USAGE}\n`
+  )
+  process.exit(2)
+}
 
 const findRun = async (sha: string, attemptsLeft: number): Promise<string> => {
   const { stdout } = readCommand(
@@ -152,9 +158,13 @@ if (run.conclusion === 'success') {
   process.exit(0)
 }
 
-const log = readCommand(
+const failedLog = readCommand(
   `gh run view ${runId} -R ${REPOSITORY} --log-failed`
-).stdout
+)
+if (!failedLog.ok) {
+  exitWithError(SCOPE, `could not read the failed log: ${run.url}`)
+}
+const log = failedLog.stdout
 // each line is `job<TAB>step<TAB>timestamp text`; what matters ends at the job's first ##[error]
 const linesByJob = Map.groupBy(
   log.split('\n'),

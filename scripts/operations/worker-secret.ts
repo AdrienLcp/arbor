@@ -1,9 +1,15 @@
+import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 
 import { readSecret } from './bitwarden.ts'
 import { HOSTING } from './hosting.ts'
 import { SECRET_ENTRIES } from './secret-entries.ts'
-import { exitWithError, printStep, runCommand } from './shell.ts'
+import {
+  exitWithError,
+  printStep,
+  REPOSITORY_ROOT,
+  runCommand
+} from './shell.ts'
 
 const SCOPE = 'worker:secret'
 
@@ -18,7 +24,7 @@ Usage: pnpm worker:secret <NAME> <entry> [--dry-run]
   --dry-run   read both secrets, say what would be set, set nothing
   -h, --help  this help
 
-Needs wrangler in the project, wrangler.jsonc naming the Worker, the Worker
+Needs wrangler and wrangler.jsonc in HOSTING.workerDirectory (hosting.ts), the Worker
 deployed once, and the Bitwarden entry "${SECRET_ENTRIES.cloudflareToken}"
 (docs/operations/secrets.md).
 Exits 0 once set, 1 when a secret cannot be read or Wrangler refuses, 2 on a
@@ -52,10 +58,12 @@ if (
   !name ||
   !entry ||
   positionals.length > 2 ||
-  !/^[A-Z][A-Z0-9_]*$/.test(name)
+  !/^[A-Z][A-Z0-9_]*$/.test(name) ||
+  // the entry reaches `bw get` through the shell: letters, digits, spaces, dots and dashes only
+  !/^[\w .-]+$/.test(entry)
 ) {
   process.stderr.write(
-    `${SCOPE}: give the variable in capitals, then the Bitwarden entry\n${USAGE}\n`
+    `${SCOPE}: give the variable in capitals, then the Bitwarden entry (letters, digits, spaces, dots, dashes)\n${USAGE}\n`
   )
   process.exit(2)
 }
@@ -75,17 +83,15 @@ if (values['dry-run']) {
 }
 
 // the value reaches Wrangler on stdin only; its own output stays on the console
-const set = runCommand(
-  `pnpm --filter @arbor/worker exec wrangler secret put ${name}`,
-  {
-    env: {
-      ...process.env,
-      CLOUDFLARE_ACCOUNT_ID: HOSTING.cloudflareAccountId,
-      CLOUDFLARE_API_TOKEN: cloudflareToken
-    },
-    input: value
-  }
-)
+const set = runCommand(`pnpm exec wrangler secret put ${name}`, {
+  cwd: join(REPOSITORY_ROOT, HOSTING.workerDirectory),
+  env: {
+    ...process.env,
+    CLOUDFLARE_ACCOUNT_ID: HOSTING.cloudflareAccountId,
+    CLOUDFLARE_API_TOKEN: cloudflareToken
+  },
+  input: value
+})
 if (!set) {
   exitWithError(
     SCOPE,

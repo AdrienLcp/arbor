@@ -4,5 +4,7 @@ export const HOSTING = {
   /** The `adrienlcp.com` zone, home of every personal project. */
   cloudflareZoneId: '7287a21bea71667f9344cb4f80087729',
   githubRepository: 'AdrienLcp/arbor',
-  publicDomain: 'arbor.adrienlcp.com'
+  publicDomain: 'arbor.adrienlcp.com',
+  /** Where wrangler and wrangler.jsonc live: `.`, or the Worker's app in a monorepo (`apps/worker`). */
+  workerDirectory: 'apps/worker'
 } as const

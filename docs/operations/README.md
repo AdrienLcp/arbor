@@ -14,7 +14,8 @@ errors met most often.
 
 ## Scripts
 
-Every operation is one command; `--help` on any of them says what it does,
+Every operation is one command; `--help` on any of them but `deps:upgrade`
+(a chain of pnpm commands, which runs anyway) says what it does,
 what it needs and how it exits. Exit codes: `0` done, `1` a step failed or
 the state was refused (the message says which), `2` a bad option; `ci:watch --no-wait` exits `3` on a run still going.
 
