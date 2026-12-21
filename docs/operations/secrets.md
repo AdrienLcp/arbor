@@ -8,11 +8,11 @@ is needed. Nothing secret is committed: no `.env`, no token file.
 The scripts read the **password** field of these entries, by exact name
 (`scripts/operations/secret-entries.ts`):
 
-| Entry                    | Holds                                                                                                                                                                                     | Read by                                                                                   |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `Cloudflare Pages token` | The Cloudflare API token every personal project shares. For arbor it must carry the permissions of the _Edit Cloudflare Workers_ template, on the account and on the `adrienlcp.com` zone | `secrets:sync` (it becomes the CI's `CLOUDFLARE_API_TOKEN`), `wrangler` by hand           |
-| `Github PAT`             | A GitHub token allowed to write the secrets of `AdrienLcp/arbor` (fine-grained: _Secrets · Read and write_ on the repository)                                                             | `secrets:sync`                                                                            |
-| `arbor ADMIN_KEY`        | The Worker's `ADMIN_KEY`, the publisher's key for erasing a person ([`docs/data-model.md`](../data-model.md)); folder `Projects`                                                          | by hand: the Worker ([hosting.md](hosting.md), _Worker secrets_), `apps/worker/.dev.vars` |
+| Entry                    | Holds                                                                                                                                                                                     | Read by                                                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `Cloudflare Pages token` | The Cloudflare API token every personal project shares. For arbor it must carry the permissions of the _Edit Cloudflare Workers_ template, on the account and on the `adrienlcp.com` zone | `secrets:sync` (it becomes the CI's `CLOUDFLARE_API_TOKEN`), `wrangler` by hand                        |
+| `Github PAT`             | A GitHub token allowed to write the secrets of `AdrienLcp/arbor` (fine-grained: _Secrets · Read and write_ on the repository)                                                             | `secrets:sync`                                                                                         |
+| `arbor ADMIN_KEY`        | The Worker's `ADMIN_KEY`, the publisher's key for erasing a person ([`docs/data-model.md`](../data-model.md)); folder `Projects`                                                          | `pnpm worker:secret`: the Worker ([hosting.md](hosting.md), _Worker secrets_), `apps/worker/.dev.vars` |
 
 ## Set up the Bitwarden CLI — once per machine
 
@@ -97,7 +97,7 @@ list of the repository's secrets with today's date beside both.
 
 ## The Worker's `ADMIN_KEY`
 
-- **Production:** set on the Worker with `wrangler secret put`, from the entry
+- **Production:** set on the Worker with `pnpm worker:secret`, from the entry
   `arbor ADMIN_KEY` ([hosting.md](hosting.md), _Worker secrets_). The Worker
   must have it to deploy.
 - **Local dev:** only a `wrangler dev` that has to erase someone needs it, in
@@ -119,7 +119,7 @@ anything else, because Cloudflare and GitHub never give a secret back.
 1. In the personal Bitwarden, folder `Projects`, create a login item named
    `arbor <VARIABLE>`, as `arbor ADMIN_KEY`. Its password is the value; for a
    random one, Bitwarden's generator at 40 characters or more.
-2. Hand it on: to the Worker ([hosting.md](hosting.md), _Worker secrets_), to
+2. Hand it on: to the Worker (`pnpm worker:secret`, [hosting.md](hosting.md), _Worker secrets_), to
    `secrets.required` in `apps/worker/wrangler.jsonc`, and to the git-ignored
    `apps/worker/.dev.vars` for local dev.
 

@@ -12,6 +12,23 @@ errors met most often.
 | Set or renew the secrets        | `pnpm secrets:sync` | [secrets.md](secrets.md)                             |
 | A step broke                    | —                   | [troubleshooting.md](troubleshooting.md)             |
 
+## Scripts
+
+Every operation is one command; `--help` on any of them says what it does,
+what it needs and how it exits. Exit codes: `0` done, `1` a step failed or
+the state was refused (the message says which), `2` a bad option; `ci:watch --no-wait` exits `3` on a run still going.
+
+| Command                               | What it is for, and when                                                                                                                                     | Writes                       |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| `pnpm ship`                           | Push `main` and follow the CI run that deploys it; to deploy                                                                                                 | pushes `main`                |
+| `pnpm ci:watch [<sha>]`               | The CI run of a commit, job by job, and the failing log when it is red; after a push, or to read a failure                                                   | nothing                      |
+| `pnpm secrets:sync`                   | The CI's Cloudflare secrets, from Bitwarden; for a new repository or a renewed token                                                                         | GitHub repository secrets    |
+| `pnpm worker:secret <NAME> "<entry>"` | A secret the Worker reads, from its Bitwarden entry; after adding or renewing one (`ADMIN_KEY`)                                                              | the Worker's secret          |
+| `pnpm deps:upgrade`                   | Every dependency, pnpm and Biome's config to their latest; when updating them                                                                                | `package.json`, the lockfile |
+| `pnpm lighthouse`                     | Every audited page at 100 in accessibility, best practices and SEO, after `pnpm build`; `--quick` for one screen and theme; before shipping a visible change | `lighthouse-reports/`        |
+| `pnpm seed [<origin>]`                | The demo family on a running local worker, with its links; once `pnpm dev` is up                                                                             | a family in the local worker |
+| `pnpm share-images`                   | The share card and the raster icons, from `share-card.html` and `favicon.svg`; after changing either                                                         | `apps/web/public/` images    |
+
 ## Where things live
 
 | What                  | Where                                                                                      |

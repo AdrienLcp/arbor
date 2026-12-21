@@ -35,7 +35,7 @@ not been set: ADMIN_KEY … This Worker does not exist yet`). Its families are
 gone with it: deleting the Worker deletes their Durable Objects.
 
 Recreate it by hand, from a clean clone of `main`, in a terminal set up as in
-_Worker secrets_ below, the secret handed over through a file deleted right
+_A terminal for Wrangler_ below, the secret handed over through a file deleted right
 after:
 
 ```powershell
@@ -56,23 +56,32 @@ person ([`docs/data-model.md`](../data-model.md)). `wrangler.jsonc` lists it
 under `secrets.required`: a deploy fails while the Worker lacks it. Its value
 is the Bitwarden entry `arbor ADMIN_KEY` ([secrets.md](secrets.md)).
 
-Unlock first ([secrets.md](secrets.md), _Unlocking_), then in that terminal:
+Unlock first ([secrets.md](secrets.md), _Unlocking_), then:
+
+```powershell
+pnpm worker:secret ADMIN_KEY "arbor ADMIN_KEY"
+```
+
+Expected: Wrangler's `Success! Uploaded secret ADMIN_KEY`, then
+`worker:secret: ADMIN_KEY set from "arbor ADMIN_KEY"`. The value goes from
+Bitwarden to Wrangler without being printed; `--dry-run` checks both entries
+and sets nothing.
+
+## A terminal for Wrangler
+
+_A Worker deleted by mistake_ and _Deploy by hand_ run Wrangler by hand. Unlock
+first ([secrets.md](secrets.md), _Unlocking_), then in that terminal:
 
 ```powershell
 $env:CLOUDFLARE_ACCOUNT_ID = "431a529079f2d76802b95056e39950f0"; $env:CLOUDFLARE_API_TOKEN = bw get password "Cloudflare Pages token"
 ```
 
-```powershell
-bw get password "arbor ADMIN_KEY" | pnpm --filter @arbor/worker exec wrangler secret put ADMIN_KEY
-```
-
-Expected: `Success! Uploaded secret ADMIN_KEY`. Close the terminal afterwards:
-it holds the token.
+Close the terminal afterwards: it holds the token.
 
 ## Deploy by hand
 
 The last resort, when CI cannot deploy: from a clean clone of `main` only (it
-ships whatever the folder holds), in a terminal set up as in _Worker secrets_:
+ships whatever the folder holds), in a terminal set up as in _A terminal for Wrangler_:
 
 ```powershell
 pnpm install --frozen-lockfile

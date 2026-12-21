@@ -8,6 +8,25 @@ import { chromium } from '@playwright/test'
 import lighthouse, { type Config, type Flags } from 'lighthouse'
 import desktopConfig from 'lighthouse/core/config/desktop-config.js'
 
+import { exitOnHelp } from './operations/shell.ts'
+
+exitOnHelp(`pnpm lighthouse — audits the landing, the demo family's tree, one of its sheets
+and the legal page, on a phone and a desktop, light and dark, and fails unless
+each scores 100 in accessibility, best practices and SEO. Run it after
+pnpm build, before shipping a change a visitor sees.
+
+Usage: pnpm lighthouse [--quick] [<path> ...]
+
+  --quick                    desktop and light only, the full matrix stays in CI
+  <path>                     audit only these pages (/, /legal, ...)
+  LIGHTHOUSE_BASE_URL        audit that deployment instead of the built app
+  LIGHTHOUSE_DEBUGGING_PORT  pin the browser's debugging port
+  -h, --help                 this help
+
+Needs pnpm build first (the worker serves apps/web/dist under wrangler dev)
+and Chromium for Playwright. Writes its reports to lighthouse-reports/.
+Exits 0 when every page scores 100, 1 otherwise.`)
+
 /**
  * The landing, the demo family's tree and one of its sheets, on a phone and on
  * a desktop, in daylight and at night, score 100 in accessibility, best

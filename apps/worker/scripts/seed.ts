@@ -19,7 +19,20 @@ import {
   DEMO_FAMILY_OPERATIONS
 } from '@arbor/core/family/demo-family'
 
-/** Creates a family from the demo fixture on a running worker, uploads its photos' images, and prints its links. Usage: `pnpm seed [origin]`. */
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+  process.stdout.write(`pnpm seed — creates the demo family on a running worker, uploads its photos'
+images and prints its family and keeper links. Run it once \`pnpm dev\` is up,
+for a family to try the app on.
+
+Usage: pnpm seed [<origin>]
+
+  <origin>    the worker to seed (default: http://localhost:8790)
+  -h, --help  this help
+
+Writes a new family into that worker's Durable Objects: aim it at a local
+worker only. Exits 0 once seeded, 1 when the worker refuses a request.\n`)
+  process.exit(0)
+}
 
 const DEFAULT_ORIGIN = 'http://localhost:8790'
 

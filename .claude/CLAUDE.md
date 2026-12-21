@@ -23,6 +23,9 @@ and English.
   shares, deletes or shows a living person's data must respect it.
 - `docs/data-model.md` — people, unions, filiations, events, the change log.
   Read before touching `packages/core` or the storage schema.
+- `docs/operations/README.md` — every operation as one command (`pnpm ship`,
+  `ci:watch`, `worker:secret`, `seed`, …) with its page; run those, never
+  their steps by hand.
 - `docs/architecture.md` — the free-tier stack, its limits, and the cheapest
   paid step if a limit is ever reached.
 

@@ -6,6 +6,18 @@ import { createServer } from 'vite'
 
 import { SHARE_CARD_SIZE } from '../src/infrastructure/seo/share-card-size.ts'
 
+if (process.argv.includes('--help') || process.argv.includes('-h')) {
+  process.stdout.write(`pnpm share-images — prints the share card and the raster icons from their
+sources: share-card.html into og-image.png, favicon.svg into the iOS
+home-screen icon and favicon.ico. Run it after changing either source.
+
+Usage: pnpm share-images [-h, --help]
+
+Needs Chromium for Playwright. Writes apps/web/public/og-image.png,
+apple-touch-icon.png and favicon.ico. Exits 0 once written, 1 on a failure.\n`)
+  process.exit(0)
+}
+
 /**
  * Prints the share card and the raster icons from their sources:
  * `share-card.html` into `og-image.png`, `favicon.svg` into the iOS home-screen
