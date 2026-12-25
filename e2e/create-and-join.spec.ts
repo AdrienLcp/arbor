@@ -40,6 +40,7 @@ test('[e2e] a family is created, joined through its link, renamed, and locked ou
     treePage(relative).sayWhoYouAre,
     'the tree asks the relative nothing: the link is enough to change it'
   ).toBeHidden()
+  await familyAppBar(relative).menu.click()
   await familyAppBar(relative).settings.click()
   await treePage(relative).sayWhoYouAre.click()
   await whoAmIDialog(relative).person(FOUNDER_NAME).click()
@@ -48,6 +49,7 @@ test('[e2e] a family is created, joined through its link, renamed, and locked ou
     'the relative may still say who they are, and the choice is remembered'
   ).toBeVisible()
 
+  await familyAppBar(founder).menu.click()
   await familyAppBar(founder).settings.click()
   const settings = familySettingsPage(founder)
   await settings.familyName.fill(RENAMED_TREE_NAME)

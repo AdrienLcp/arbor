@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test'
 
 import { openHydrated } from './support/journeys'
+import { treePage } from './support/locators'
 
 const DEMO_TREE_PATH = '/f/dem0fam1ym0re100/tree'
 
@@ -18,7 +19,7 @@ const SIDEWAYS_PHONES = [
 
 type Box = { bottom: number; left: number; right: number; top: number }
 
-/** The boxes of what shows: a focus card stepped aside keeps its box, hidden. */
+/** The boxes of what shows. */
 const boxesOf = async (page: Page, selector: string): Promise<Box[]> => {
   const boxes = await Promise.all(
     (await page.locator(selector).all()).map(async (element) =>
@@ -35,16 +36,15 @@ const boxesOf = async (page: Page, selector: string): Promise<Box[]> => {
     }))
 }
 
-/** How far the cards spill past the canvas the generation rails, the zoom column and the focus card leave in sight, edge by edge: all zero when the whole tree shows. */
+/** How far the cards spill past the canvas the generation rails and the zoom column leave in sight, edge by edge: all zero when the whole tree shows. */
 const spillOfTree = async (page: Page): Promise<Box> => {
   const [canvas] = await boxesOf(page, '.tree-viewport')
   if (canvas === undefined) throw new Error('No tree canvas on the page')
   const [zoomTools] = await boxesOf(page, '.tree-zoom')
-  const [focusCard] = await boxesOf(page, '.focus-card')
   const rails = await boxesOf(page, '.generation-rail')
   const cards = await boxesOf(page, '.tree-plane .tree-card')
   const sight = {
-    bottom: Math.min(canvas.bottom, focusCard?.top ?? Infinity),
+    bottom: canvas.bottom,
     left: Math.max(canvas.left, ...rails.map((rail) => rail.right)),
     // A column of zoom tools hides the canvas's right; a phone's toolbar row lies under the canvas, a sideways phone's row over its top leaves the cards beside or under it.
     right: Math.min(
@@ -74,12 +74,9 @@ const overlaps = (first: Box, second: Box): boolean =>
   first.top < second.bottom - 1 &&
   first.bottom > second.top + 1
 
-const overlaysOf = async (page: Page): Promise<Box[]> => [
-  ...(await boxesOf(page, '.tree-zoom')),
-  ...(await boxesOf(page, '.focus-card'))
-]
+const overlaysOf = (page: Page): Promise<Box[]> => boxesOf(page, '.tree-zoom')
 
-/** How many cards lie under the zoom tools or the focus card: none when those float over bare paper. */
+/** How many cards lie under the zoom tools: none when they float over bare paper. */
 const cardsUnderOverlays = async (page: Page): Promise<number> => {
   const overlays = await overlaysOf(page)
   const cards = await boxesOf(page, '.tree-plane .tree-card')
@@ -88,7 +85,7 @@ const cardsUnderOverlays = async (page: Page): Promise<number> => {
   ).length
 }
 
-/** Whether the focus person's foil sticker lies clear of the zoom tools and the focus card. Found by its foil rather than its name: other journeys rename people of the demo family meanwhile. */
+/** Whether the focus person's foil sticker lies clear of the zoom tools. Found by its foil rather than its name: other journeys rename people of the demo family meanwhile. */
 const isFocusClearOfOverlays = async (page: Page): Promise<boolean> => {
   const sticker = await page.locator('.tree-plane .focus').boundingBox()
   if (sticker === null) return false
@@ -101,9 +98,10 @@ const isFocusClearOfOverlays = async (page: Page): Promise<boolean> => {
   return !(await overlaysOf(page)).some((overlay) => overlaps(box, overlay))
 }
 
-/** The segmented control's label takes the press: its radio is drawn under it. */
-const showScope = (page: Page, name: string) =>
-  page.locator('.segmented-option', { hasText: name }).click()
+const showView = async (page: Page, name: string): Promise<void> => {
+  await treePage(page).viewMenu.click()
+  await treePage(page).view(name).click()
+}
 
 for (const viewport of COMPUTERS) {
   test(`[e2e] at ${viewport.width}×${viewport.height}, the whole family opens with every card in sight`, async ({
@@ -113,15 +111,15 @@ for (const viewport of COMPUTERS) {
 
     await openHydrated(page, DEMO_TREE_PATH)
     await expect(
-      page.getByRole('radio', { name: 'The whole family' }),
+      treePage(page).viewMenu,
       'a family opens on its whole tree'
-    ).toBeChecked()
+    ).toHaveAccessibleName('Show, The whole family')
     await expect
       .poll(() => spillOfTree(page), 'no card past an edge of the canvas')
       .toEqual(NO_SPILL)
 
-    await showScope(page, 'Around one person')
-    await showScope(page, 'The whole family')
+    await showView(page, 'Around one person')
+    await showView(page, 'The whole family')
     await expect
       .poll(
         () => spillOfTree(page),
@@ -129,7 +127,7 @@ for (const viewport of COMPUTERS) {
       )
       .toEqual(NO_SPILL)
 
-    await showScope(page, 'By generation')
+    await showView(page, 'By generation')
     await expect
       .poll(() => spillOfTree(page), 'the generations fit beside their rails')
       .toEqual(NO_SPILL)
@@ -161,21 +159,16 @@ for (const viewport of SIDEWAYS_PHONES) {
     const page = await (
       await browser.newContext({ hasTouch: true, isMobile: true, viewport })
     ).newPage()
-    const focusCard = page.locator('.focus-card')
 
     await openHydrated(page, DEMO_TREE_PATH)
     await expect
       .poll(
         () => isFocusClearOfOverlays(page),
-        'the tree opens on its person clear of the tools and the focus card'
+        'the tree opens on its person clear of the tools'
       )
       .toBe(true)
 
     await page.getByRole('button', { name: 'See the whole tree' }).click()
-    await expect(
-      focusCard,
-      'the focus card steps aside while the whole tree shows'
-    ).toBeHidden()
     await expect
       .poll(() => spillOfTree(page), 'no card past an edge of the canvas')
       .toEqual(NO_SPILL)
@@ -186,14 +179,10 @@ for (const viewport of SIDEWAYS_PHONES) {
     await page
       .getByRole('button', { name: 'Back to the person in the centre' })
       .click()
-    await expect(
-      focusCard,
-      'the focus card comes back with the person in the centre'
-    ).toBeVisible()
     await expect
       .poll(
         () => isFocusClearOfOverlays(page),
-        'the person in the centre clear of the tools and the focus card'
+        'the person in the centre clear of the tools'
       )
       .toBe(true)
   })

@@ -60,6 +60,7 @@ const personIdsDrawnIn = ({ cards }: TreeLayout) =>
   )
 
 const shiftedRight = (layout: TreeLayout, distance: number): TreeLayout => ({
+  ...layout,
   cards: layout.cards.map((card) => ({ ...card, x: card.x + distance })),
   connectors: layout.connectors.map((connector) => ({
     ...connector,
@@ -115,6 +116,7 @@ export const layoutWholeFamily = (family: FamilyState): TreeLayout => {
       rightEdge(canvas) + FAMILIES_GAP - leftEdge(tree)
     )
     canvas = {
+      ...canvas,
       cards: [...canvas.cards, ...placed.cards],
       connectors: [...canvas.connectors, ...placed.connectors]
     }

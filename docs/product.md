@@ -57,7 +57,7 @@ not that strangers are kept out by a login.
   (a leaked link is a one-tap fix). Several keepers are possible.
 - The link opens the tree, never a list of people, and asks nothing: having
   the family link is enough to change anything a contributor may. A visitor
-  can say **"who are you in this tree?"** when they want to, from the "More"
+  can say **"who are you in this tree?"** when they want to, from the bar's
   menu or the settings page, by tapping their own person (or "not in the tree
   yet" and their name). The answer is kept on the device; it centres the tree
   on them and lets kinship say "your grandfather". Every change is signed with
@@ -87,9 +87,8 @@ not that strangers are kept out by a login.
   a removed photo, stays in the storage (restorable, in the log) until then.
 - No inactivity expiry: a tree is an archive some relatives open once a year,
   and without accounts there is no way to warn a keeper before erasing it.
-- `/legal`, linked from every screen's footer (on a phone held upright, the
-  tree gives the screen to the canvas and links it from the app bar's "More"
-  menu instead), says all of this: publisher,
+- `/legal`, linked from the footer of every page outside a family and from the
+  menu of every family page's bar, says all of this: publisher,
   host, what the server and the device keep, the keepers' responsibility for
   the people they add, how a person asks to be removed, no audience
   measurement, GDPR rights.

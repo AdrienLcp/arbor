@@ -8,15 +8,16 @@ import type { Person } from '@arbor/protocol/person'
 import { isLiving } from '@arbor/core/family/is-living'
 import type { KinPath } from '@arbor/core/kinship/kinship'
 import type { TreeCard } from '@arbor/core/tree-layout/tree-layout'
-import { CARD_HEIGHT, CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
+import { CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
 import { kinHighlightOf } from '@/features/kinship/kin-highlight'
 import { lifeYears } from '@/features/people/life-years'
 import { personName } from '@/features/people/person-name'
+import { PhotoPeek } from '@/features/photos/photo-peek'
 import { PortraitImage } from '@/features/photos/portrait-image'
 import { generationClass } from '@/presentation/components/generation-class'
 import { GhostSlot } from '@/presentation/components/ghost-slot'
-import { CheckIcon } from '@/presentation/components/icons'
+import { CameraIcon, CheckIcon } from '@/presentation/components/icons'
 import { monogramOf } from '@/presentation/components/monogram'
 import { SlotButton } from '@/presentation/components/slot-button'
 import { Sticker } from '@/presentation/components/sticker'
@@ -31,17 +32,13 @@ import { useUnknownParentWords } from './use-unknown-parent-words'
 
 import './tree-plane.sass'
 
-/** The slot size the layout was computed for, handed to the stickers so the two never disagree. */
-const SLOT_SIZE: React.CSSProperties = {
-  '--slot-height': `${CARD_HEIGHT}px`,
-  '--slot-width': `${CARD_WIDTH}px`
-}
-
 type PersonCard = Extract<TreeCard, { kind: 'person' }>
 
 export type TreePlaneProps = {
   /** The card arrow keys and Tab land on: the only one in the tab order. */
   activeKey: string | null
+  /** Whether the stickers carry the photos; else a camera marks who has one, shown beside their sticker under the pointer. */
+  arePhotosShown: boolean
   focusId: EntityId
   /** Children whose other parent the visitor chose to hide: the empty slot beside them says so, and offers no adding. */
   hiddenParentChildIds: ReadonlySet<EntityId>
@@ -71,6 +68,7 @@ export type TreePlaneProps = {
 /** The drawing at its natural size: generation bands when shown, relation lines, their words and the stickers, placed by the layout. */
 export const TreePlane: React.FC<TreePlaneProps> = ({
   activeKey,
+  arePhotosShown,
   focusId,
   hiddenParentChildIds,
   hiddenWhileChoosing,
@@ -88,6 +86,11 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
   today
 }) => {
   const translate = useTranslate()
+  /** The slot size the layout was computed for, handed to the stickers so the two never disagree. */
+  const slotSize: React.CSSProperties = {
+    '--slot-height': `${scene.layout.cardHeight}px`,
+    '--slot-width': `${CARD_WIDTH}px`
+  }
   const unknownParentWords = useUnknownParentWords()
   const highlight =
     litPath === null ? null : kinHighlightOf(scene.layout, litPath)
@@ -160,7 +163,7 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
             generation={card.generation}
             hint={words.hint}
             key={card.key}
-            style={{ ...SLOT_SIZE, ...placeOf(card) }}
+            style={{ ...slotSize, ...placeOf(card) }}
             title={translate(
               isParentHidden
                 ? 'tree.choose.hiddenParent'
@@ -183,7 +186,7 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
             action={translate('tree.unknownParent.action')}
             generation={card.generation}
             hint={words.hint}
-            style={SLOT_SIZE}
+            style={slotSize}
             title={translate('tree.unknownParent.title')}
           />
         </SlotButton>
@@ -223,7 +226,7 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
             action={translate('tree.unknownParent.action')}
             generation={card.generation}
             hint={unknownParentWords(null).hint}
-            style={SLOT_SIZE}
+            style={slotSize}
             title={translate('tree.unknownParent.title')}
           />
         ) : (
@@ -244,9 +247,14 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
             lifeYears={years}
             monogram={monogramOf(person)}
             portrait={<PortraitImage photoId={person.portraitPhotoId} />}
-            style={SLOT_SIZE}
+            style={slotSize}
             surname={person.surname}
           />
+        )}
+        {person.portraitPhotoId === null || arePhotosShown ? null : (
+          <span aria-hidden='true' className='tree-photo-mark'>
+            <CameraIcon />
+          </span>
         )}
         {isChoosing ? (
           <span aria-hidden='true' className='tree-tick'>
@@ -256,11 +264,25 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
       </SlotButton>
     )
 
+    const withPhoto =
+      person.portraitPhotoId === null ? (
+        sticker
+      ) : (
+        <PhotoPeek
+          isDisabled={arePhotosShown}
+          key={card.key}
+          name={personName(person) ?? translate('common.unnamedPerson')}
+          photoId={person.portraitPhotoId}
+        >
+          {sticker}
+        </PhotoPeek>
+      )
+
     return card.isRepeated ? (
-      sticker
+      withPhoto
     ) : (
       <PersonTravel key={card.key} personId={card.personId}>
-        {sticker}
+        {withPhoto}
       </PersonTravel>
     )
   }
@@ -270,7 +292,8 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
       className={classNames(
         'tree-plane',
         highlight !== null && 'is-lit',
-        isChoosing && 'is-choosing'
+        isChoosing && 'is-choosing',
+        !arePhotosShown && 'is-compact'
       )}
       style={{
         '--plane-height': `${scene.height}px`,

@@ -17,3 +17,8 @@
 
   :root[data-photo-tone='grey'] &
     filter: grayscale(1) contrast(1.05)
+
+// The photos hidden on this device (`shown-photos.ts`), as they are until the visitor asks for them: a sticker then has no art at all, initials included, so it takes less room.
+@mixin while-hidden
+  :root:not([data-photos-shown]) &
+    @content

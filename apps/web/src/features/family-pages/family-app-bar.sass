@@ -1,12 +1,13 @@
 @use '@adrienlcp/styles/accessibility'
+@use 'values:screen-sizes'
 @use '../../presentation/styles/focus'
 @use '../../presentation/styles/layout'
 @use '../../presentation/styles/typography'
 
 @layer components
   :root:has(.family-app-bar)
-    --header-padding-block: var(--space-s)
-    --header-height: calc(max(var(--header-padding-block), var(--safe-area-top)) + var(--control-height) + var(--header-padding-block) + var(--stroke-hair))
+    --header-padding-block: calc(var(--space-xs) + var(--space-2xs))
+    --header-height: calc(max(var(--header-padding-block), var(--safe-area-top)) + var(--target) + var(--header-padding-block) + var(--stroke-hair))
     --scroll-offset: calc(var(--header-height) + var(--space-s))
 
     @include layout.short
@@ -27,15 +28,12 @@
 
     .button.family-bar-name
       @include typography.bar-name
-      flex: 1
-      gap: var(--space-m)
+      flex: 0 1 auto
+      gap: var(--space-s)
       justify-content: start
       margin-inline-start: calc(-1 * var(--space-m))
       min-width: 0
       text-align: start
-
-      @include layout.container-wide(40rem)
-        font-size: var(--text-2xl)
 
     .family-bar-name-text
       min-width: 0
@@ -56,20 +54,71 @@
       display: flex
       flex: none
       gap: var(--space-xs)
+      margin-inline-start: auto
 
-    .family-bar-action-label
-      @include layout.container-narrow(64rem)
+    .family-bar-action-label,
+    .tree-view-label
+      @include layout.container-narrow(66rem)
         @include accessibility.visually-hidden
 
-    .family-bar-folded
-      @include layout.folded-bar
+    // The button says "Show" until there is room to name the view itself.
+    .tree-view-label
+      @include layout.container-wide(77rem)
         display: none
 
-    .button.family-bar-more
-      display: none
+    .tree-view-name
+      @include layout.container-narrow(77rem)
+        display: none
 
-      @include layout.folded-bar
-        display: inline-flex
+    .button .tree-view-chevron
+      height: 1rem
+      transition: rotate var(--transition-fast) var(--ease-out)
+      width: 1rem
+
+    .tree-view-open[aria-expanded='true'] .tree-view-chevron
+      rotate: 180deg
+
+    .button.photos-switch[data-selected]:is(*, [data-hovered], [data-pressed])
+      background: var(--g3)
+      color: var(--on-g3)
+
+    .button.family-bar-add
+      gap: var(--space-s)
+      margin-inline-start: var(--space-xs)
+      min-height: var(--target)
+      padding-inline: var(--space-l)
+
+    // The bar is one line high: the field says what it is by its magnifier and its hint, its label left to screen readers.
+    .person-search
+      flex: 1 1 7rem
+      grid-template-columns: minmax(0, 1fr)
+      margin-inline-start: var(--space-s)
+      max-width: 20rem
+      min-width: 9rem
+
+      .combo-box-label
+        @include accessibility.visually-hidden
+
+      .combo-box-input
+        min-height: calc(var(--target) - 2 * var(--stroke-bold))
+
+    // Between a phone held upright and a tablet, the search leaves the name two letters: the tree mark alone stands for it.
+    &:has(.person-search) .family-bar-name-text
+      @media (screen-sizes.$folded-bar <= width < 48rem)
+        @include accessibility.visually-hidden
+
+    // A phone held upright: the search takes a line of its own, the page's tools are rows of the menu.
+    @include layout.folded-bar
+      flex-wrap: wrap
+
+      .button.family-bar-name
+        flex: 1 1 0
+
+      .person-search
+        flex: 1 1 100%
+        margin: var(--space-2xs) 0
+        max-width: none
+        order: 1
 
   .family-bar-menu-popover
     background: var(--paper)
@@ -77,11 +126,15 @@
     border-radius: var(--radius-frame)
     box-shadow: var(--shadow-popover)
     padding: var(--space-xs)
-    transition: opacity var(--transition-fast) var(--ease-out)
+    transition: opacity var(--transition-fast) var(--ease-out), translate var(--transition-fast) var(--ease-out)
 
     &[data-entering],
     &[data-exiting]
       opacity: 0
+      translate: 0 calc(-1 * var(--space-xs))
+
+    @media (prefers-reduced-motion: reduce)
+      transition: none
 
   .family-bar-menu
     display: grid
@@ -120,6 +173,11 @@
 
     &[data-focused]
       background: var(--paper-2)
+
+    // A sentence rather than a choice.
+    &[data-disabled]
+      color: var(--ink-soft)
+      cursor: default
 
     // The current view: a tick before it and the sentence's weight, so it reads without colour.
     &[data-selected]

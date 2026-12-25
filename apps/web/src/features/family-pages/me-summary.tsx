@@ -12,15 +12,8 @@ import { useWhoAmI } from './who-am-i-provider'
 
 import './me-summary.sass'
 
-type MeSummaryProps = {
-  /** Whether a visitor who never said who they are, or whose person left the tree, is invited to; the tree's head stays quiet about it. */
-  invitesToSay?: boolean
-}
-
 /** Who this device's visitor said they are, and the way to change it. */
-export const MeSummary: React.FC<MeSummaryProps> = ({
-  invitesToSay = false
-}) => {
+export const MeSummary: React.FC = () => {
   const translate = useTranslate()
   const { familyId } = useOpenFamily()
   const { ask } = useWhoAmI()
@@ -30,7 +23,6 @@ export const MeSummary: React.FC<MeSummaryProps> = ({
     case 'reader':
       return <p className='me-summary'>{translate('me.reader')}</p>
     case 'unsaid':
-      if (!invitesToSay) return null
       return (
         <p className='me-summary'>
           <PersonIcon aria-hidden='true' className='me-summary-icon' />

@@ -6,6 +6,7 @@ import { TextLink } from '@/presentation/components/text-link'
 import { useLocale, useTranslate } from '@/presentation/i18n/i18n-context'
 import { RichText } from '@/presentation/i18n/rich-text'
 import { PHOTO_TONE_STORAGE_KEY } from '@/presentation/theme/photo-tone'
+import { SHOWN_PHOTOS_STORAGE_KEY } from '@/presentation/theme/shown-photos'
 import { THEME_STORAGE_KEY } from '@/presentation/theme/theme-store'
 
 import {
@@ -121,6 +122,10 @@ export const LegalDocument: React.FC = () => {
             <code>{PHOTO_TONE_STORAGE_KEY}</code>
           </dt>
           <dd>{translate('legal.device.photoTone')}</dd>
+          <dt>
+            <code>{SHOWN_PHOTOS_STORAGE_KEY}</code>
+          </dt>
+          <dd>{translate('legal.device.shownPhotos')}</dd>
           <dt>
             <code>{FAMILIES_STORAGE_KEY}</code>
           </dt>

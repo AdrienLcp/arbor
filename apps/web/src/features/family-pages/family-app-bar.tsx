@@ -24,86 +24,75 @@ import {
   BinIcon,
   BookIcon,
   HistoryIcon,
-  MoreIcon,
+  MenuIcon,
   PrintIcon,
   SettingsIcon,
   ShareIcon
 } from '@/presentation/components/icons'
+import { FOLDED_BAR_SCREEN } from '@/presentation/components/phone-screen'
 import { TreeMark } from '@/presentation/components/tree-mark'
+import { useMediaQuery } from '@/presentation/components/use-media-query'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { useOpenFamily } from './family-loader'
+import { MeMenuSection } from './me-menu-section'
 
 import './family-app-bar.sass'
 
-export type BarAction = {
+type MenuPage = {
   href: string
   Icon: React.FC<React.SVGProps<SVGSVGElement>>
-  /** Folded into the "More" menu on a phone, so the family's name keeps its width. */
-  isFoldedOnPhone: boolean
-  key: 'bin' | 'history' | 'print' | 'settings' | 'share'
+  key: 'bin' | 'history' | 'settings' | 'share'
 }
 
-/** The pages the bar leads to: what changed and the bin only for whoever may edit. */
-export const barActionsFor = ({
+/** The pages the menu leads to: what changed and the bin only for whoever may edit. */
+const menuPagesFor = ({
   familyId,
   role
 }: {
   familyId: FamilyId
   role: Role
-}): readonly BarAction[] => {
-  const editorActions: readonly BarAction[] =
-    role === 'reader'
-      ? []
-      : [
-          {
-            href: familyHistoryPathFor({ familyId }),
-            Icon: HistoryIcon,
-            isFoldedOnPhone: false,
-            key: 'history'
-          },
-          {
-            href: familyBinPathFor(familyId),
-            Icon: BinIcon,
-            isFoldedOnPhone: true,
-            key: 'bin'
-          }
-        ]
-  return [
-    ...editorActions,
-    {
-      href: familySharePathFor(familyId),
-      Icon: ShareIcon,
-      isFoldedOnPhone: false,
-      key: 'share'
-    },
-    {
-      href: familyPrintPathFor(familyId),
-      Icon: PrintIcon,
-      isFoldedOnPhone: true,
-      key: 'print'
-    },
-    {
-      href: familySettingsPathFor(familyId),
-      Icon: SettingsIcon,
-      isFoldedOnPhone: true,
-      key: 'settings'
-    }
-  ]
-}
+}): readonly MenuPage[] => [
+  { href: familySharePathFor(familyId), Icon: ShareIcon, key: 'share' },
+  ...(role === 'reader'
+    ? []
+    : ([
+        {
+          href: familyHistoryPathFor({ familyId }),
+          Icon: HistoryIcon,
+          key: 'history'
+        },
+        { href: familyBinPathFor(familyId), Icon: BinIcon, key: 'bin' }
+      ] as const)),
+  {
+    href: familySettingsPathFor(familyId),
+    Icon: SettingsIcon,
+    key: 'settings'
+  }
+]
 
 type FamilyAppBarProps = {
-  /** Sections the page folds into the phone's "More" menu, above the bar's own: the tree's view and who the visitor is. */
-  menuSections?: React.ReactNode
+  /** Sections that open the menu on a phone held upright, where the bar has no room for the page's tools. */
+  phoneMenuSections?: React.ReactNode
+  /** What the page is there to do, last on the bar: adding someone to the tree. */
+  primaryAction?: React.ReactNode
+  /** The page's search, beside the family's name; on a phone held upright, a line of its own under it. */
+  search?: React.ReactNode
+  /** The page's own tools, before printing. */
+  tools?: React.ReactNode
 }
 
-/** The bar over every page of an open family: its name, back to its tree, what changed and the bin, and the ways to share and set it up. On a phone, "More" also holds the legal notice. */
-export const FamilyAppBar: React.FC<FamilyAppBarProps> = ({ menuSections }) => {
+/** The one line over every page of an open family: its name, back to its tree, the page's search and tools, printing, and a menu for everything else, the legal notice included. */
+export const FamilyAppBar: React.FC<FamilyAppBarProps> = ({
+  phoneMenuSections,
+  primaryAction,
+  search,
+  tools
+}) => {
   const translate = useTranslate()
   const { family, familyId } = useOpenFamily()
-
-  const actions = barActionsFor({ familyId, role: family.role })
-  const foldedActions = actions.filter((action) => action.isFoldedOnPhone)
+  const isFolded = useMediaQuery(FOLDED_BAR_SCREEN)
+  const printPath = familyPrintPathFor(familyId)
 
   return (
     <header className='family-app-bar'>
@@ -115,46 +104,58 @@ export const FamilyAppBar: React.FC<FamilyAppBarProps> = ({ menuSections }) => {
         <TreeMark />
         <span className='family-bar-name-text'>{family.settings.name}</span>
       </ButtonLink>
+      {search}
       <nav
         aria-label={translate('familyBar.label')}
         className='family-bar-actions'
       >
-        {actions.map(({ href, Icon, isFoldedOnPhone, key }) => (
-          <ButtonLink
-            className={isFoldedOnPhone ? 'family-bar-folded' : undefined}
-            href={href}
-            key={key}
-            variant='quiet'
-          >
-            <Icon aria-hidden='true' />
-            <span className='family-bar-action-label'>
-              {translate(`familyBar.${key}`)}
-            </span>
-          </ButtonLink>
-        ))}
+        {isFolded ? null : (
+          <>
+            {tools}
+            <ButtonLink href={printPath} variant='quiet'>
+              <PrintIcon aria-hidden='true' />
+              <span className='family-bar-action-label'>
+                {translate('familyBar.print')}
+              </span>
+            </ButtonLink>
+          </>
+        )}
         <MenuTrigger>
-          <Button
-            aria-label={translate('familyBar.more')}
-            className='button quiet family-bar-more'
-          >
-            <MoreIcon aria-hidden='true' />
+          <Button className='button quiet'>
+            <MenuIcon aria-hidden='true' />
+            <span className='family-bar-action-label'>
+              {translate('familyBar.menu')}
+            </span>
           </Button>
           <Popover className='family-bar-menu-popover' placement='bottom end'>
             <Menu className='family-bar-menu'>
-              {menuSections}
+              {isFolded ? phoneMenuSections : null}
               <MenuSection className='family-bar-menu-section'>
-                {foldedActions.map(({ href, Icon, key }) => (
+                {isFolded ? (
                   <MenuItem
                     className='family-bar-menu-item'
-                    href={href}
-                    id={key}
-                    key={key}
+                    href={printPath}
+                    id='print'
                   >
-                    <Icon aria-hidden='true' />
-                    {translate(`familyBar.${key}`)}
+                    <PrintIcon aria-hidden='true' />
+                    {translate('familyBar.print')}
                   </MenuItem>
-                ))}
+                ) : null}
+                {menuPagesFor({ familyId, role: family.role }).map(
+                  ({ href, Icon, key }) => (
+                    <MenuItem
+                      className='family-bar-menu-item'
+                      href={href}
+                      id={key}
+                      key={key}
+                    >
+                      <Icon aria-hidden='true' />
+                      {translate(`familyBar.${key}`)}
+                    </MenuItem>
+                  )
+                )}
               </MenuSection>
+              <MeMenuSection />
               <MenuSection className='family-bar-menu-section'>
                 <MenuItem
                   className='family-bar-menu-item'
@@ -168,6 +169,7 @@ export const FamilyAppBar: React.FC<FamilyAppBarProps> = ({ menuSections }) => {
             </Menu>
           </Popover>
         </MenuTrigger>
+        {primaryAction}
       </nav>
     </header>
   )

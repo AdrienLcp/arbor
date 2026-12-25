@@ -150,6 +150,30 @@
         height: 1em
         width: 1em
 
+  // Without the photos, the art goes and its ink becomes the sticker's top edge. A `pictured` one keeps its art for the photo it is there to show.
+  .slot:not(.pictured):has(.sticker)
+    @include sticker-photo.while-hidden
+      --slot-height: calc(var(--slot-caption) + 0.75rem)
+
+      .sticker
+        border-top: 0.3125rem solid var(--gc)
+        padding-top: 0
+
+      .sticker-art
+        display: none
+
+      .sticker.deceased
+        border-top-color: color-mix(in oklab, var(--gc) 42%, var(--matte))
+
+        .sticker-caption
+          border-top: 0
+          margin: 0
+
+  // No initials flash before the photo it waits for.
+  .slot.pictured .sticker-art
+    @include sticker-photo.while-hidden
+      color: transparent
+
   // The focus person: the album's one foil sticker, its ring inside the printed frame it hides, so it never covers a neighbour.
   .slot.focus
     .slot-bed::before

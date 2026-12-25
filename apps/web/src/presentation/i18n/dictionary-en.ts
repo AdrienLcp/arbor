@@ -233,7 +233,7 @@ export const EN_DICTIONARY = defineDictionary({
     bin: 'The bin',
     history: 'What changed',
     label: 'Tree',
-    more: 'More',
+    menu: 'Menu',
     print: 'Print',
     settings: 'Settings',
     share: 'Share'
@@ -606,6 +606,7 @@ export const EN_DICTIONARY = defineDictionary({
         'The families opened on this device: their name, the links that open them, who you said you are in each, and the people you chose to hide.',
       heading: 'What your device keeps',
       photoTone: 'The photos on stickers, in black and white or in colour.',
+      shownPhotos: 'The photos, shown on the tree or not.',
       theme: 'The theme you picked, light or dark.'
     },
     host: {
@@ -1017,6 +1018,11 @@ export const EN_DICTIONARY = defineDictionary({
     people: defineTranslation('{count:plural}', {
       plural: { count: { one: '{?} person', other: '{?} people' } }
     }),
+    photos: {
+      hide: 'Hide the photos',
+      label: 'Photos',
+      show: 'Show the photos'
+    },
     scope: {
       around: 'Around one person',
       generations: 'By generation',

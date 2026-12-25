@@ -18,6 +18,7 @@ test('[e2e] unticking someone hides who hangs on the tree through them, on scree
   // Not a substring: "Jeanne Morel" holds "anne Morel".
   const anne = page.getByRole('button', { name: /^Anne Morel/ })
 
+  await tree.viewMenu.click()
   await tree.choose.click()
   await tree.person('Pierre Morel').click()
   await expect(
@@ -42,6 +43,7 @@ test('[e2e] unticking someone hides who hangs on the tree through them, on scree
   ).toHaveCount(0)
 
   await openHydrated(page, DEMO_TREE_PATH)
+  await tree.viewMenu.click()
   await tree.choose.click()
   await anne.click()
   await expect(

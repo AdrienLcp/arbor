@@ -2,6 +2,8 @@ import type { EntityId } from '@arbor/protocol/entity-id'
 import type { Filiation } from '@arbor/protocol/filiation'
 import type { Union } from '@arbor/protocol/union'
 
+import { CARD_HEIGHT } from './tree-metrics'
+
 export type TreePoint = { x: number; y: number }
 
 type CardPlacement = {
@@ -47,8 +49,14 @@ export type TreeConnector =
     }
 
 export type TreeLayout = {
+  /** The same for every card: a full sticker's, or a compact one's. */
+  cardHeight: number
   cards: readonly TreeCard[]
   connectors: readonly TreeConnector[]
 }
 
-export const EMPTY_TREE_LAYOUT: TreeLayout = { cards: [], connectors: [] }
+export const EMPTY_TREE_LAYOUT: TreeLayout = {
+  cardHeight: CARD_HEIGHT,
+  cards: [],
+  connectors: []
+}

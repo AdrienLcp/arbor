@@ -2,7 +2,7 @@ import type { EntityId } from '@arbor/protocol/entity-id'
 import type { Person } from '@arbor/protocol/person'
 
 import type { TreeLayout, TreePoint } from '@arbor/core/tree-layout/tree-layout'
-import { CARD_HEIGHT, CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
+import { CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
 import { yearOf } from '@/features/people/fuzzy-year'
 
@@ -69,7 +69,7 @@ const bandsOf = (
 
     return {
       births: birthsOf(personIds, persons),
-      bottom: rowTop + CARD_HEIGHT + BAND_BELOW_CARDS,
+      bottom: rowTop + layout.cardHeight + BAND_BELOW_CARDS,
       generation,
       missingCount: cards.filter((card) => card.kind === 'unknown-parent')
         .length,

@@ -48,3 +48,20 @@
       .mini-sticker-art
         background-color: color-mix(in oklab, var(--gc) 42%, var(--matte))
         background-image: none
+
+    // Without the photos, a stroke of the generation's ink beside the name.
+    @include sticker-photo.while-hidden
+      background: var(--gc)
+      border: 0
+      border-radius: var(--radius-pill)
+      box-shadow: none
+      height: 2.5rem
+      padding: 0
+      width: 0.375rem
+
+      &::after,
+      .mini-sticker-art
+        display: none
+
+      &.deceased
+        background: color-mix(in oklab, var(--gc) 42%, var(--matte))

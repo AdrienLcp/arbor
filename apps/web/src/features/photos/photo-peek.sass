@@ -1,0 +1,36 @@
+@use '../../presentation/styles/sticker-photo'
+@use '../../presentation/styles/typography'
+
+@layer components
+  // A print slid out beside its sticker.
+  .photo-peek
+    @include typography.name
+    background: var(--sticker)
+    border-radius: var(--radius-frame)
+    box-shadow: var(--shadow-sticker-edge), var(--shadow-popover)
+    color: var(--ink)
+    display: grid
+    gap: var(--space-s)
+    padding: var(--space-s)
+    pointer-events: none
+    text-align: center
+    transition: opacity var(--transition-fast) var(--ease-out), scale var(--transition-fast) var(--ease-out)
+    width: 12.25rem
+
+    &[data-entering],
+    &[data-exiting]
+      opacity: 0
+      scale: 0.94
+
+    @media (prefers-reduced-motion: reduce)
+      transition: none
+
+  .photo-peek-art
+    aspect-ratio: 1
+    background: var(--paper-2)
+    border-radius: var(--radius-art)
+    overflow: hidden
+    position: relative
+
+    .sticker-portrait
+      @include sticker-photo.art-photo

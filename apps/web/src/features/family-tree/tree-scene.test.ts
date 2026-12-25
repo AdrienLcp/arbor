@@ -76,6 +76,7 @@ describe.each(FAMILIES)('treeScene of %s', (_, family) => {
 describe('treeScene', () => {
   it('[tree-scene] counts a person drawn twice once, and an unknown parent as a slot to complete', () => {
     const layout: TreeLayout = {
+      cardHeight: CARD_HEIGHT,
       cards: [
         {
           generation: 2,
@@ -150,6 +151,7 @@ describe('treeScene', () => {
       y: 0
     })
     const layout: TreeLayout = {
+      cardHeight: CARD_HEIGHT,
       cards: [personCard('auguste', 0), personCard('marie', 152)],
       connectors: []
     }

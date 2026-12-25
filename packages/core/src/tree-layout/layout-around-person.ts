@@ -11,7 +11,13 @@ import { type FamilyLineage, familyLineage } from './family-lineage'
 import { layoutDescendancy } from './layout-descendancy'
 import { tidyTree } from './tidy-tree'
 import type { TreeConnector, TreeLayout, TreePoint } from './tree-layout'
-import { CARD_WIDTH, rowY, slotLeft, slotsWidth } from './tree-metrics'
+import {
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  rowY,
+  slotLeft,
+  slotsWidth
+} from './tree-metrics'
 
 /** The parents of one person side by side, above their own parents in turn. */
 type ParentCouple = {
@@ -161,7 +167,7 @@ const layoutAncestors = ({
     ]
   })
 
-  return { cards, connectors }
+  return { cardHeight: CARD_HEIGHT, cards, connectors }
 }
 
 /**
@@ -206,6 +212,7 @@ export const layoutAroundPerson = (
     root: parents
   })
   return Result.success({
+    cardHeight: CARD_HEIGHT,
     cards: [...above.cards, ...below.cards],
     connectors: [...above.connectors, ...below.connectors]
   })

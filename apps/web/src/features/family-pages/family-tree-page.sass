@@ -10,7 +10,6 @@
     #root
       block-size: 100dvh
 
-  // The viewport's height less the footer's line under it.
   .family-tree-screen
     display: grid
     flex: 1 1 auto
@@ -25,52 +24,37 @@
     grid-template-rows: auto minmax(0, 1fr)
     min-height: 0
 
+    // What the tree has to say, in one slim row that is there only when it says something.
     .family-tree-head
-      align-items: end
-      border-bottom: var(--hairline)
+      align-items: center
       display: flex
       flex-wrap: wrap
-      gap: var(--space-l) var(--space-2xl)
-      justify-content: space-between
-      padding: var(--space-l) var(--gutter-right) var(--space-l) var(--gutter-left)
+      gap: var(--space-xs) var(--space-xl)
 
-    // The title and its notes take the first row, the controls the second: the canvas keeps the height.
-    .family-tree-heading
-      align-items: baseline
-      display: flex
-      flex: 1 1 100%
-      flex-wrap: wrap
-      gap: var(--space-s) var(--space-2xl)
-      min-width: 0
+      &:has(> .is-sentence, > .family-tree-notes:not(:empty), > .choose-bar, > .unplaced-tray)
+        border-bottom: var(--hairline)
+        padding: var(--space-xs) var(--gutter-right) var(--space-xs) var(--gutter-left)
 
-    // Where the title is for screen readers only, a heading with no note to show takes no room in the head.
-    .family-tree-heading:has(.family-tree-notes:empty)
-      @include layout.narrow
-        position: absolute
-
-      @include layout.short
-        position: absolute
-
+    // The bar's view button names what is drawn: the heading is for screen readers, until it says how two people are related.
     .family-tree-title
-      @include typography.headline
-      overflow-wrap: anywhere
-      text-wrap: balance
-
-      // A lit kinship path is titled by its sentence, read rather than printed (The Two Voices Rule).
-      &.is-sentence
-        @include typography.title-sentence
-
-      // On a phone the focus card, or the spread bar, says whose tree it is: the heading stays for screen readers only.
-      @include layout.narrow
+      &:not(.is-sentence)
         @include accessibility.visually-hidden
 
-    // Two quiet lines under the title, never a block: who the visitor is, and on the demo that the family is made up.
+      &.is-sentence
+        @include typography.title-sentence
+        overflow-wrap: anywhere
+        text-wrap: balance
+
+    // Quiet lines, never a block: that people are hidden, and on the demo that the family is made up.
     .family-tree-notes
       @include typography.body-small
       align-items: center
       display: flex
       flex-wrap: wrap
       gap: 0 var(--space-xl)
+
+      &:empty
+        display: none
 
       // The demo's first sentence says enough beside the tree; the rest stays for screen readers.
       .demo-notice-body
@@ -80,28 +64,6 @@
         background: none
         border: none
         padding: 0
-
-      .me-summary
-        align-items: center
-
-        .me-summary-icon
-          height: 1.25rem
-          margin-top: 0
-          width: 1.25rem
-
-    .family-tree-controls
-      align-items: end
-      display: flex
-      flex-wrap: wrap
-      justify-content: start
-      gap: var(--space-l) var(--space-xl)
-
-    .person-search
-      max-width: 100%
-      width: 22rem
-
-    .family-tree-choose
-      gap: var(--space-s)
 
     // The drawing fills the stage; a person's sheet slides over its right side, the album still in sight.
     .family-tree-stage
@@ -115,82 +77,6 @@
       display: grid
       grid-template-rows: minmax(0, 1fr)
       min-height: 0
-
-    @include layout.narrow
-      .family-tree-head
-        padding-block: var(--space-m)
-
-      .family-tree-controls
-        display: grid
-        gap: var(--space-s)
-        justify-content: stretch
-
-      // The pressed choice and the field's placeholder say what each control is; the labels stay for screen readers.
-      .family-tree-controls
-        .segmented-label,
-        .combo-box-label
-          @include accessibility.visually-hidden
-
-      .person-search
-        width: 100%
-
-    // A phone held upright: the view and who the visitor is fold into the app bar's "More" menu, the canvas takes the height.
-    @include layout.folded-bar
-      .family-tree-controls .segmented-control,
-      .family-tree-controls .family-tree-choose,
-      .family-tree-notes .me-summary
-        display: none
-
-      .family-tree-controls
-        flex: 1 1 100%
-
-    // A phone held sideways: the controls on one row under the bar, the rest of the height for the page.
-    @include layout.short
-      .family-tree-head
-        align-items: center
-        gap: var(--space-xs) var(--space-xl)
-        padding-block: var(--space-xs)
-
-      .family-tree-title
-        @include accessibility.visually-hidden
-
-      // The notes keep their sentences whole: beside the controls when the row has room for both, on a line above them when it has not.
-      .family-tree-heading
-        flex: 0 1 auto
-
-      .family-tree-controls
-        align-items: center
-        display: flex
-        flex: 1 1 auto
-        flex-wrap: wrap
-        gap: var(--space-s) var(--space-m)
-        justify-content: start
-        min-width: 0
-
-      .segmented-control
-        flex: none
-
-      .segmented-options
-        flex-wrap: nowrap
-
-      .segmented-label,
-      .combo-box-label
-        @include accessibility.visually-hidden
-
-      // The field takes the width the view switcher leaves it, on a row of its own when that is too little for its words.
-      .person-search
-        flex: 1 1 9rem
-        grid-template-columns: minmax(0, 1fr)
-        min-width: 9rem
-        width: auto
-
-      // A small phone: the view switcher's choices and the field draw closer, so the field keeps room for its words.
-      @include layout.narrow
-        .family-tree-controls
-          column-gap: var(--space-s)
-
-        .segmented-option
-          padding-inline: var(--space-s)
 
   .family-tree-empty
     @include layout.column(var(--page-width))

@@ -6,7 +6,7 @@ import type {
   TreeLayout,
   TreePoint
 } from '@arbor/core/tree-layout/tree-layout'
-import { CARD_HEIGHT, CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
+import { CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
 /** A person's card hides with them; an unknown parent's empty slot, with the children it stands beside. */
 export const isCardHidden = (
@@ -17,11 +17,15 @@ export const isCardHidden = (
     ? hiddenIds.has(card.personId)
     : card.childIds.every((childId) => hiddenIds.has(childId))
 
-const touches = (card: TreeCard, { x, y }: TreePoint): boolean =>
+const touches = (
+  card: TreeCard,
+  cardHeight: number,
+  { x, y }: TreePoint
+): boolean =>
   x >= card.x &&
   x <= card.x + CARD_WIDTH &&
   y >= card.y &&
-  y <= card.y + CARD_HEIGHT
+  y <= card.y + cardHeight
 
 const isBetween = (value: number, ends: readonly number[]) =>
   value >= Math.min(...ends) && value <= Math.max(...ends)
@@ -32,14 +36,15 @@ const isBetween = (value: number, ends: readonly number[]) =>
  * Drawn faded while choosing who to show, so the tree does not move.
  */
 export const hiddenConnectors = (
-  { cards, connectors }: TreeLayout,
+  { cardHeight, cards, connectors }: TreeLayout,
   hiddenIds: ReadonlySet<EntityId>
 ): ReadonlySet<TreeConnector> => {
   const hiddenCards = cards.filter((card) => isCardHidden(card, hiddenIds))
   const endsAtHiddenCard = (points: readonly TreePoint[]) =>
     [points[0], points.at(-1)].some(
       (point) =>
-        point !== undefined && hiddenCards.some((card) => touches(card, point))
+        point !== undefined &&
+        hiddenCards.some((card) => touches(card, cardHeight, point))
     )
 
   const hiddenLines = new Set(

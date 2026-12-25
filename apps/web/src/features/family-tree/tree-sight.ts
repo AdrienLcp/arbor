@@ -1,14 +1,17 @@
-import { CARD_HEIGHT, CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
+import { CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
 import type { Box } from './fit-view'
 import type { TreeScene } from './tree-scene'
 
 type Point = { x: number; y: number }
 
-const boxAroundCards = (cards: readonly Point[], origin: Point): Box | null => {
+const boxAroundCards = (
+  cards: readonly Point[],
+  { layout: { cardHeight }, origin }: TreeScene
+): Box | null => {
   if (cards.length === 0) return null
   return {
-    bottom: Math.max(...cards.map(({ y }) => y + CARD_HEIGHT)) - origin.y,
+    bottom: Math.max(...cards.map(({ y }) => y + cardHeight)) - origin.y,
     left: Math.min(...cards.map(({ x }) => x)) - origin.x,
     right: Math.max(...cards.map(({ x }) => x + CARD_WIDTH)) - origin.x,
     top: Math.min(...cards.map(({ y }) => y)) - origin.y
@@ -16,17 +19,14 @@ const boxAroundCards = (cards: readonly Point[], origin: Point): Box | null => {
 }
 
 /** The box around every card of the scene, in the plane the canvas moves; `null` for a scene without cards. */
-export const treeBoxOf = ({ layout, origin }: TreeScene): Box | null =>
-  boxAroundCards(layout.cards, origin)
+export const treeBoxOf = (scene: TreeScene): Box | null =>
+  boxAroundCards(scene.layout.cards, scene)
 
 /** The box of the card drawn under `key`, in the plane the canvas moves; `null` when the scene draws none. */
-export const cardBoxOf = (
-  { layout, origin }: TreeScene,
-  key: string
-): Box | null =>
+export const cardBoxOf = (scene: TreeScene, key: string): Box | null =>
   boxAroundCards(
-    layout.cards.filter((card) => card.key === key),
-    origin
+    scene.layout.cards.filter((card) => card.key === key),
+    scene
   )
 
 /** Along one axis, the plane's positions where the tree covers the middle of what is in sight, or, when it is no longer than what is in sight, lies whole within it. */

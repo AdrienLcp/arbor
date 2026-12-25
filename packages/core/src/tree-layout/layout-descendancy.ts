@@ -11,6 +11,7 @@ import type { FamilyLineage } from './family-lineage'
 import { tidyTree } from './tidy-tree'
 import type { TreeConnector, TreeLayout } from './tree-layout'
 import {
+  CARD_HEIGHT,
   CARD_WIDTH,
   type ExtraGaps,
   rowY,
@@ -147,7 +148,7 @@ const placeBlocks = ({
     })
   })
 
-  return { bars, layout: { cards, connectors } }
+  return { bars, layout: { cardHeight: CARD_HEIGHT, cards, connectors } }
 }
 
 type CrowdedBars = { left: SiblingBar; missing: number; right: SiblingBar }

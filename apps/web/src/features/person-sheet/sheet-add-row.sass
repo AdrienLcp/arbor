@@ -1,4 +1,5 @@
 @use '../../presentation/styles/focus'
+@use '../../presentation/styles/sticker-photo'
 @use '../../presentation/styles/typography'
 
 @layer components
@@ -33,6 +34,12 @@
       svg
         height: 1.5rem
         width: 1.5rem
+
+    // As high as a row without its sticker, its "+" where the names start.
+    @include sticker-photo.while-hidden
+      .sheet-add-slot
+        height: 2.25rem
+        width: 2.25rem
 
     .sheet-add-label
       @include typography.name

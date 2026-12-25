@@ -1,3 +1,4 @@
+@use '../../presentation/styles/sticker-photo'
 @use '../../presentation/styles/typography'
 
 @layer components
@@ -15,6 +16,14 @@
       .slot
         --slot-caption: 4.875rem
         --slot-width: 7.75rem
+
+      // Without the photos, a sticker would only repeat the name beside it: it stays for the person who has one to show.
+      @include sticker-photo.while-hidden
+        .slot:not(.pictured)
+          display: none
+
+        &:not(:has(.pictured))
+          padding-block-start: var(--space-l)
 
     .sheet-identity
       display: grid

@@ -113,6 +113,10 @@
     --press-shift: 0.0625rem
     --relative-row-height: 4.5rem
 
+    // Without the photos a row holds a stroke of ink rather than a sticker (`_sticker-photo.sass`).
+    &:not([data-photos-shown])
+      --relative-row-height: 3.25rem
+
     // The Line Speaks Rule: the strokes that tell a relation's kind.
     --stroke-line-plain: 2px
     --stroke-line-step: 2.6px

@@ -237,7 +237,7 @@ export const FR_DICTIONARY = defineDictionary({
     bin: 'La corbeille',
     history: 'Ce qui a changé',
     label: 'Arbre',
-    more: 'Plus',
+    menu: 'Menu',
     print: 'Imprimer',
     settings: 'Réglages',
     share: 'Partager'
@@ -611,6 +611,7 @@ export const FR_DICTIONARY = defineDictionary({
         'Les familles ouvertes sur cet appareil : leur nom, les liens qui les ouvrent, la personne que vous avez dit être dans chacune et les personnes que vous avez choisi de cacher.',
       heading: 'Ce que garde votre appareil',
       photoTone: 'Les photos des vignettes, en noir et blanc ou en couleur.',
+      shownPhotos: 'Les photos, montrées ou non sur l’arbre.',
       theme: 'Le thème choisi, clair ou sombre.'
     },
     host: {
@@ -1042,6 +1043,11 @@ export const FR_DICTIONARY = defineDictionary({
     people: defineTranslation('{count:plural}', {
       plural: { count: { one: '{?} personne', other: '{?} personnes' } }
     }),
+    photos: {
+      hide: 'Cacher les photos',
+      label: 'Photos',
+      show: 'Montrer les photos'
+    },
     scope: {
       around: 'Autour d’une personne',
       generations: 'Par générations',

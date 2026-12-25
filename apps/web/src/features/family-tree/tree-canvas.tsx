@@ -44,6 +44,7 @@ import { placementOf } from './scene-placement'
 import { TreePlane } from './tree-plane'
 import type { TreeScene } from './tree-scene'
 import { cardBoxOf, keepTreeInSight, treeBoxOf } from './tree-sight'
+import { useWheelZoom } from './use-wheel-zoom'
 import { boxOfBand, visibleBandOf } from './visible-band'
 import { isWalkableCard } from './walkable-card'
 
@@ -56,7 +57,7 @@ const MIN_SCALE = MIN_STICKER_HEIGHT_ON_SCREEN / CARD_HEIGHT
 const MAX_SCALE = 2
 /** The stickers at their own size: the scale the canvas opens at, whatever it was left at. */
 const ARRIVAL_SCALE = 1
-/** Paper kept around a lit path when it is fitted on screen: room for the focus card. */
+/** Paper kept around a lit path when it is fitted on screen: room for the canvas's tools. */
 const LIT_PATH_MARGIN = 112
 /** Paper kept above and below the open person's sticker when a bottom sheet leaves little of the tree in sight: room for the bookmark ribbon. */
 const BAND_MARGIN = 16
@@ -80,6 +81,8 @@ const focusKeyIn = (scene: TreeScene, focusId: EntityId): string | null =>
   )?.key ?? null
 
 type TreeCanvasProps = {
+  /** Whether the stickers carry the photos, or only show them beside themselves under the pointer. */
+  arePhotosShown: boolean
   focusId: EntityId
   /** Names the canvas for a screen reader: "The tree, around Pierre Morel". */
   label: string
@@ -87,8 +90,6 @@ type TreeCanvasProps = {
   litPath: KinPath | null
   /** The tree's add button, heading its zoom buttons. */
   addTool?: React.ReactNode
-  /** The card naming the person in the centre, floating over the canvas; on a phone held sideways it steps aside while the whole tree is in sight, and comes back with a person in the centre. */
-  focusCard?: React.ReactNode
   onPressPerson: (personId: EntityId) => void
   /** Opens the way to add the unknown other parent of this child; left out for a visitor who may not change the tree. */
   onPressUnknownParent?: (childId: EntityId) => void
@@ -112,8 +113,8 @@ type TreeCanvasProps = {
 /** The tree on a canvas to pan, pinch and zoom, and to walk through person by person with the arrow keys. */
 export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   addTool,
+  arePhotosShown,
   coveredBottomShare = 0,
-  focusCard,
   focusId,
   hiddenParentChildIds = new Set(),
   hiddenWhileChoosing = null,
@@ -143,15 +144,12 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   const zoomTools = useRef<HTMLDivElement>(null)
   const [activeKey, setActiveKey] = useState<string | null>(null)
   const [minScale, setMinScale] = useState(MIN_SCALE)
-  /** Whether the canvas last fitted the whole tree in sight, rather than centring a person. */
-  const [isWholeTreeInSight, setWholeTreeInSight] = useState(false)
-  /** On a phone held sideways the tools' row and the focus card leave the tree too little height: the card steps aside while the whole tree shows. */
-  const isFocusCardAside = isTopRow && isWholeTreeInSight
   /** Whether the visitor panned or zoomed since the canvas last centred itself: from then on a resize leaves the view where they put it. */
   const hasVisitorMoved = useRef(false)
   const centred = useRef<{
     bottomShare: number
     placement: string
+    scene: TreeScene
     wholeTreeView: string | null
   } | null>(null)
 
@@ -165,20 +163,10 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     ? activeKey
     : focusKey
 
-  /** What floats over the paper of a phone held sideways, measured on the canvas: the tools' row, and the focus card when it is counted. */
-  const overlaysOn = (
-    canvas: DOMRect,
-    { withFocusCard }: { withFocusCard: boolean }
-  ): Box[] =>
-    isTopRow
-      ? [
-          zoomTools.current,
-          withFocusCard ? document.querySelector('.focus-card') : null
-        ].flatMap((element) =>
-          element == null
-            ? []
-            : [boxOnCanvas(canvas, element.getBoundingClientRect())]
-        )
+  /** What floats over the paper of a phone held sideways, measured on the canvas: the tools' row. */
+  const overlaysOn = (canvas: DOMRect): Box[] =>
+    isTopRow && zoomTools.current !== null
+      ? [boxOnCanvas(canvas, zoomTools.current.getBoundingClientRect())]
       : []
 
   const centreOn = (
@@ -193,7 +181,6 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     const controls = viewport.current
     const wrapper = controls?.instance.wrapperComponent
     if (element === undefined || controls == null || wrapper == null) return
-    setWholeTreeInSight(false)
     const canvasBox = wrapper.getBoundingClientRect()
     const band = visibleBandOf({
       canvas: canvasBox,
@@ -207,7 +194,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
         margin: BAND_MARGIN,
         maxScale: scale ?? controls.state.scale,
         minScale: MIN_SCALE,
-        overlays: overlaysOn(canvasBox, { withFocusCard: true }),
+        overlays: overlaysOn(canvasBox),
         view: boxOfBand(canvasBox, band)
       })
       controls.setTransform(fitted.x, fitted.y, fitted.scale, animationMs)
@@ -216,7 +203,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     const fittingScale =
       bottomShare === 0
         ? Number.POSITIVE_INFINITY
-        : band.height / (CARD_HEIGHT + 2 * BAND_MARGIN)
+        : band.height / (scene.layout.cardHeight + 2 * BAND_MARGIN)
     void controls.zoomToElement(
       element,
       {
@@ -237,14 +224,14 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       (card) => card.kind === 'person' && litIds.has(card.personId)
     )
     if (litCards.length === 0) return false
-    setWholeTreeInSight(false)
 
     const left = Math.min(...litCards.map(({ x }) => x)) - placed.origin.x
     const top = Math.min(...litCards.map(({ y }) => y)) - placed.origin.y
     const right =
       Math.max(...litCards.map(({ x }) => x + CARD_WIDTH)) - placed.origin.x
     const bottom =
-      Math.max(...litCards.map(({ y }) => y + CARD_HEIGHT)) - placed.origin.y
+      Math.max(...litCards.map(({ y }) => y + placed.layout.cardHeight)) -
+      placed.origin.y
     const scale = Math.min(
       1,
       wrapper.clientWidth / (right - left + 2 * LIT_PATH_MARGIN),
@@ -259,7 +246,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     return true
   }
 
-  /** Where every card fits in the part of the canvas left in sight by the generation rails, the zoom tools, the focus card and a phone's sheet. */
+  /** Where every card fits in the part of the canvas left in sight by the generation rails, the zoom tools and a phone's sheet. */
   const wholeTreeFit = (maxScale: number) => {
     const wrapper = viewport.current?.instance.wrapperComponent
     const tree = treeBoxOf(scene)
@@ -274,7 +261,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
         windowHeight: window.innerHeight
       })
     )
-    // A column of tools stands over the canvas's right; a phone's row over its top leaves the tree the column beside it or the band under it, the focus card stepping aside; a phone's toolbar lies under the canvas and hides nothing.
+    // A column of tools stands over the canvas's right; a phone's row over its top leaves the tree the column beside it or the band under it; a phone's toolbar lies under the canvas and hides nothing.
     const toolsLeft = isToolsRow
       ? undefined
       : zoomTools.current?.getBoundingClientRect().left
@@ -284,22 +271,14 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
         (rail) => rail.getBoundingClientRect().right
       )
     )
-    const focusCardTop = isTopRow
-      ? undefined
-      : document.querySelector('.focus-card')?.getBoundingClientRect().top
     return fitView({
       content: tree,
       margin: BAND_MARGIN,
       maxScale,
       minScale: MIN_SCALE,
-      overlays: overlaysOn(canvas, { withFocusCard: false }),
+      overlays: overlaysOn(canvas),
       view: {
-        bottom: Math.min(
-          sight.bottom,
-          focusCardTop === undefined
-            ? Number.POSITIVE_INFINITY
-            : focusCardTop - canvas.top
-        ),
+        bottom: sight.bottom,
         left: railsRight - canvas.left,
         right:
           toolsLeft === undefined
@@ -319,7 +298,6 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   }) => {
     const fitted = wholeTreeFit(maxScale)
     if (fitted === null) return
-    setWholeTreeInSight(true)
     viewport.current?.setTransform(
       fitted.x,
       fitted.y,
@@ -380,6 +358,44 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     }
   }
 
+  /** The photos came or went, and every row moved: whoever was in the middle of the screen stays there. */
+  const holdMiddleCard = (before: TreeScene, after: TreeScene): boolean => {
+    const controls = viewport.current
+    const wrapper = controls?.instance.wrapperComponent
+    if (controls == null || wrapper == null) return false
+    const { positionX, positionY, scale } = controls.state
+    const middleOnScreen = (
+      { layout: { cardHeight }, origin }: TreeScene,
+      { x, y }: TreeCard
+    ) => ({
+      x: positionX + (x - origin.x + CARD_WIDTH / 2) * scale,
+      y: positionY + (y - origin.y + cardHeight / 2) * scale
+    })
+    const fromMiddle = (card: TreeCard): number => {
+      const { x, y } = middleOnScreen(before, card)
+      return Math.hypot(
+        x - wrapper.clientWidth / 2,
+        y - wrapper.clientHeight / 2
+      )
+    }
+    const [middleCard] = before.layout.cards.toSorted(
+      (first, second) => fromMiddle(first) - fromMiddle(second)
+    )
+    const sameCard = after.layout.cards.find(
+      ({ key }) => key === middleCard?.key
+    )
+    if (middleCard === undefined || sameCard === undefined) return false
+    const was = middleOnScreen(before, middleCard)
+    const is = middleOnScreen(after, sameCard)
+    controls.setTransform(
+      positionX + was.x - is.x,
+      positionY + was.y - is.y,
+      scale,
+      0
+    )
+    return true
+  }
+
   // A new scene jumps, inside the refocus transition, so the stickers slide from where they were to the centre; a phone's bottom sheet opening or closing glides, a computer's side sheet leaves the tree still.
   const centreOnFocusOf = useEffectEvent(
     (placed: TreeScene, bottomShare: number) => {
@@ -388,10 +404,21 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       if (!isNewScene && bottomShare === centred.current?.bottomShare) return
       const isNewWholeTreeView =
         opensOnWholeTree && wholeTreeView !== centred.current?.wholeTreeView
-      centred.current = { bottomShare, placement, wholeTreeView }
+      const before = centred.current?.scene
+      const hasNewCardHeight =
+        before !== undefined &&
+        before.layout.cardHeight !== placed.layout.cardHeight
+      centred.current = { bottomShare, placement, scene: placed, wholeTreeView }
+      if (
+        hasNewCardHeight &&
+        !isNewWholeTreeView &&
+        hasVisitorMoved.current &&
+        holdMiddleCard(before, placed)
+      )
+        return
       hasVisitorMoved.current = false
       if (showLitPath(placed)) return
-      if (isNewWholeTreeView) {
+      if (isNewWholeTreeView || (hasNewCardHeight && opensOnWholeTree)) {
         showWholeTreeOnArrival()
       } else {
         // Inside a view transition the tree's picture is already taken: a glide after it would end in a jump.
@@ -430,6 +457,13 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     hasVisitorMoved.current = true
   }
 
+  useWheelZoom({
+    maxScale: MAX_SCALE,
+    minScale,
+    onZoom: noteVisitorMoved,
+    viewport
+  })
+
   const registerCard = (key: string, element: HTMLElement | null) => {
     if (element === null) {
       cardElements.current.delete(key)
@@ -462,143 +496,132 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   }
 
   return (
-    <>
-      <section
-        aria-label={label}
-        className={classNames(
-          'tree-canvas',
-          hiddenWhileChoosing !== null && 'is-choosing'
-        )}
-        ref={canvas}
-      >
-        <TransformWrapper
-          doubleClick={{ disabled: true }}
-          limitToBounds={false}
-          maxScale={MAX_SCALE}
-          minScale={minScale}
-          onInit={centreOnArrival}
-          onPanningStart={noteVisitorMoved}
-          onPinchStart={noteVisitorMoved}
-          onTransform={(controls, state) => {
-            rails.current?.style.setProperty('--pan-y', `${state.positionY}px`)
-            rails.current?.style.setProperty('--zoom', String(state.scale))
-            canvas.current?.style.setProperty('--zoom', String(state.scale))
-            holdTreeInSight(controls, state)
-          }}
-          onWheelStart={noteVisitorMoved}
-          onZoomStart={noteVisitorMoved}
-          ref={viewport}
-        >
-          {(controls) => (
-            <>
-              <TransformComponent wrapperClass='tree-viewport'>
-                <TreePlane
-                  activeKey={currentKey}
-                  focusId={focusId}
-                  hiddenParentChildIds={hiddenParentChildIds}
-                  hiddenWhileChoosing={hiddenWhileChoosing}
-                  instructionsId={instructionsId}
-                  litPath={litPath}
-                  onArrowKey={walkWithArrows}
-                  onFocusCard={(card) => setActiveKey(card.key)}
-                  onPressPerson={pressPerson}
-                  onPressUnknownParent={onPressUnknownParent}
-                  openPersonId={openPersonId}
-                  peopleToCheck={peopleToCheck}
-                  persons={persons}
-                  registerCard={registerCard}
-                  scene={scene}
-                  today={today}
-                />
-              </TransformComponent>
-              {scene.hasGenerationBands ? (
-                <GenerationRails ref={rails} scene={scene} />
-              ) : null}
-              <p className='tree-instructions' id={instructionsId}>
-                {translate('tree.instructions')}
-              </p>
-              <Toolbar
-                aria-label={translate('tree.zoom.label')}
-                className='tree-zoom'
-                orientation={isToolsRow ? 'horizontal' : 'vertical'}
-                ref={zoomTools}
-              >
-                {addTool}
-                <WithTooltip
-                  label={translate('tree.zoom.in')}
-                  placement={tooltipPlacement}
-                >
-                  <Button
-                    aria-label={translate('tree.zoom.in')}
-                    onPress={() => {
-                      noteVisitorMoved()
-                      void controls.zoomIn()
-                    }}
-                    variant='quiet'
-                  >
-                    <ZoomInIcon aria-hidden='true' />
-                  </Button>
-                </WithTooltip>
-                <WithTooltip
-                  label={translate('tree.zoom.out')}
-                  placement={tooltipPlacement}
-                >
-                  <Button
-                    aria-label={translate('tree.zoom.out')}
-                    onPress={() => {
-                      noteVisitorMoved()
-                      void controls.zoomOut()
-                    }}
-                    variant='quiet'
-                  >
-                    <ZoomOutIcon aria-hidden='true' />
-                  </Button>
-                </WithTooltip>
-                <WithTooltip
-                  label={translate('tree.zoom.recentre')}
-                  placement={tooltipPlacement}
-                >
-                  <Button
-                    aria-label={translate('tree.zoom.recentre')}
-                    onPress={() => centreOn(focusKey, GLIDE_MS)}
-                    variant='quiet'
-                  >
-                    <RecenterIcon aria-hidden='true' />
-                  </Button>
-                </WithTooltip>
-                <WithTooltip
-                  label={translate('tree.zoom.fit')}
-                  placement={tooltipPlacement}
-                >
-                  <Button
-                    aria-label={translate('tree.zoom.fit')}
-                    onPress={() => {
-                      noteVisitorMoved()
-                      showWholeTree({
-                        animationMs: GLIDE_MS,
-                        maxScale: MAX_SCALE
-                      })
-                    }}
-                    variant='quiet'
-                  >
-                    <FitIcon aria-hidden='true' />
-                  </Button>
-                </WithTooltip>
-              </Toolbar>
-            </>
-          )}
-        </TransformWrapper>
-      </section>
-      {focusCard == null ? null : (
-        <div
-          className={classNames(
-            'tree-focus-card',
-            isFocusCardAside && 'is-aside'
-          )}
-        >
-          {focusCard}
-        </div>
+    <section
+      aria-label={label}
+      className={classNames(
+        'tree-canvas',
+        hiddenWhileChoosing !== null && 'is-choosing'
       )}
-    </>
+      ref={canvas}
+    >
+      <TransformWrapper
+        doubleClick={{ disabled: true }}
+        limitToBounds={false}
+        maxScale={MAX_SCALE}
+        minScale={minScale}
+        onInit={centreOnArrival}
+        onPanningStart={noteVisitorMoved}
+        onPinchStart={noteVisitorMoved}
+        onTransform={(controls, state) => {
+          rails.current?.style.setProperty('--pan-y', `${state.positionY}px`)
+          rails.current?.style.setProperty('--zoom', String(state.scale))
+          canvas.current?.style.setProperty('--zoom', String(state.scale))
+          holdTreeInSight(controls, state)
+        }}
+        onZoomStart={noteVisitorMoved}
+        ref={viewport}
+        wheel={{ disabled: true }}
+      >
+        {(controls) => (
+          <>
+            <TransformComponent wrapperClass='tree-viewport'>
+              <TreePlane
+                activeKey={currentKey}
+                arePhotosShown={arePhotosShown}
+                focusId={focusId}
+                hiddenParentChildIds={hiddenParentChildIds}
+                hiddenWhileChoosing={hiddenWhileChoosing}
+                instructionsId={instructionsId}
+                litPath={litPath}
+                onArrowKey={walkWithArrows}
+                onFocusCard={(card) => setActiveKey(card.key)}
+                onPressPerson={pressPerson}
+                onPressUnknownParent={onPressUnknownParent}
+                openPersonId={openPersonId}
+                peopleToCheck={peopleToCheck}
+                persons={persons}
+                registerCard={registerCard}
+                scene={scene}
+                today={today}
+              />
+            </TransformComponent>
+            {scene.hasGenerationBands ? (
+              <GenerationRails ref={rails} scene={scene} />
+            ) : null}
+            <p className='tree-instructions' id={instructionsId}>
+              {translate('tree.instructions')}
+            </p>
+            <Toolbar
+              aria-label={translate('tree.zoom.label')}
+              className='tree-zoom'
+              orientation={isToolsRow ? 'horizontal' : 'vertical'}
+              ref={zoomTools}
+            >
+              {addTool}
+              <WithTooltip
+                label={translate('tree.zoom.in')}
+                placement={tooltipPlacement}
+              >
+                <Button
+                  aria-label={translate('tree.zoom.in')}
+                  onPress={() => {
+                    noteVisitorMoved()
+                    void controls.zoomIn()
+                  }}
+                  variant='quiet'
+                >
+                  <ZoomInIcon aria-hidden='true' />
+                </Button>
+              </WithTooltip>
+              <WithTooltip
+                label={translate('tree.zoom.out')}
+                placement={tooltipPlacement}
+              >
+                <Button
+                  aria-label={translate('tree.zoom.out')}
+                  onPress={() => {
+                    noteVisitorMoved()
+                    void controls.zoomOut()
+                  }}
+                  variant='quiet'
+                >
+                  <ZoomOutIcon aria-hidden='true' />
+                </Button>
+              </WithTooltip>
+              <WithTooltip
+                label={translate('tree.zoom.recentre')}
+                placement={tooltipPlacement}
+              >
+                <Button
+                  aria-label={translate('tree.zoom.recentre')}
+                  onPress={() => centreOn(focusKey, GLIDE_MS)}
+                  variant='quiet'
+                >
+                  <RecenterIcon aria-hidden='true' />
+                </Button>
+              </WithTooltip>
+              <WithTooltip
+                label={translate('tree.zoom.fit')}
+                placement={tooltipPlacement}
+              >
+                <Button
+                  aria-label={translate('tree.zoom.fit')}
+                  onPress={() => {
+                    noteVisitorMoved()
+                    showWholeTree({
+                      animationMs: GLIDE_MS,
+                      maxScale: MAX_SCALE
+                    })
+                  }}
+                  variant='quiet'
+                >
+                  <FitIcon aria-hidden='true' />
+                </Button>
+              </WithTooltip>
+            </Toolbar>
+          </>
+        )}
+      </TransformWrapper>
+    </section>
   )
 }

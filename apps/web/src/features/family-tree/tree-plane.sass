@@ -1,4 +1,5 @@
 // A style system: the bands, lines, words and stickers of the tree canvas are only ever restyled together.
+@use '@adrienlcp/styles/accessibility'
 @use '../../presentation/styles/typography'
 @use 'line-strokes'
 
@@ -50,6 +51,33 @@
       .ghost-slot-action
         font-size: var(--text-xs)
         padding-inline: var(--space-xs) var(--space-s)
+
+    // Who has a photo to show, now that the stickers carry none; on the other corner when a date looks wrong.
+    .tree-photo-mark
+      color: var(--ink-soft)
+      display: flex
+      inset-block-start: 0.4375rem
+      inset-inline-end: 0.25rem
+      pointer-events: none
+      position: absolute
+
+      svg
+        height: 0.875rem
+        width: 0.875rem
+
+    .tree-card:has(.verify-tag) .tree-photo-mark
+      inset-inline: 0.25rem auto
+
+    // An empty slot as low as the stickers: its hint is read out, not printed.
+    &.is-compact
+      .ghost-slot
+        gap: 0
+
+      .ghost-slot-title
+        font-size: var(--text-m)
+
+      .ghost-slot-hint
+        @include accessibility.visually-hidden
 
     .relation-words
       @include typography.relation-word

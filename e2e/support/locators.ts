@@ -31,10 +31,10 @@ export const sharePage = (page: Page) => ({
 export const familyAppBar = (page: Page) => ({
   familyName: (treeName: string) =>
     page.getByRole('banner').getByRole('link', { name: treeName }),
-  /** On a phone held upright, what the bar and the tree's head cannot hold. */
-  more: page.getByRole('banner').getByRole('button', { name: 'More' }),
-  settings: page.getByRole('link', { name: 'Settings' }),
-  share: page.getByRole('banner').getByRole('link', { name: 'Share' })
+  /** Everything the bar's one line cannot hold: a row of it is reached once the menu is open. */
+  menu: page.getByRole('banner').getByRole('button', { name: 'Menu' }),
+  settings: page.getByRole('menuitem', { name: 'Settings' }),
+  share: page.getByRole('menuitem', { name: 'Share' })
 })
 
 /** "Who are you?" over the page, when the visitor offers to say it. */
@@ -67,32 +67,37 @@ export const linkRefusedScreen = (page: Page) => ({
 export const formDialog = (page: Page) => page.locator('.form-dialog')
 
 export const treePage = (page: Page) => ({
-  /** The tree's add button, heading its zoom buttons. */
+  /** On the bar of a computer, heading the canvas's tools on a phone. */
   add: page.getByRole('button', { exact: true, name: 'Add' }),
-  /** "Choose who to show": beside the search on a computer, and in the note that says people are hidden. */
-  choose: page
-    .getByRole('button', { exact: true, name: 'Choose who to show' })
-    .first(),
+  /** "Choose who to show": a row of the view menu. */
+  choose: page.getByRole('menuitem', { name: 'Choose who to show' }),
   /** Ends choosing who to show: the tree lays out without the hidden people. */
   chooseDone: page.getByRole('button', { exact: true, name: 'Done' }),
   /** What the last tick did, read out while choosing who to show. */
   chooseSentence: page.locator('.choose-bar-live'),
   /** Finding someone by name turns the tree around them. */
   find: page.getByRole('combobox', { name: 'Find someone' }),
-  /** The person the canvas is centred on, named under it with the way to their sheet. */
-  focusName: (name: string) =>
-    page.locator('.focus-card-name').getByText(name, { exact: true }),
+  /** The person the canvas is centred on, on the foil sticker. */
+  focus: (name: string) =>
+    page
+      .getByRole('button', { name })
+      .filter({ has: page.locator('.slot.focus') }),
   /** Touching a person on the tree opens their sheet. */
   person: (name: string) => page.getByRole('button', { name }).first(),
+  /** Whether the stickers carry the photos, on a computer's bar. */
+  photosSwitch: page.getByRole('button', { exact: true, name: 'Photos' }),
   /** The invitation of a visitor who has not said who they are yet, on the settings page. */
   sayWhoYouAre: page.getByRole('button', { name: 'Say who you are' }),
-  /** The same invitation on a phone held upright, a row of the bar's "More" menu. */
+  /** The same invitation, a row of the bar's menu. */
   sayWhoYouAreInMenu: page.getByRole('menuitem', { name: /Say who you are/ }),
   /** Someone tied to no one yet, in the tray beside the tree. */
   unplaced: (name: string) =>
     page
       .getByRole('region', { name: 'Not placed yet' })
       .getByRole('button', { name: new RegExp(`^${name}`) }),
+  view: (name: string) => page.getByRole('menuitemradio', { name }),
+  /** The bar's button naming the view of the tree. */
+  viewMenu: page.getByRole('button', { name: /^Show, / }),
   youAre: (name: string) => page.getByText(`You are ${name}.`)
 })
 

@@ -15,7 +15,7 @@ type PortraitImageProps = {
   photoId: EntityId | null
 }
 
-/** A person's portrait laid over the monogram on their sticker's art, framed as the family chose. The monogram shows until the sticker is hovered, focused or open. */
+/** A person's portrait laid over the monogram on their sticker's art, framed as the family chose. */
 export const PortraitImage: React.FC<PortraitImageProps> = ({ photoId }) => {
   const url = usePhotoUrl(photoId, 'thumbnail')
   const [isArriving] = useState(url === null)

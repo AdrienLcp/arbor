@@ -32,7 +32,7 @@ const nameOf = (
   return person === undefined ? null : personName(person)
 }
 
-/** Who this device's visitor said they are, as the tree's line and the phone's "More" menu both say it. */
+/** Who this device's visitor said they are, as the settings page and the bar's menu both say it. */
 export const useMeLine = (): MeLine => {
   const translate = useTranslate()
   const openFamily = useOpenFamily()

@@ -30,6 +30,7 @@ test('[e2e] a keeper deletes the family after typing its name, and its link open
   await openHydrated(relative, link)
   await expect(familyAppBar(relative).familyName(TREE_NAME)).toBeVisible()
 
+  await familyAppBar(keeper).menu.click()
   await familyAppBar(keeper).settings.click()
   const settings = familySettingsPage(keeper)
   await settings.deleteFamily.click()

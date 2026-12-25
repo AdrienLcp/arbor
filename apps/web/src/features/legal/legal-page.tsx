@@ -11,7 +11,7 @@ import './legal-page.sass'
 
 /**
  * The French LCEN's legal notice and the privacy policy, on one page every
- * footer links to: who publishes Arbor, what it keeps about the people in a
+ * footer and every family's menu link to: who publishes Arbor, what it keeps about the people in a
  * tree, for how long, and how to have it erased.
  */
 export const LegalPage: React.FC = () => {

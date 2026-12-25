@@ -9,6 +9,7 @@ import { watchAddressFragment } from '@/infrastructure/browser'
 import { routes } from '@/infrastructure/router/routes'
 import { AppProviders } from '@/presentation/app-providers'
 import { applyPhotoTone } from '@/presentation/theme/photo-tone'
+import { applyPhotosShown } from '@/presentation/theme/shown-photos'
 
 import '@/presentation/styles/globals.sass'
 
@@ -19,6 +20,7 @@ if (container === null) {
 }
 
 applyPhotoTone()
+applyPhotosShown()
 adoptFamilyLink()
 
 const router = createBrowserRouter(routes)

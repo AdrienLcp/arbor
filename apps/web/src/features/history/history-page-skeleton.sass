@@ -1,3 +1,5 @@
+@use '../../presentation/styles/sticker-photo'
+
 @layer components
   .history-page
     .history-day-bone
@@ -9,6 +11,10 @@
       flex: none
       height: 4rem
       width: 3.25rem
+
+      @include sticker-photo.while-hidden
+        height: 2.5rem
+        width: 0.375rem
 
     .history-author-name-bone
       width: 10rem

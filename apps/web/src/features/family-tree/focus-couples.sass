@@ -1,3 +1,4 @@
+@use '../../presentation/styles/sticker-photo'
 @use '../../presentation/styles/typography'
 
 @layer components
@@ -35,6 +36,14 @@
     .focus-couples-tie
       flex: none
       padding-top: calc(var(--partner-width) * 0.5)
+
+    // Without the photos, an unknown partner's slot is as low as the sticker beside it, and the line meets their middle.
+    @include sticker-photo.while-hidden
+      .slot
+        --slot-height: calc(var(--slot-caption) + 0.75rem)
+
+      .focus-couples-tie
+        padding-top: 2.8125rem
 
     // Under the partner, out to the page's edge: a slot is too narrow for "divorced 1968".
     .focus-couples-tags

@@ -80,6 +80,7 @@ export const PersonSheet: React.FC<PersonSheetProps> = ({
       >
         <PersonTravel isSheet key={face.id} personId={face.id}>
           <Sticker
+            className={face.portraitPhotoId === null ? undefined : 'pictured'}
             generation={face.generation}
             givenNames={face.givenNames}
             isDeceased={face.isDeceased}

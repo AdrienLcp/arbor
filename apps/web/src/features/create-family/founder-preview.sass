@@ -1,3 +1,4 @@
+@use '../../presentation/styles/sticker-photo'
 @use '../../presentation/styles/typography'
 
 @layer components
@@ -11,6 +12,10 @@
     .slot
       --slot-caption: 5.125rem
       --slot-width: 7.75rem
+
+      // The empty slot as low as the sticker that takes its place.
+      @include sticker-photo.while-hidden
+        --slot-height: calc(var(--slot-caption) + 0.75rem)
 
     .founder-preview-label
       @include typography.label

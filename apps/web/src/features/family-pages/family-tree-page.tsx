@@ -4,6 +4,7 @@ import {
   startTransition,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useState,
   ViewTransition
 } from 'react'
@@ -21,6 +22,7 @@ import { describeKinship } from '@arbor/core/kinship/describe-kinship'
 import type { KinPath } from '@arbor/core/kinship/kinship'
 import { linkBackOf } from '@arbor/core/relatives/hidden-people'
 import { unplacedPeople } from '@arbor/core/relatives/unplaced-people'
+import { compactLayout } from '@arbor/core/tree-layout/compact-layout'
 import { familyLineage } from '@arbor/core/tree-layout/family-lineage'
 
 import { DemoNotice } from '@/features/demo/demo-notice'
@@ -28,7 +30,6 @@ import { personIdOfMe } from '@/features/family-access/family-access'
 import { AddPersonDialog } from '@/features/family-edits/add-person-dialog'
 import type { AddingStart, Tie } from '@/features/family-edits/tie'
 import { useFamilyEdit } from '@/features/family-edits/use-family-edit'
-import { FocusCard } from '@/features/family-tree/focus-card'
 import type { PersonFace } from '@/features/family-tree/person-face'
 import { PersonSearch } from '@/features/family-tree/person-search'
 import {
@@ -67,25 +68,29 @@ import {
   BottomSheet
 } from '@/presentation/components/bottom-sheet'
 import { Button } from '@/presentation/components/button'
-import { ChooseIcon } from '@/presentation/components/icons'
+import { AddIcon, ChooseIcon } from '@/presentation/components/icons'
 import { Main } from '@/presentation/components/main'
 import {
-  PHONE_SCREEN,
-  SHORT_SCREEN
+  FOLDED_BAR_SCREEN,
+  PHONE_SCREEN
 } from '@/presentation/components/phone-screen'
-import { SegmentedControl } from '@/presentation/components/segmented-control'
 import { useMediaQuery } from '@/presentation/components/use-media-query'
 import { WithTooltip } from '@/presentation/components/with-tooltip'
 import { DocumentTitle } from '@/presentation/head/document-title'
 import { useLocale, useTranslate } from '@/presentation/i18n/i18n-context'
+import {
+  applyPhotosShown,
+  arePhotosShown as arePhotosShownOnDevice,
+  rememberPhotosShown
+} from '@/presentation/theme/shown-photos'
 
 import { ChooseBar } from './choose-bar'
 import { FamilyAppBar } from './family-app-bar'
 import { useOpenFamily } from './family-loader'
 import { HiddenNote } from './hidden-note'
 import { useHiddenPeople } from './hidden-people-provider'
-import { MeSummary } from './me-summary'
-import { TreeMenuSections } from './tree-menu-sections'
+import { PhotosMenuSection, PhotosSwitch } from './photos-switch'
+import { TreeViewMenu, TreeViewSections } from './tree-view-menu'
 import { useHiddenPeopleWords } from './use-hidden-people-words'
 import { usePersonFaces } from './use-person-faces'
 import { useWhoAmI } from './who-am-i-provider'
@@ -177,7 +182,14 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
   const { family: response, familyId } = useOpenFamily()
   const day = today()
   const isPhone = useMediaQuery(PHONE_SCREEN)
-  const isShort = useMediaQuery(SHORT_SCREEN)
+  const isFolded = useMediaQuery(FOLDED_BAR_SCREEN)
+  const [arePhotosShown, setPhotosShown] = useState(arePhotosShownOnDevice)
+  // With the commit rather than the press, so the stickers change along with the drawing and slide to their new places.
+  useLayoutEffect(() => applyPhotosShown(arePhotosShown), [arePhotosShown])
+  const showPhotos = (areShown: boolean) => {
+    rememberPhotosShown(areShown)
+    startTransition(() => setPhotosShown(areShown))
+  }
   const sheet = useChildPage()
   const sheetPersonId = useSheetPersonId()
   const closeSheet = useGoBack(familyTreePathFor(familyId))
@@ -226,7 +238,6 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
   const lit = isSpread ? null : litKinship
   const isChoosing = choice.isChoosing && lit === null
   const focusId = lit?.relativeId ?? view.focusId
-  const focus = faces.get(focusId)
   const focusSheetPath = personSheetPathFor({ familyId, personId: focusId })
   /** Touching anyone on the canvas opens their sheet, every change at hand; the tree turns to them behind it. */
   const openSheetOf = useOpenPersonSheet(familyId)
@@ -245,10 +256,8 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
     isPhone,
     scope: view.scope
   })
-  /** Neither the list nor a page of the spread has the canvas, nor its tools. */
-  const isCanvasShown = shownScope !== 'list' && shownScope !== 'spread'
-  /** The add button heads the canvas's tools: not while a kinship is lit, nor while choosing who to show. */
-  const canAdd = edit.canEdit && lit === null && !isChoosing && isCanvasShown
+  /** Adding waits while a kinship is lit, and while choosing who to show. */
+  const canAdd = edit.canEdit && lit === null && !isChoosing
 
   const aroundTitle = translate('tree.titleAround', { name: focusName })
   const title =
@@ -298,11 +307,8 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
         })
       : null
   const chooseTool =
-    isPhone && lit === null && !isChoosing ? (
-      <WithTooltip
-        label={translate('tree.choose.action')}
-        placement={isShort ? 'bottom' : 'top'}
-      >
+    isFolded && lit === null && !isChoosing ? (
+      <WithTooltip label={translate('tree.choose.action')}>
         <Button
           aria-label={translate('tree.choose.action')}
           onPress={startChoosing}
@@ -313,19 +319,14 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
       </WithTooltip>
     ) : null
 
-  /** A phone held sideways has room in the head for the icon alone, beside the view it changes, and leaves it to the canvas's tools when the canvas is shown. */
-  const sidewaysChooseTool = isShort && !isCanvasShown ? chooseTool : null
-  const chooseButton =
-    lit === null && !isShort ? (
-      <Button
-        className='family-tree-choose'
-        onPress={startChoosing}
-        variant='ghost'
-      >
-        <ChooseIcon aria-hidden='true' />
-        {translate('tree.choose.action')}
-      </Button>
-    ) : null
+  const viewMenu = {
+    onChoose: startChoosing,
+    onViewChange: setScope,
+    view: shownScope,
+    viewOptions: scopeOptions
+  }
+  /** A lit kinship path is drawn on the whole family, and offers only to clear it; choosing who to show ends before the view changes. */
+  const canChangeView = lit === null && !isChoosing
 
   const drawing = () => {
     if (shownScope === 'list') {
@@ -362,28 +363,25 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
         />
       )
     }
+    const layout = layoutOfView(family, { ...view, focusId, scope: shownScope })
     const scene = treeScene({
       hasGenerationBands: shownScope === 'generations',
-      layout: layoutOfView(family, { ...view, focusId, scope: shownScope }),
+      layout: arePhotosShown ? layout : compactLayout(layout),
       persons: family.persons
     })
     return (
       <TreeCanvas
         addTool={
           <>
-            {canAdd ? (
+            {canAdd && isPhone ? (
               <TreeAddButton onPress={() => startAdding(null, focusId)} />
             ) : null}
             {chooseTool}
           </>
         }
+        arePhotosShown={arePhotosShown}
         coveredBottomShare={
           openSheet !== null && isPhone ? BOTTOM_SHEET_PEEK : 0
-        }
-        focusCard={
-          focus === undefined || openSheet !== null || isChoosing ? null : (
-            <FocusCard face={focus} sheetPath={focusSheetPath} />
-          )
         }
         focusId={focusId}
         hiddenParentChildIds={hiddenParentChildIds}
@@ -412,14 +410,33 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
   return (
     <>
       <FamilyAppBar
-        menuSections={
-          <TreeMenuSections
-            onChoose={lit === null && !isChoosing ? startChoosing : undefined}
-            onViewChange={setScope}
-            view={shownScope}
-            // A lit kinship path is drawn on the whole family: its head offers only to clear it.
-            viewOptions={lit === null ? scopeOptions : []}
-          />
+        phoneMenuSections={
+          <>
+            {canChangeView ? <TreeViewSections {...viewMenu} /> : null}
+            <PhotosMenuSection isOn={arePhotosShown} onChange={showPhotos} />
+          </>
+        }
+        primaryAction={
+          canAdd && !isPhone ? (
+            <Button
+              className='family-bar-add'
+              onPress={() => startAdding(null, focusId)}
+            >
+              <AddIcon aria-hidden='true' />
+              {translate('link.open')}
+            </Button>
+          ) : null
+        }
+        search={
+          isChoosing ? null : (
+            <PersonSearch onPick={pickPerson} people={[...faces.values()]} />
+          )
+        }
+        tools={
+          <>
+            {canChangeView ? <TreeViewMenu {...viewMenu} /> : null}
+            <PhotosSwitch isOn={arePhotosShown} onChange={showPhotos} />
+          </>
         }
       />
       <SheetFoldContext value={foldSheet}>
@@ -429,25 +446,30 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
               <DocumentTitle>{`${title} — ${response.settings.name}`}</DocumentTitle>
             ) : null}
             <div className='family-tree-head'>
-              <div className='family-tree-heading'>
-                <h1
-                  className={classNames(
-                    'family-tree-title',
-                    lit && 'is-sentence'
-                  )}
+              <h1
+                className={classNames(
+                  'family-tree-title',
+                  lit !== null && 'is-sentence'
+                )}
+              >
+                {title}
+              </h1>
+              {lit === null ? null : (
+                <Button
+                  onPress={() => navigateTo(familyTreePathFor(familyId))}
+                  variant='ghost'
                 >
-                  {title}
-                </h1>
-                <div className='family-tree-notes'>
-                  <DemoNotice familyId={familyId} />
-                  {isChoosing || lit !== null ? null : (
-                    <HiddenNote
-                      count={choice.hidden.hiddenIds.size}
-                      onChoose={startChoosing}
-                    />
-                  )}
-                  <MeSummary />
-                </div>
+                  {translate('kinship.clear')}
+                </Button>
+              )}
+              <div className='family-tree-notes'>
+                <DemoNotice familyId={familyId} />
+                {isChoosing || lit !== null ? null : (
+                  <HiddenNote
+                    count={choice.hidden.hiddenIds.size}
+                    onChoose={startChoosing}
+                  />
+                )}
               </div>
               {isChoosing ? (
                 <ChooseBar
@@ -467,37 +489,11 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
                   sentence={hiddenWords.sentenceOf(choice.lastChange)}
                 />
               ) : (
-                <>
-                  <div className='family-tree-controls'>
-                    {lit === null ? null : (
-                      <Button
-                        onPress={() => navigateTo(familyTreePathFor(familyId))}
-                        variant='ghost'
-                      >
-                        {translate('kinship.clear')}
-                      </Button>
-                    )}
-                    {lit !== null ? null : (
-                      <SegmentedControl<TreeScope>
-                        label={translate('tree.scope.label')}
-                        onChange={setScope}
-                        options={scopeOptions}
-                        value={shownScope}
-                      />
-                    )}
-                    {sidewaysChooseTool}
-                    <PersonSearch
-                      onPick={pickPerson}
-                      people={[...faces.values()]}
-                    />
-                    {chooseButton}
-                  </div>
-                  <UnplacedTray
-                    faces={faces}
-                    onPressPerson={openSheetOf}
-                    personIds={unplacedPeople(family)}
-                  />
-                </>
+                <UnplacedTray
+                  faces={faces}
+                  onPressPerson={openSheetOf}
+                  personIds={unplacedPeople(family)}
+                />
               )}
             </div>
             <div

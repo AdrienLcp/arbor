@@ -6,7 +6,7 @@ import type {
   TreeLayout,
   TreePoint
 } from '@arbor/core/tree-layout/tree-layout'
-import { CARD_HEIGHT, CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
+import { CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
 type PersonCard = Extract<TreeCard, { kind: 'person' }>
 
@@ -25,19 +25,23 @@ const cardsByPerson = (
   return cards
 }
 
-const middleOf = ({ x, y }: PersonCard): TreePoint => ({
+const middleOf = ({ x, y }: PersonCard, cardHeight: number): TreePoint => ({
   x: x + CARD_WIDTH / 2,
-  y: y + CARD_HEIGHT / 2
+  y: y + cardHeight / 2
 })
 
 /** From one card to the next: straight between partners side by side, else down to halfway, across, and down again. */
-const strokeBetween = (from: PersonCard, to: PersonCard): TreePoint[] => {
-  const start = middleOf(from)
-  const end = middleOf(to)
+const strokeBetween = (
+  from: PersonCard,
+  to: PersonCard,
+  cardHeight: number
+): TreePoint[] => {
+  const start = middleOf(from, cardHeight)
+  const end = middleOf(to, cardHeight)
   if (from.y === to.y) return [start, end]
 
   const [upper, lower] = from.y < to.y ? [from, to] : [to, from]
-  const halfway = (upper.y + CARD_HEIGHT + lower.y) / 2
+  const halfway = (upper.y + cardHeight + lower.y) / 2
   return [start, { x: start.x, y: halfway }, { x: end.x, y: halfway }, end]
 }
 
@@ -59,7 +63,7 @@ export const kinHighlightOf = (
       const from = pathCards[index]
       return from === undefined || to === undefined
         ? []
-        : [strokeBetween(from, to)]
+        : [strokeBetween(from, to, layout.cardHeight)]
     })
   }
 }

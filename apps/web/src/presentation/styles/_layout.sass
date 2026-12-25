@@ -10,9 +10,9 @@
   padding-inline: var(--gutter-left) var(--gutter-right)
   width: 100%
 
-/// A phone held upright, read off the nearest container: the app bar folds its actions into "More", and the tree gives the canvas the whole screen.
+/// A phone held upright, read off the screen as `FOLDED_BAR_SCREEN` is, so styles and scripts fold together: the app bar folds its tools into its menu, and the tree gives the canvas the whole screen.
 @mixin folded-bar
-  @include containers.container-narrow(screen-sizes.$folded-bar)
+  @media (width < screen-sizes.$folded-bar)
     @content
 
 /// A screen too short for a page's controls and its content side by side in height: a phone held sideways.

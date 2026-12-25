@@ -1,4 +1,5 @@
 @use '../../presentation/styles/bookmark-ribbon'
+@use '../../presentation/styles/sticker-photo'
 @use '../../presentation/styles/typography'
 
 @layer components
@@ -48,6 +49,11 @@
 
     .mini-sticker
       z-index: 1
+
+    // Nothing to bookmark without the sticker.
+    @include sticker-photo.while-hidden
+      &::before
+        display: none
 
   .send-sheet-link-words
     display: grid

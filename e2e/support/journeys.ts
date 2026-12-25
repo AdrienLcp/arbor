@@ -40,6 +40,7 @@ export const createFamilyFromHome = async (
     'the creator lands on the tree, holding their own sticker'
   ).toBeVisible()
 
+  await familyAppBar(page).menu.click()
   await familyAppBar(page).share.click()
   const familyLink = sharePage(page).familyLink
   await expect(
