@@ -192,6 +192,22 @@ export const useNavigateTo = (): ((
   }
 }
 
+/** Opens a person's sheet over the tree. From an open sheet it takes that one's place in the history: Back closes the sheet rather than walking back through everyone visited. */
+export const useOpenPersonSheet = (
+  familyId: FamilyId
+): ((personId: EntityId) => void) => {
+  const navigateTo = useNavigateTo()
+
+  return (personId) => {
+    // Read at the press: the address moves on before React has drawn the sheet it opens.
+    const isSheetOpen =
+      matchPath(paths.personSheet, window.location.pathname) !== null
+    navigateTo(personSheetPathFor({ familyId, personId }), {
+      replace: isSheetOpen
+    })
+  }
+}
+
 /** What the page that sent the visitor here told it, `null` when it was opened from its address. */
 export const useNavigationState = (): unknown => useLocation().state ?? null
 

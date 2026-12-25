@@ -15,19 +15,31 @@ import {
  * A failed fetch is forgotten, to be tried again on the next showing.
  */
 const loadedUrls = new Map<string, Promise<string | null>>()
+/** The addresses already known, read at once by a sticker drawn anew: waiting on the promise would blink its photo. */
+const readyUrls = new Map<string, string>()
+
+const cacheKeyOf = (
+  { familyId, key }: FamilyAccess,
+  photoId: EntityId,
+  variant: PhotoVariant
+): string => [familyId, key, photoId, variant].join('/')
 
 const loadPhotoUrl = (
   access: FamilyAccess,
   photoId: EntityId,
   variant: PhotoVariant
 ): Promise<string | null> => {
-  const cacheKey = [access.familyId, access.key, photoId, variant].join('/')
+  const cacheKey = cacheKeyOf(access, photoId, variant)
   const known = loadedUrls.get(cacheKey)
   if (known !== undefined) return known
 
   const loading = fetchPhotoFile({ ...access, photoId, variant }).then(
     (file) => {
-      if (file.status === 'success') return URL.createObjectURL(file.data)
+      if (file.status === 'success') {
+        const url = URL.createObjectURL(file.data)
+        readyUrls.set(cacheKey, url)
+        return url
+      }
       loadedUrls.delete(cacheKey)
       return null
     }
@@ -55,5 +67,7 @@ export const usePhotoUrl = (
     }
   }, [familyId, key, photoId, variant])
 
-  return loaded !== null && loaded.id === photoId ? loaded.url : null
+  if (photoId === null) return null
+  if (loaded?.id === photoId) return loaded.url
+  return readyUrls.get(cacheKeyOf({ familyId, key }, photoId, variant)) ?? null
 }

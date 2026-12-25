@@ -1,5 +1,4 @@
 // A style system: a slot holds either a sticker or a ghost outline.
-@use '@adrienlcp/styles/skeleton'
 @use '../styles/bookmark-ribbon'
 @use '../styles/sticker-photo'
 @use '../styles/typography'
@@ -61,7 +60,6 @@
       position: relative
 
       .sticker-portrait
-        @include skeleton.fades-in
         @include sticker-photo.art-photo
 
       &::after

@@ -1,0 +1,12 @@
+@layer components
+  .sticker-portrait
+    opacity: 0
+    transition: opacity var(--transition-base) var(--ease-out)
+
+    // `:where` keeps these as light as the rule above, so a photo still loading can fade into a sticker already open.
+    :where(.slot:hover, .slot.open, .mini-sticker:hover, [data-hovered], [data-focus-visible]) &
+      opacity: 1
+
+    &.arriving
+      @starting-style
+        opacity: 0

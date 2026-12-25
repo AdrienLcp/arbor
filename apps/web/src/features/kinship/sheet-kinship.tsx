@@ -16,8 +16,7 @@ import { PersonSearch } from '@/features/family-tree/person-search'
 import { isInTree } from '@/features/family-tree/tree-view'
 import {
   kinshipTreePathFor,
-  personSheetPathFor,
-  useNavigateTo
+  useOpenPersonSheet
 } from '@/infrastructure/router/navigation'
 import { Button } from '@/presentation/components/button'
 import { ButtonLink } from '@/presentation/components/button-link'
@@ -52,9 +51,9 @@ export const SheetKinship: React.FC<SheetKinshipProps> = ({
 }) => {
   const translate = useTranslate()
   const locale = useLocale()
-  const navigateTo = useNavigateTo()
   const isPhone = useMediaQuery(PHONE_SCREEN)
   const { familyId } = useOpenFamily()
+  const openPersonSheet = useOpenPersonSheet(familyId)
   const [comparedId, setComparedId] = useState<EntityId | null>(null)
 
   const { me } = useWhoAmI()
@@ -104,9 +103,7 @@ export const SheetKinship: React.FC<SheetKinshipProps> = ({
                   : (person?.name ?? ''),
               to: face.name
             })}
-            onPressPerson={(pressedId) =>
-              navigateTo(personSheetPathFor({ familyId, personId: pressedId }))
-            }
+            onPressPerson={openPersonSheet}
             youId={youId}
           />
         )}

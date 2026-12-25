@@ -20,10 +20,7 @@ import {
 import { LineSwatch } from '@/features/family-tree/line-swatch'
 import type { PersonFace } from '@/features/family-tree/person-face'
 import { RelativeButton } from '@/features/family-tree/relative-button'
-import {
-  personSheetPathFor,
-  useNavigateTo
-} from '@/infrastructure/router/navigation'
+import { useOpenPersonSheet } from '@/infrastructure/router/navigation'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { EditUnionAction } from './edit-union-action'
@@ -59,8 +56,8 @@ export const SheetRelatives: React.FC<SheetRelativesProps> = ({
   family
 }) => {
   const translate = useTranslate()
-  const navigateTo = useNavigateTo()
   const { familyId } = useOpenFamily()
+  const openPersonSheet = useOpenPersonSheet(familyId)
   const kin = useKinWords()
   const unionStory = useUnionStory()
   const edit = useFamilyEdit()
@@ -73,9 +70,7 @@ export const SheetRelatives: React.FC<SheetRelativesProps> = ({
       />
     ) : null
   const close = closeFamilyOf(familyLineage(family), face.id)
-  // Sheet to sheet replaces: Back closes the sheet rather than walking back through every relative visited.
-  const openSheetOf = (personId: EntityId) => () =>
-    navigateTo(personSheetPathFor({ familyId, personId }), { replace: true })
+  const openSheetOf = (personId: EntityId) => () => openPersonSheet(personId)
 
   const parents = close.parentFiliations.flatMap((filiation) => {
     const parent = faces.get(filiation.parentId)

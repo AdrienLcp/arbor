@@ -59,6 +59,7 @@ import {
   useGoBack,
   useLitKinshipPair,
   useNavigateTo,
+  useOpenPersonSheet,
   useSheetPersonId
 } from '@/infrastructure/router/navigation'
 import {
@@ -182,14 +183,14 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
   const closeSheet = useGoBack(familyTreePathFor(familyId))
   // Going back is a popstate, which React renders at once with no view transition and which cuts a running one short: the sheet folds away in a transition of its own first, and the address follows once it has.
   const [foldingId, setFoldingId] = useState<EntityId | null>(null)
-  // The fold holds only the sheet it was started on: once the address has moved on, whatever moved it, it is over.
+  // The fold holds only the sheet it was started on, and until the address has left it: let go any sooner, the sheet would open again for a moment.
   const isFolding = foldingId !== null && foldingId === sheetPersonId
+  if (foldingId !== null && !isFolding) setFoldingId(null)
   const goBackOnceFolded = useEffectEvent((personId: EntityId) => {
     const foldedPath = personSheetPathFor({ familyId, personId })
     // Whatever was pressed while the sheet folded has moved the address on, and going back would undo it.
     const goBackIfStill = () => {
       if (window.location.pathname === foldedPath) closeSheet()
-      setFoldingId(null)
     }
     const fold = document.activeViewTransition
     // A browser without `activeViewTransition` leaves it undefined.
@@ -228,9 +229,7 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
   const focus = faces.get(focusId)
   const focusSheetPath = personSheetPathFor({ familyId, personId: focusId })
   /** Touching anyone on the canvas opens their sheet, every change at hand; the tree turns to them behind it. */
-  const openSheetOf = (personId: EntityId) => {
-    navigateTo(personSheetPathFor({ familyId, personId }))
-  }
+  const openSheetOf = useOpenPersonSheet(familyId)
   /** On a spread, touching the person in the middle opens their sheet; anyone else's page turns to them. */
   const turnSpreadTo = (personId: EntityId) => {
     if (personId === view.focusId) {
