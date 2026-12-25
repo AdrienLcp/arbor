@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { FamilySnapshot } from '@arbor/protocol/family'
 import type { Person } from '@arbor/protocol/person'
 
-import { listedPeople } from './family-people'
+import { knownSurnames, listedPeople } from './family-people'
 
 const TODAY = Temporal.PlainDate.from('2026-10-07')
 
@@ -76,5 +76,19 @@ describe('family people', () => {
     )
 
     expect(pierre?.isLiving).toBe(false)
+  })
+
+  it('[family-people] offers each surname once, at birth or since, without blanks or the bin', () => {
+    const persons = [
+      { ...person('a', 'Jeanne', 'Morel'), birthSurname: 'Émile' },
+      person('b', 'Paul', 'Morel'),
+      person('c', 'Rose', ''),
+      person('d', 'Luc', 'Binned'),
+      person('e', 'Anne', 'Garnier')
+    ]
+
+    expect(
+      knownSurnames({ ...EMPTY_FAMILY, binnedPersonIds: ['d'], persons })
+    ).toEqual(['Émile', 'Garnier', 'Morel'])
   })
 })

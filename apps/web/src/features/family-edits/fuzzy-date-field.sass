@@ -1,7 +1,9 @@
+@use '../../presentation/styles/layout'
 @use '../../presentation/styles/typography'
 
 @layer components
   .fuzzy-date-field
+    @include layout.container
     border: 0
     display: grid
     gap: var(--space-m)
@@ -15,19 +17,30 @@
       margin-bottom: var(--space-s)
       padding: 0
 
-    // Day and year are short numbers; the month takes what is left, named in words.
-    .fuzzy-date-point
-      border: 0
+    .fuzzy-date-row
       display: grid
-      margin: 0
-      min-width: 0
-      padding: 0
-      gap: var(--space-s)
-      grid-template-columns: 4.5rem minmax(0, 1fr) 6rem
+      gap: var(--space-m)
 
-    .fuzzy-date-and
-      @include typography.label-strong
-      color: var(--ink-soft)
+      @include layout.container-wide(28rem)
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+
+    // Folded rather than unmounted, so the end of a span unfolds and folds back; closed, it gives the field's gap back too.
+    .fuzzy-date-end
+      display: grid
+      grid-template-rows: 0fr
+      margin-top: calc(-1 * var(--space-m))
+      opacity: 0
+      transition: grid-template-rows var(--transition-base) var(--ease-out), margin-top var(--transition-base) var(--ease-out), opacity var(--transition-base) var(--ease-out)
+
+      &.open
+        grid-template-rows: 1fr
+        margin-top: 0
+        opacity: 1
+
+      .fuzzy-date-row-end
+        min-height: 0
+        overflow: clip
+        overflow-clip-margin: var(--space-xs)
 
     .fuzzy-date-hint
       @include typography.body-small

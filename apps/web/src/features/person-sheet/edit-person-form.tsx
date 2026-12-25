@@ -15,6 +15,7 @@ import {
   textOrNull
 } from '@/features/family-edits/occurrence-fields'
 import { personUpdate } from '@/features/family-edits/person-update'
+import { SurnameField } from '@/features/family-edits/surname-field'
 import type { FamilyEdit } from '@/features/family-edits/use-family-edit'
 import { Button } from '@/presentation/components/button'
 import { Form } from '@/presentation/components/form'
@@ -102,14 +103,12 @@ export const EditPersonForm: React.FC<EditPersonFormProps> = ({
         onChange={setGivenNames}
         value={givenNames}
       />
-      <TextField
-        autoComplete='off'
+      <SurnameField
         label={translate('edit.person.surname')}
         onChange={setSurname}
         value={surname}
       />
-      <TextField
-        autoComplete='off'
+      <SurnameField
         description={translate('edit.person.birthSurnameHint')}
         label={translate('edit.person.birthSurname')}
         onChange={setBirthSurname}

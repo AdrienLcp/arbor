@@ -19,7 +19,8 @@ export const EN_DICTIONARY = defineDictionary({
     already: 'Already in the tree',
     anchor: {
       change: 'Change',
-      label: 'of'
+      label: 'of',
+      search: 'Someone in the tree'
     },
     birthYear: 'Year of birth',
     birthYearProblem: 'Write the year alone, for example 1936.',
@@ -31,8 +32,6 @@ export const EN_DICTIONARY = defineDictionary({
     },
     chooseTie: 'Choose how they are related',
     existing: {
-      noMatch: 'Nobody in the tree has that name.',
-      people: 'The people in the tree',
       refused: {
         already_partners: 'This couple is already there.',
         already_siblings:
@@ -42,11 +41,6 @@ export const EN_DICTIONARY = defineDictionary({
         other: 'This link is not possible.',
         same_person: 'This is the same person.',
         too_many_birth_parents: 'That would make three birth parents.'
-      },
-      search: {
-        clear: 'Clear',
-        label: 'Search by name',
-        placeholder: 'First name or surname'
       }
     },
     link: 'Link {name}',
@@ -147,13 +141,13 @@ export const EN_DICTIONARY = defineDictionary({
   edit: {
     cancel: 'Cancel',
     date: {
-      and: 'and',
+      calendar: 'Pick in a calendar',
       certainty: 'How sure',
       day: 'Day',
       from: 'First date',
       hint: 'The year alone is enough. Leave it empty if nobody knows.',
       month: 'Month',
-      noMonth: 'Month unknown',
+      placeholder: { day: 'DD', month: 'MM', year: 'YYYY' },
       problem: {
         impossible_date:
           'This date does not exist: check the day and the month.',

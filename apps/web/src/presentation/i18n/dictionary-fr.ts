@@ -20,7 +20,8 @@ export const FR_DICTIONARY = defineDictionary({
     already: 'Déjà dans l’arbre',
     anchor: {
       change: 'Changer',
-      label: 'de'
+      label: 'de',
+      search: 'Quelqu’un de l’arbre'
     },
     birthYear: 'Année de naissance',
     birthYearProblem: 'Écrivez l’année seule, par exemple 1936.',
@@ -32,8 +33,6 @@ export const FR_DICTIONARY = defineDictionary({
     },
     chooseTie: 'Choisissez son lien',
     existing: {
-      noMatch: 'Personne ne porte ce nom dans l’arbre.',
-      people: 'Les personnes de l’arbre',
       refused: {
         already_partners: 'Ce couple existe déjà.',
         already_siblings: 'Déjà frère ou sœur, par les mêmes parents.',
@@ -43,11 +42,6 @@ export const FR_DICTIONARY = defineDictionary({
         other: 'Ce lien n’est pas possible.',
         same_person: 'C’est la même personne.',
         too_many_birth_parents: 'Cela ferait trois parents de naissance.'
-      },
-      search: {
-        clear: 'Effacer',
-        label: 'Chercher par nom',
-        placeholder: 'Prénom ou nom'
       }
     },
     link: 'Relier {name}',
@@ -148,13 +142,13 @@ export const FR_DICTIONARY = defineDictionary({
   edit: {
     cancel: 'Annuler',
     date: {
-      and: 'et',
+      calendar: 'Choisir dans un calendrier',
       certainty: 'Certitude',
       day: 'Jour',
       from: 'Première date',
       hint: 'L’année seule suffit. Laissez vide si personne ne sait.',
       month: 'Mois',
-      noMonth: 'Mois inconnu',
+      placeholder: { day: 'JJ', month: 'MM', year: 'AAAA' },
       problem: {
         impossible_date:
           'Cette date n’existe pas : vérifiez le jour et le mois.',

@@ -353,6 +353,8 @@ SVG strokes in `line`, round caps (see The Line Speaks Rule). Union lines carry 
 ### Inputs / Fields
 
 - **Style:** 2px `ink` border, 10px radius, 56px tall, paper fill, 18px Atkinson text, leading search icon; placeholder in `ink-soft`.
+- **Suggestions:** a surname offers the ones the tree already holds as it is typed and still takes a new one; choosing someone lists everyone as soon as the field opens.
+- **Date:** one frame, "JJ / MM / AAAA", typed or picked in the calendar its trailing button opens (month and year in two lists, 44px days, the chosen one in `ink`). The year alone is a date, so any part may stay empty.
 - **Focus:** the 3px `focus` outline, offset 2px, on the whole field.
 
 ### Switch

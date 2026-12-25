@@ -44,4 +44,23 @@ test('[e2e] a brother is added to someone with no parents, and someone else to n
     treePage(page).unplaced(`${GREAT_AUNT.givenNames} ${GREAT_AUNT.surname}`),
     'someone tied to no one waits beside the tree'
   ).toBeVisible()
+
+  await treePage(page).add.click()
+  await dialog.givenNames.fill('Luc')
+  await dialog.surname.pressSequentially('dub')
+  await page.getByRole('option', { name: FOUNDER.surname }).click()
+  await expect(
+    dialog.surname,
+    'a surname the tree holds is offered as it is typed'
+  ).toHaveValue(FOUNDER.surname)
+  await dialog.tie('The child').click()
+  await dialog.changeAnchor.click()
+  await page.getByRole('option', { name: BROTHER_NAME }).click()
+  await dialog.save.click()
+  await expect(formDialog(page)).toBeHidden()
+  await openSheetFromTree(page, BROTHER_NAME)
+  await expect(
+    personSheet(page).relative(`Luc ${FOUNDER.surname}`),
+    'the child goes to the person picked in place of the first one'
+  ).toBeVisible()
 })

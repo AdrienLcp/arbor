@@ -11,6 +11,7 @@
     "@adrienlcp/theme-preference": "^0.5.0",
     "@arbor/core": "workspace:*",
     "@arbor/protocol": "workspace:*",
+    "@internationalized/date": "^3.12.4",
     "jspdf": "^4.2.1",
     "lucide-react": "^1.68.0",
     "qrcode.react": "^4.2.0",

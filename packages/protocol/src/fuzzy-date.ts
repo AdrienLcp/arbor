@@ -1,7 +1,9 @@
 import { z } from 'zod'
 
-const yearSchema = z.int().min(1).max(9999)
-const monthSchema = z.int().min(1).max(12)
+/** Out of range, the check stops there: `isDayInMonth` throws on a month or a year that cannot exist. */
+const STOPS = { abort: true }
+const yearSchema = z.int().min(1, STOPS).max(9999, STOPS)
+const monthSchema = z.int().min(1, STOPS).max(12, STOPS)
 
 const isDayInMonth = (point: { day: number; month: number; year: number }) =>
   point.day <= Temporal.PlainYearMonth.from(point).daysInMonth

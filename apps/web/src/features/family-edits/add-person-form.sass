@@ -42,8 +42,14 @@
     .add-person-existing-name, .add-person-anchor
       @include typography.name
 
-    .add-person-row .existing-relative-picker
+    // Opens in place of the name it changes, the rest of the form sliding down to make room.
+    .add-person-row .person-search
       flex-basis: 100%
+      transition: opacity var(--transition-base) var(--ease-out), margin-block-end var(--transition-base) var(--ease-out)
+
+      @starting-style
+        margin-block-end: -5rem
+        opacity: 0
 
     .add-person-details
       border-top: var(--stroke-thin) solid var(--ghost-soft)

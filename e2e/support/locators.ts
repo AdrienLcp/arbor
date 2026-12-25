@@ -122,6 +122,8 @@ export const personSheet = (page: Page) => ({
 export const addPersonDialog = (page: Page) => {
   const dialog = formDialog(page)
   return {
+    /** Opens the list of everyone the new person can be tied to instead. */
+    changeAnchor: dialog.getByRole('button', { name: 'Change' }),
     givenNames: dialog.getByLabel('Given names'),
     save: dialog.getByRole('button', { name: /^Add / }),
     surname: dialog.getByLabel('Surname'),
@@ -135,7 +137,8 @@ export const editPersonDialog = (page: Page) => {
   const birth = dialog.getByRole('group', { name: 'Date of birth' })
   return {
     birthCertainty: birth.getByRole('button', { name: /How sure/ }),
-    birthYear: birth.getByLabel('Year'),
+    /** The first of two: the end of a span waits folded under it. */
+    birthYear: birth.getByLabel('Year').first(),
     /** The certainty is a react-aria `Select`: its options live in a popover outside the dialog. */
     certainty: (word: string) => page.getByRole('option', { name: word }),
     givenNames: dialog.getByLabel('Given names'),

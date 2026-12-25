@@ -57,6 +57,13 @@ describe('fuzzyDateOf', () => {
     )
   })
 
+  it.each(['0', '13'])('refuses the month %s beside a day', (month) => {
+    expect(fuzzyDateOf(draft({ day: '2', month, year: '1900' }))).toEqual({
+      error: 'impossible_date',
+      status: 'failure'
+    })
+  })
+
   it('refuses a day without its month', () => {
     expect(fuzzyDateOf(draft({ day: '12', year: '1900' }))).toEqual({
       error: 'impossible_date',

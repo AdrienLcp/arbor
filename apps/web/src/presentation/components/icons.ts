@@ -3,6 +3,7 @@ export {
   ArrowRight as NextIcon,
   Ban as RevokeIcon,
   BookOpen as BookIcon,
+  CalendarDays as CalendarIcon,
   Camera as CameraIcon,
   Check as CheckIcon,
   ChevronDown as OpenListIcon,

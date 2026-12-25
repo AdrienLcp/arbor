@@ -21,15 +21,20 @@ export type SearchablePerson = {
 }
 
 type PersonSearchProps = {
+  autoFocus?: boolean
   /** What the field asks; the tree's own search wording when not given. */
   label?: string
+  /** Lists everyone as soon as the field is focused, before anything is typed. */
+  offersEveryone?: boolean
   onPick: (personId: EntityId) => void
   people: readonly SearchablePerson[]
 }
 
 /** Finds someone by name, accents or not, and turns the tree around them. */
 export const PersonSearch: React.FC<PersonSearchProps> = ({
+  autoFocus,
   label,
+  offersEveryone = false,
   onPick,
   people
 }) => {
@@ -39,7 +44,9 @@ export const PersonSearch: React.FC<PersonSearchProps> = ({
   const isTyping = query.trim() !== ''
   const matches = isTyping
     ? people.filter((person) => contains(person.name, query))
-    : []
+    : offersEveryone
+      ? people
+      : []
 
   const pick = (key: React.Key | null) => {
     const picked = people.find((person) => person.id === key)
@@ -51,12 +58,13 @@ export const PersonSearch: React.FC<PersonSearchProps> = ({
   return (
     <ComboBox
       allowsEmptyCollection={isTyping}
+      autoFocus={autoFocus}
       className='person-search'
       emptyText={translate('tree.search.empty')}
       inputValue={query}
       items={matches}
       label={label ?? translate('tree.search.label')}
-      menuTrigger='input'
+      menuTrigger={offersEveryone ? 'focus' : 'input'}
       onInputChange={setQuery}
       onSelectionChange={pick}
       placeholder={translate('tree.search.placeholder')}

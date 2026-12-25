@@ -20,6 +20,7 @@ import { useOpenFamily } from '@/features/family-pages/family-loader'
 import { listedPeople } from '@/features/family-pages/family-people'
 import { PersonLine } from '@/features/family-pages/person-line'
 import { usePersonFaces } from '@/features/family-pages/use-person-faces'
+import { PersonSearch } from '@/features/family-tree/person-search'
 import { today } from '@/infrastructure/clock'
 import { newEntityId } from '@/infrastructure/ids'
 import { Button } from '@/presentation/components/button'
@@ -31,7 +32,6 @@ import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { birthOfYear } from './birth-year'
 import { EditFailureNotice } from './edit-failure-notice'
-import { ExistingRelativePicker } from './existing-relative-picker'
 import { existingTie } from './existing-tie'
 import { LinkKindControl } from './link-kind-control'
 import { firstParentKind } from './link-kinds'
@@ -43,6 +43,7 @@ import {
   siblingAddition,
   unplacedAddition
 } from './relative-additions'
+import { SurnameField } from './surname-field'
 import type { AddingStart, Tie } from './tie'
 import { TieTiles } from './tie-tiles'
 import type { FamilyEdit } from './use-family-edit'
@@ -229,8 +230,7 @@ export const AddPersonForm: React.FC<AddPersonFormProps> = ({
               onChange={setGivenNames}
               value={givenNames}
             />
-            <TextField
-              autoComplete='off'
+            <SurnameField
               label={translate('edit.person.surname')}
               onChange={setSurname}
               value={surname}
@@ -270,11 +270,12 @@ export const AddPersonForm: React.FC<AddPersonFormProps> = ({
             {translate('add.anchor.label')}
           </span>
           {isChangingAnchor ? (
-            <ExistingRelativePicker
-              anchorId={anchorId}
-              chosenId={null}
-              onChoose={chooseAnchor}
-              refusalOf={() => null}
+            <PersonSearch
+              autoFocus
+              label={translate('add.anchor.search')}
+              offersEveryone
+              onPick={chooseAnchor}
+              people={[...faces.values()].filter(({ id }) => id !== anchorId)}
             />
           ) : (
             <>

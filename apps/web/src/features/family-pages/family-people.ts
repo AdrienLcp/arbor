@@ -66,3 +66,14 @@ export const binnedPeople = (
     }))
     .toSorted(byName)
 }
+
+/** Every surname held in the family, at birth or since, by name; the bin's are left out. */
+export const knownSurnames = (family: FamilySnapshot): string[] => {
+  const binned = new Set(family.binnedPersonIds)
+  const surnames = family.persons
+    .filter(({ id }) => !binned.has(id))
+    .flatMap(({ birthSurname, surname }) => [surname, birthSurname ?? ''])
+    .filter((surname) => surname !== '')
+
+  return [...new Set(surnames)].toSorted(FRENCH_NAMES.compare)
+}
