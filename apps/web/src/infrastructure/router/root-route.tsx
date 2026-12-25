@@ -24,7 +24,11 @@ const useFocusMainOnNavigation = (pathname: string): void => {
       return
     }
 
+    const isSamePage =
+      pageUnderneath(previousPathname.current) === pageUnderneath(pathname)
     previousPathname.current = pathname
+    // The address follows a closed sheet a moment later: someone already typing in the tree's search keeps it.
+    if (isSamePage && document.activeElement instanceof HTMLInputElement) return
     focusMain({ preventScroll: true })
   }, [pathname])
 }
