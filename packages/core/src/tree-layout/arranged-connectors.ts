@@ -46,7 +46,10 @@ const tieBetween = ({
   second: TreeCard
 }): { anchor: TreePoint; points: TreePoint[] } => {
   const [left, right] = first.x <= second.x ? [first, second] : [second, first]
-  if (left.x + CARD_WIDTH < right.x) {
+  const gapAcross = right.x - left.x - CARD_WIDTH
+  const gapDown = Math.abs(first.y - second.y) - cardHeight
+  // Cards stuck together leave no gap: whichever way they are furthest apart tells how they stand.
+  if (gapAcross > 0 || gapAcross > gapDown) {
     const from = { x: left.x + CARD_WIDTH, y: left.y + cardHeight / 2 }
     const to = { x: right.x, y: right.y + cardHeight / 2 }
     const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }

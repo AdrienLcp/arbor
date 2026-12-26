@@ -46,10 +46,13 @@ const movedTo = (family: FamilyState, personId: EntityId, place: PersonPlace) =>
     })
   )
 
-const placesIn = ({ cards }: TreeLayout) =>
+/** Where everyone stands, as the family records it. */
+const placesIn = ({ cardHeight, cards }: TreeLayout) =>
   new Map(
     cards.flatMap((card) =>
-      card.kind === 'person' ? [[card.personId, [card.x, card.y]]] : []
+      card.kind === 'person'
+        ? [[card.personId, placeAt(card, cardHeight)] as const]
+        : []
     )
   )
 
@@ -65,10 +68,10 @@ describe('[arrangement] moving people', () => {
 
     const after = placesIn(drawn(movedTo(family, 'anne-morel', FAR)))
 
-    expect(after.get('anne-morel')).toEqual([FAR.x, FAR.y])
+    expect(after.get('anne-morel')).toEqual(FAR)
     for (const [personId, place] of before) {
       if (personId !== 'anne-morel') {
-        expect(after.get(personId)).toEqual(place.map(Math.round))
+        expect(after.get(personId)).toEqual(place)
       }
     }
   })
@@ -184,16 +187,17 @@ describe('[arrangement] the lines', () => {
   it('[arrangement] end at the card of whoever was moved, wherever they stand', () => {
     const family = demoFamily()
     const start = placesIn(drawn(family)).get('lucie-morel')
-    const [startX = 0, startY = 0] = start ?? []
+    if (start === undefined) throw new Error('Lucie is not drawn')
     const steps = [-900, -300, -100, 0, 100, 300, 900]
 
     for (const dx of steps) {
       for (const dy of steps) {
-        const place = { x: Math.round(startX) + dx, y: Math.round(startY) + dy }
-        const { cardHeight, connectors } = layoutArrangement(
+        const place = { x: start.x + dx, y: start.y + dy }
+        const { cardHeight, cards, connectors } = layoutArrangement(
           arrangementOf(family),
           { isCompact: false, moved: new Map([['lucie-morel', place]]) }
         )
+        const top = cards.find(({ key }) => key === 'lucie-morel')?.y ?? 0
         const descents = connectors.filter(
           (connector) =>
             connector.kind === 'descent' && connector.childId === 'lucie-morel'
@@ -203,8 +207,8 @@ describe('[arrangement] the lines', () => {
           const end = points.at(-1)
           expect(end?.x).toBeGreaterThanOrEqual(place.x)
           expect(end?.x).toBeLessThanOrEqual(place.x + CARD_WIDTH)
-          expect(end?.y).toBeGreaterThanOrEqual(place.y)
-          expect(end?.y).toBeLessThanOrEqual(place.y + cardHeight)
+          expect(end?.y).toBeGreaterThanOrEqual(top)
+          expect(end?.y).toBeLessThanOrEqual(top + cardHeight)
         }
       }
     }
@@ -228,7 +232,51 @@ describe('[arrangement] dropping a card', () => {
       { x: 0, y: 100 },
       { x: 300, y: 106 }
     ]
-    expect(alignedPoint({ x: 150, y: 104 }, others)).toEqual({ x: 150, y: 106 })
-    expect(alignedPoint({ x: 150, y: 130 }, others)).toEqual({ x: 150, y: 130 })
+    const near = { cardHeight: COMPACT_CARD_HEIGHT, others }
+    expect(alignedPoint({ x: 150, y: 104 }, near)).toEqual({ x: 150, y: 106 })
+    expect(alignedPoint({ x: 150, y: 130 }, near)).toEqual({ x: 150, y: 130 })
+  })
+
+  it('[arrangement] sticks a card against the edge of the one it nearly touches', () => {
+    const near = {
+      cardHeight: COMPACT_CARD_HEIGHT,
+      // The second is a closer column, further down: the card touched wins.
+      others: [
+        { x: 0, y: 0 },
+        { x: 4, y: 900 }
+      ]
+    }
+
+    expect(alignedPoint({ x: CARD_WIDTH + 7, y: 4 }, near)).toEqual({
+      x: CARD_WIDTH,
+      y: 0
+    })
+    expect(alignedPoint({ x: 3, y: COMPACT_CARD_HEIGHT - 6 }, near)).toEqual({
+      x: 0,
+      y: COMPACT_CARD_HEIGHT
+    })
+  })
+
+  it('[arrangement] keeps a couple stuck one above the other without their photos stuck with them', () => {
+    const family = demoFamily()
+    const louis = layoutArrangement(arrangementOf(family), {
+      isCompact: true
+    }).cards.find(({ key }) => key === 'louis-morel')
+    if (louis === undefined) throw new Error('Louis is not drawn')
+    const stuck = movedTo(
+      family,
+      'helene-roux',
+      placeAt(
+        { x: louis.x, y: louis.y + COMPACT_CARD_HEIGHT },
+        COMPACT_CARD_HEIGHT
+      )
+    )
+
+    const { cardHeight, cards } = drawn(stuck)
+    const topOf = (id: EntityId) => cards.find(({ key }) => key === id)?.y ?? 0
+
+    expect(
+      Math.abs(topOf('helene-roux') - topOf('louis-morel') - cardHeight)
+    ).toBeLessThan(1)
   })
 })

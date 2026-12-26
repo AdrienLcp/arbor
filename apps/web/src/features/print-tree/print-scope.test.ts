@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { DEMO_FAMILY_OPERATIONS } from '@arbor/core/family/demo-family'
 import { replayOperations } from '@arbor/core/family/replay-operations'
+import { placeAt } from '@arbor/core/tree-layout/arrangement'
 import type { TreeLayout } from '@arbor/core/tree-layout/tree-layout'
 
 import { layoutOfPrintScope } from './print-scope'
@@ -73,11 +74,12 @@ describe('[print] who a print carries', () => {
       persons: new Map([...family.persons, [lucie.id, { ...lucie, place }]])
     }
 
-    expect(
-      layoutOfPrintScope(arranged, { kind: 'whole' }).cards.find(
-        ({ key }) => key === lucie.id
-      )
-    ).toMatchObject(place)
+    const { cardHeight, cards } = layoutOfPrintScope(arranged, {
+      kind: 'whole'
+    })
+    const printed = cards.find(({ key }) => key === lucie.id)
+
+    expect(printed && placeAt(printed, cardHeight)).toEqual(place)
   })
 
   it('[print] falls back to the whole family when the person is gone', () => {

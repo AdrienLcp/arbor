@@ -32,7 +32,17 @@ export type Arrangement = {
   }[]
 }
 
-/** How close to another card's row or column a dropped card is pulled into line with it. */
+/** Places are recorded with a row as tall as the tidy tree's; compact stickers bring the rows as much closer as they do there. */
+const COMPACT_SCALE = COMPACT_ROW_HEIGHT / ROW_HEIGHT
+
+/** Heights follow the sticker's own, so two cards that touch without their photos still touch, and never overlap, with them. */
+const heightScale = (cardHeight: number) =>
+  (COMPACT_SCALE * cardHeight) / COMPACT_CARD_HEIGHT
+
+/** How tall a card stands among the recorded places. */
+const RECORDED_CARD_HEIGHT = COMPACT_CARD_HEIGHT / COMPACT_SCALE
+
+/** How close to another card's row, column or edge a dropped card is pulled to it. */
 const ALIGNING_REACH = 10
 
 const distance = (first: TreePoint, second: TreePoint) =>
@@ -52,7 +62,7 @@ const nearestTo = <Card extends TreePoint>(
 
 const overlaps = (first: TreePoint, second: TreePoint) =>
   Math.abs(first.x - second.x) < CARD_WIDTH &&
-  Math.abs(first.y - second.y) < CARD_HEIGHT
+  Math.abs(first.y - second.y) < RECORDED_CARD_HEIGHT
 
 const isInTree = (family: FamilyState, { id }: Person) =>
   !family.binnedPersonIds.has(id)
@@ -157,12 +167,6 @@ export const arrangementOf = (family: FamilyState): Arrangement => {
   }
 }
 
-/** Places are recorded for full stickers; compact ones stand on rows as much closer as the tidy tree's. */
-const COMPACT_SCALE = COMPACT_ROW_HEIGHT / ROW_HEIGHT
-
-const heightScale = (cardHeight: number) =>
-  cardHeight === COMPACT_CARD_HEIGHT ? COMPACT_SCALE : 1
-
 /** The place to record for a card dropped at a point of the drawing. */
 export const placeAt = (
   { x, y }: TreePoint,
@@ -203,11 +207,31 @@ export const layoutArrangement = (
   }
 }
 
-/** The point pulled into line with the closest row and column of the other cards, so partners stand level without a steady hand. */
+/**
+ * The point pulled right against a card it nearly touches, so a couple can be
+ * stuck together, else into line with the closest row and column of the other
+ * cards, so partners stand level without a steady hand.
+ */
 export const alignedPoint = (
   point: TreePoint,
-  others: readonly TreePoint[]
+  { cardHeight, others }: { cardHeight: number; others: readonly TreePoint[] }
 ): TreePoint => {
+  const isWithinReach = (target: TreePoint) =>
+    Math.abs(target.x - point.x) <= ALIGNING_REACH &&
+    Math.abs(target.y - point.y) <= ALIGNING_REACH
+  const stuck = nearestTo(
+    point,
+    others
+      .flatMap(({ x, y }) => [
+        { x: x - CARD_WIDTH, y },
+        { x: x + CARD_WIDTH, y },
+        { x, y: y - cardHeight },
+        { x, y: y + cardHeight }
+      ])
+      .filter(isWithinReach)
+  )
+  if (stuck !== undefined) return stuck
+
   const alignedOn = (axis: 'x' | 'y'): number => {
     const [closest] = others
       .map((other) => other[axis])

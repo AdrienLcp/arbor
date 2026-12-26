@@ -9,7 +9,7 @@ const NOTES_MAX_LENGTH = 20_000
 /** Farther than any drawing reaches: keeps a stray number from stretching the canvas out of sight. */
 const PLACE_LIMIT = 1_000_000
 
-/** Where a person's card stands when the family arranges its tree by hand: its top-left corner, measured with full stickers. */
+/** Where a person's card stands when the family arranges its tree by hand: its top-left corner, among rows as far apart as the tidy tree’s. */
 export const personPlaceSchema = z.object({
   x: z.int().min(-PLACE_LIMIT).max(PLACE_LIMIT),
   y: z.int().min(-PLACE_LIMIT).max(PLACE_LIMIT)

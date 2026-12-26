@@ -10,7 +10,7 @@ import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { tellingFiliationKind } from './line-style'
 import type { TreeScene } from './tree-scene'
-import { isBetweenCards, unionMiddle } from './union-marks'
+import { hasRoomForWords, isBetweenCards, unionMiddle } from './union-marks'
 import { useUnionMoment } from './union-words'
 
 /** Above a child's card, where the word of an adoption or a step-child hangs on the line. */
@@ -47,7 +47,8 @@ export const useRelationWords = ({
   return (connector: TreeConnector): PlacedWords | null => {
     switch (connector.kind) {
       case 'union': {
-        if (connector.union === null) return null
+        if (connector.union === null || !hasRoomForWords(connector.points))
+          return null
         const { word, years } = unionMoment(connector.union)
         const isStacked = isBetweenCards(connector.points)
         return {

@@ -542,6 +542,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
 
   const isTouch = useMediaQuery(TOUCH_POINTER)
   const drag = useCardDrag({
+    cardHeight: scene.layout.cardHeight,
     cardOfElement: (element) =>
       scene.layout.cards.find(
         ({ key }) => cardElements.current.get(key) === element

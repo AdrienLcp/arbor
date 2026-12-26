@@ -37,11 +37,13 @@ const STEPS = {
  * moved. The handlers go on the canvas, in the capture phase.
  */
 export const useCardDrag = ({
+  cardHeight,
   cardOfElement,
   cards,
   moves,
   scaleNow
 }: {
+  cardHeight: number
   cardOfElement: (element: Element) => TreeCard | undefined
   cards: readonly TreeCard[]
   moves: CardMoves | null
@@ -60,10 +62,10 @@ export const useCardDrag = ({
     moves?.onDrop(card.personId, point)
   )
   const aligned = useEffectEvent((card: PersonCard, point: TreePoint) =>
-    alignedPoint(
-      point,
-      cards.filter(({ key }) => key !== card.key)
-    )
+    alignedPoint(point, {
+      cardHeight,
+      others: cards.filter(({ key }) => key !== card.key)
+    })
   )
   const scale = useEffectEvent(scaleNow)
 
