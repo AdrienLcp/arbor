@@ -111,6 +111,16 @@ describe('familyInks', () => {
     })
   })
 
+  it("[family-inks] follows a chosen colour to an in-law's other partner", () => {
+    const inks = inksOf({
+      filiations: FILIATIONS,
+      persons: [...withInk('leo', 'green'), person('lise', 'Roy')],
+      unions: [...UNIONS, couple('zoe', 'lise')]
+    })
+
+    expect(inks).toMatchObject({ lise: 'green', zoe: 'green' })
+  })
+
   it('[family-inks] lets anyone differ from the branch they hang from', () => {
     const inks = inksOf({
       filiations: FILIATIONS,

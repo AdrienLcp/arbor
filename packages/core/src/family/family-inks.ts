@@ -108,10 +108,7 @@ export const familyInks = ({
     const parent = parents.get(person.id)
     if (parent !== undefined) return chosenInk(parent, seen)
     for (const partner of hostsOf(person)) {
-      const ink =
-        parents.get(partner.id) === undefined
-          ? partner.ink
-          : chosenInk(partner, seen)
+      const ink = chosenInk(partner, seen)
       if (ink !== null) return ink
     }
     return null
