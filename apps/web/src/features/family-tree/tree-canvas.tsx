@@ -197,7 +197,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
         overlays: overlaysOn(canvasBox),
         view: boxOfBand(canvasBox, band)
       })
-      controls.setTransform(fitted.x, fitted.y, fitted.scale, animationMs)
+      void controls.setTransform(fitted.x, fitted.y, fitted.scale, animationMs)
       return
     }
     const fittingScale =
@@ -237,7 +237,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       wrapper.clientWidth / (right - left + 2 * LIT_PATH_MARGIN),
       wrapper.clientHeight / (bottom - top + 2 * LIT_PATH_MARGIN)
     )
-    controls.setTransform(
+    void controls.setTransform(
       wrapper.clientWidth / 2 - ((left + right) / 2) * scale,
       wrapper.clientHeight / 2 - ((top + bottom) / 2) * scale,
       scale,
@@ -298,7 +298,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   }) => {
     const fitted = wholeTreeFit(maxScale)
     if (fitted === null) return
-    viewport.current?.setTransform(
+    void viewport.current?.setTransform(
       fitted.x,
       fitted.y,
       fitted.scale,
@@ -339,7 +339,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       tree
     })
     if (kept.x !== positionX || kept.y !== positionY)
-      controls.setTransform(kept.x, kept.y, scale, 0)
+      void controls.setTransform(kept.x, kept.y, scale, 0)
   }
 
   /** A sheet open on arrival is about its person, kept in sight beside it. */
@@ -387,7 +387,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     if (middleCard === undefined || sameCard === undefined) return false
     const was = middleOnScreen(before, middleCard)
     const is = middleOnScreen(after, sameCard)
-    controls.setTransform(
+    void controls.setTransform(
       positionX + was.x - is.x,
       positionY + was.y - is.y,
       scale,

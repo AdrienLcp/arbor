@@ -30,10 +30,7 @@ export type DateDraft = {
 
 /** Why a typed date cannot be kept, worded for the person typing it. */
 export type DateDraftProblem =
-  | 'impossible_date'
-  | 'range_end_missing'
-  | 'reversed_range'
-  | 'year_missing'
+  'impossible_date' | 'range_end_missing' | 'reversed_range' | 'year_missing'
 
 const EMPTY_POINT: PointDraft = { day: '', month: '', year: '' }
 

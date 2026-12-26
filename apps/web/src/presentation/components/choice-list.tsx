@@ -1,7 +1,8 @@
 import { composeClassName } from '@adrienlcp/react-aria'
 import {
   Label,
-  Radio,
+  RadioButton,
+  RadioField,
   RadioGroup,
   type RadioGroupProps
 } from 'react-aria-components'
@@ -48,10 +49,12 @@ export const ChoiceList = <Value extends string>({
     >
       <Label className='field-label'>{label}</Label>
       {options.map((option) => (
-        <Radio className='choice' key={option.value} value={option.value}>
-          <span aria-hidden='true' className='choice-mark' />
-          {option.label}
-        </Radio>
+        <RadioField key={option.value} value={option.value}>
+          <RadioButton className='choice'>
+            <span aria-hidden='true' className='choice-mark' />
+            {option.label}
+          </RadioButton>
+        </RadioField>
       ))}
     </RadioGroup>
   )

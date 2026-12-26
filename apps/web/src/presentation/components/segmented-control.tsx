@@ -1,7 +1,8 @@
 import { composeClassName } from '@adrienlcp/react-aria'
 import {
   Label,
-  Radio,
+  RadioButton,
+  RadioField,
   RadioGroup,
   type RadioGroupProps
 } from 'react-aria-components'
@@ -48,17 +49,15 @@ export const SegmentedControl = <Value extends string>({
       value={value}
     >
       <Label className='segmented-label'>{label}</Label>
-      <span className='segmented-options'>
+      <div className='segmented-options'>
         {options.map((option) => (
-          <Radio
-            className='segmented-option'
-            key={option.value}
-            value={option.value}
-          >
-            {option.label}
-          </Radio>
+          <RadioField key={option.value} value={option.value}>
+            <RadioButton className='segmented-option'>
+              {option.label}
+            </RadioButton>
+          </RadioField>
         ))}
-      </span>
+      </div>
     </RadioGroup>
   )
 }

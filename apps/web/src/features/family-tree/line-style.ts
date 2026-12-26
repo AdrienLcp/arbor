@@ -5,12 +5,7 @@ import type { TreeConnector } from '@arbor/core/tree-layout/tree-layout'
 
 /** How a relation line is stroked: the kind of a link is told by its stroke, never by its colour (The Line Speaks Rule). */
 export type LineStyle =
-  | 'adoption'
-  | 'free-union'
-  | 'marriage'
-  | 'plain'
-  | 'step'
-  | 'unknown'
+  'adoption' | 'free-union' | 'marriage' | 'plain' | 'step' | 'unknown'
 
 const UNION_LINE = {
   marriage: 'marriage',

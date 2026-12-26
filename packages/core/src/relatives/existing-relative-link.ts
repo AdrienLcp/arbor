@@ -29,10 +29,7 @@ export type ExistingRelativeLink = {
  * - `'already_siblings'` — the relative is already a child of each of the person's parents
  */
 export type LinkRefusal =
-  | OperationRefusal
-  | 'already_partners'
-  | 'already_siblings'
-  | 'same_person'
+  OperationRefusal | 'already_partners' | 'already_siblings' | 'same_person'
 
 /** Makes a fresh id for each entity the link creates. */
 type NewId = () => EntityId

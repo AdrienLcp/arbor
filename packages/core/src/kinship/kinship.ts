@@ -40,10 +40,7 @@ export type BloodTie = {
  * - `'step'` / `'foster'` — through a parent who raised a child not their own
  */
 export type InLawBridge =
-  | 'foster'
-  | 'person-partner'
-  | 'relative-partner'
-  | 'step'
+  'foster' | 'person-partner' | 'relative-partner' | 'step'
 
 /** What the relative is to the person. */
 export type Kinship =

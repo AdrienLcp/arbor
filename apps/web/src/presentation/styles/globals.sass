@@ -50,6 +50,12 @@ html[data-theme-turns]::view-transition-new(root)
     min-block-size: 100dvh
     overflow-x: clip
 
+  // React Aria wraps the button of each of these in a field: the parent goes on laying out the button itself.
+  .react-aria-CheckboxField,
+  .react-aria-RadioField,
+  .react-aria-SwitchField
+    display: contents
+
   ::selection
     background: var(--g1)
     color: var(--on-g1)

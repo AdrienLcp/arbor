@@ -10,9 +10,7 @@ import { useWhoAmI } from './who-am-i-provider'
 
 /** What the visitor's line says of them: a reader is never asked, a visitor who never said is invited to, anyone else reads who they said they are. */
 export type MeLine =
-  | { kind: 'reader' }
-  | { kind: 'unsaid' }
-  | { kind: 'said'; sentence: string }
+  { kind: 'reader' } | { kind: 'unsaid' } | { kind: 'said'; sentence: string }
 
 /** The name the visitor gave on "Who are you?", `null` when they gave none or their person left the tree. */
 const nameOf = (

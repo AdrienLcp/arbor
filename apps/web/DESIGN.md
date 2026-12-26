@@ -174,6 +174,7 @@ The audience is a retiree on an old phone, and relatives who visit a few times a
 The world is playful in its materials and sober in its behaviour: one motion, flat paper everywhere except the stickers themselves.
 
 **Key Characteristics:**
+
 - Matte cool paper with glossy stickers as the only raised objects.
 - Five generation inks (ochre, vermilion, green, blue, magenta) used as identity, never as decoration or status.
 - A slot for everyone, including the unknown: absence is shown as a dashed outline with an invitation.
@@ -193,6 +194,7 @@ A cool, blue-grey matte paper and navy ink carry every screen; five saturated ge
 ### Secondary: the generation inks
 
 Each generation `gN` has three tokens: `gN` (the band and sticker art fill), `on-gN` (text on that fill), `gN-ink` (the hue darkened to pass as text on paper: band titles on phone, counts). Components receive them through the scoped `--gc`, `--on-gc`, `--gc-ink` properties set by a `.gN` class.
+
 - **Generation Ochre** (`g1`): the oldest generation; also the text-selection colour and the "on" state of switches.
 - **Generation Vermilion** (`g2`).
 - **Generation Pine** (`g3`): also the current-tab fill in the tree navigation and the phone spread bar.
@@ -301,6 +303,7 @@ Arbor's mark is an hourglass tree drawn in one 3-unit round stroke on a 32-unit 
 ### Buttons
 
 Solid, tall, plain-spoken.
+
 - **Shape:** gently rounded (8px), 52px tall, 22px side padding, Atkinson 700 18px, optional 24px leading icon.
 - **Primary:** `action` fill with `on-action` text; one per view. On the cover, inverted: `on-cover` fill with vermilion text, 60px tall, 20px label.
 - **Hover / Focus:** primary lifts 1px with a deeper drop; active presses 1px down. All transitions 160ms on the ease-out curve. Focus is the global 3px `focus` outline, offset 3px; it closes in on each control from a faded 14px loop over 200ms, so the eye follows it from one control to the next.

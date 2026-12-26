@@ -10,9 +10,7 @@ import {
 import { firstDayOf } from './calendar-point'
 
 export type FuzzyDateParseFailure =
-  | 'impossible_date'
-  | 'reversed_range'
-  | 'unreadable'
+  'impossible_date' | 'reversed_range' | 'unreadable'
 
 const GEDCOM_MONTHS: readonly string[] = [
   'JAN',

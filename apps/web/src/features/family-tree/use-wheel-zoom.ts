@@ -53,7 +53,7 @@ export const useWheelZoom = ({
         position: { x: positionX, y: positionY },
         to: next
       })
-      controls.setTransform(x, y, next, 0)
+      void controls.setTransform(x, y, next, 0)
       if (hasArrived) {
         goal = null
       } else {

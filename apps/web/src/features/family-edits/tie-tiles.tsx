@@ -1,5 +1,10 @@
 import type React from 'react'
-import { Label, Radio, RadioGroup } from 'react-aria-components'
+import {
+  Label,
+  RadioButton,
+  RadioField,
+  RadioGroup
+} from 'react-aria-components'
 
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
@@ -26,13 +31,13 @@ export const TieTiles: React.FC<TieTilesProps> = ({ onChange, value }) => {
       <Label className='add-person-word'>{translate('add.tie.label')}</Label>
       <div className='tie-tiles-choices'>
         {TIES.map((tie) => (
-          <Radio
-            className={tie === 'none' ? 'tie-tile wide' : 'tie-tile'}
-            key={tie}
-            value={tie}
-          >
-            {translate(`add.tie.${tie}`)}
-          </Radio>
+          <RadioField key={tie} value={tie}>
+            <RadioButton
+              className={tie === 'none' ? 'tie-tile wide' : 'tie-tile'}
+            >
+              {translate(`add.tie.${tie}`)}
+            </RadioButton>
+          </RadioField>
         ))}
       </div>
     </RadioGroup>

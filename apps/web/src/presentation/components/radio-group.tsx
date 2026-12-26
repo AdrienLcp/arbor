@@ -1,11 +1,13 @@
 import { composeClassName } from '@adrienlcp/react-aria'
 import type React from 'react'
 import {
-  Radio as AriaRadio,
   RadioGroup as AriaRadioGroup,
   type RadioGroupProps as AriaRadioGroupProps,
-  type RadioProps as AriaRadioProps,
-  Label
+  Label,
+  RadioButton,
+  type RadioButtonProps,
+  RadioField,
+  type RadioFieldProps
 } from 'react-aria-components'
 
 import './radio-group.sass'
@@ -31,16 +33,19 @@ export const RadioGroup: React.FC<RadioGroupProps> = ({
   </AriaRadioGroup>
 )
 
-export type RadioProps = Omit<AriaRadioProps, 'children'> & {
-  children: React.ReactNode
-}
+export type RadioProps = Omit<RadioFieldProps, 'children' | 'className'> &
+  Pick<RadioButtonProps, 'className'> & {
+    children: React.ReactNode
+  }
 
 export const Radio: React.FC<RadioProps> = ({
   children,
   className,
   ...props
 }) => (
-  <AriaRadio {...props} className={composeClassName(className, 'radio')}>
-    {children}
-  </AriaRadio>
+  <RadioField {...props}>
+    <RadioButton className={composeClassName(className, 'radio')}>
+      {children}
+    </RadioButton>
+  </RadioField>
 )

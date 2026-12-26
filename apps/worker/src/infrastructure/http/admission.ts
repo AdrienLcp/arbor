@@ -1,4 +1,4 @@
-import { createMiddleware } from 'hono/factory'
+import { defineMiddleware } from 'hono/handler'
 
 import { accessKeySchema, type Role } from '@arbor/protocol/access'
 
@@ -18,7 +18,7 @@ const presentedKey = (authorization: string | undefined) => {
 
 /** Lets a route run for a live key of the family whose role reaches `needed`: the key first, then the role. */
 export const admitted = (needed: Role) =>
-  createMiddleware<{ Variables: RoomVariables }>(async (context, next) => {
+  defineMiddleware<{ Variables: RoomVariables }>(async (context, next) => {
     const key = presentedKey(context.req.header('Authorization'))
     if (key === null || !key.success) {
       return apiError('unauthorized', 'A family key is required')
