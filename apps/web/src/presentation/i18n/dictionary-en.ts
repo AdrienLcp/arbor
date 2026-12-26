@@ -232,6 +232,7 @@ export const EN_DICTIONARY = defineDictionary({
   familyBar: {
     bin: 'The bin',
     history: 'What changed',
+    home: 'My trees',
     label: 'Tree',
     menu: 'Menu',
     print: 'Print',

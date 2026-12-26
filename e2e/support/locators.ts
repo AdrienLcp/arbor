@@ -77,7 +77,7 @@ export const treePage = (page: Page) => ({
   chooseSentence: page.locator('.choose-bar-live'),
   /** Finding someone by name turns the tree around them. */
   find: page.getByRole('combobox', { name: 'Find someone' }),
-  /** The person the canvas is centred on, on the foil sticker. */
+  /** The person the canvas is centred on. */
   focus: (name: string) =>
     page
       .getByRole('button', { name })

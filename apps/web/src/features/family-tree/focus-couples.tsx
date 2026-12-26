@@ -61,7 +61,7 @@ const CoupleTie: React.FC<{ union: Union | null }> = ({ union }) => (
   </span>
 )
 
-/** The middle of a phone page: the focus person's foil sticker, between the partners of their unions. */
+/** The middle of a phone page: the focus person's sticker, between the partners of their unions. */
 export const FocusCouples: React.FC<FocusCouplesProps> = ({
   couples,
   focus,

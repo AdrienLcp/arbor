@@ -2,9 +2,10 @@ import type { EntityId } from '@arbor/protocol/entity-id'
 
 import type { FamilyState } from '../family/family-state'
 import { type FamilyLineage, familyLineage } from './family-lineage'
-import { layoutDescendancy } from './layout-descendancy'
+import { arrangeFamilyTree, type FamilyTree, waysToHang } from './family-trees'
+import { joinedDrawings, shiftedDrawing, type TreeDrawing } from './hung-tree'
 import { EMPTY_TREE_LAYOUT, type TreeLayout } from './tree-layout'
-import { CARD_WIDTH, FAMILIES_GAP } from './tree-metrics'
+import { CARD_HEIGHT, CARD_WIDTH, FAMILIES_GAP } from './tree-metrics'
 
 const descendantsOf = (lineage: FamilyLineage, personId: EntityId) => {
   const reached = new Set<EntityId>()
@@ -54,72 +55,121 @@ const widestFounder = (
 export const wholeFamilyRoot = (lineage: FamilyLineage): EntityId | null =>
   widestFounder(lineage, new Set())
 
-const personIdsDrawnIn = ({ cards }: TreeLayout) =>
+const personIdsDrawnIn = (
+  { cards }: TreeDrawing,
+  { isRepeated }: { isRepeated: boolean }
+) =>
   cards.flatMap((card) =>
-    card.kind === 'person' && !card.isRepeated ? card.personId : []
+    card.kind === 'person' && card.isRepeated === isRepeated
+      ? card.personId
+      : []
   )
 
-const shiftedRight = (layout: TreeLayout, distance: number): TreeLayout => ({
-  ...layout,
-  cards: layout.cards.map((card) => ({ ...card, x: card.x + distance })),
-  connectors: layout.connectors.map((connector) => ({
-    ...connector,
-    points: connector.points.map(({ x, y }) => ({ x: x + distance, y }))
-  }))
-})
-
-const leftEdge = ({ cards }: TreeLayout) => Math.min(...cards.map(({ x }) => x))
-const rightEdge = ({ cards }: TreeLayout) =>
+const leftEdge = ({ cards }: TreeDrawing) =>
+  Math.min(...cards.map(({ x }) => x))
+const rightEdge = ({ cards }: TreeDrawing) =>
   Math.max(...cards.map(({ x }) => x + CARD_WIDTH))
 
+type DrawnTree = { drawing: TreeDrawing; tree: FamilyTree }
+
+const drawnTree = (
+  lineage: FamilyLineage,
+  tree: FamilyTree
+): DrawnTree | null => {
+  const draw = arrangeFamilyTree(lineage, tree)
+  return draw === null ? null : { drawing: draw(0), tree }
+}
+
+/** The trees with `added` hung over someone they draw, `null` when it can hang nowhere without a line to misread. */
+const withTreeHung = ({
+  added,
+  drawn,
+  lineage,
+  trees
+}: {
+  added: DrawnTree
+  drawn: ReadonlySet<EntityId>
+  lineage: FamilyLineage
+  trees: readonly DrawnTree[]
+}): readonly DrawnTree[] | null => {
+  const hostIds = new Set(personIdsDrawnIn(added.drawing, { isRepeated: true }))
+  for (const hostId of hostIds) {
+    for (const [index, { tree }] of trees.entries()) {
+      for (const way of waysToHang({
+        added: added.tree,
+        hostId,
+        lineage,
+        tree
+      })) {
+        const hung = drawnTree(lineage, way)
+        if (hung === null) continue
+        const bringsSomeoneNew = personIdsDrawnIn(hung.drawing, {
+          isRepeated: false
+        }).some((personId) => !drawn.has(personId))
+        if (bringsSomeoneNew) return trees.with(index, hung)
+      }
+    }
+  }
+  return null
+}
+
 /**
- * Everyone tied to someone in the family: the descendancy of its widest
- * founder, then, side by side on the same generation rows, the family of
- * each person who married in, from that family's own founder. The one who
- * married in appears twice: in their partner's family, and as a repeat under
- * their own parents. People tied to no one wait beside the tree instead.
+ * Everyone tied to someone in the family, on shared generation rows: the
+ * descendancy of its widest founder and, over each person who married in,
+ * the family they come from. A family that finds no place there without a
+ * line crossing another stands beside the tree instead, whoever married in
+ * repeated under their own parents. People tied to no one wait beside the
+ * canvas.
  */
 export const layoutWholeFamily = (family: FamilyState): TreeLayout => {
   const lineage = familyLineage(family)
   const rootId = wholeFamilyRoot(lineage)
   if (rootId === null) return EMPTY_TREE_LAYOUT
 
-  const main = layoutDescendancy({
-    depth: Number.POSITIVE_INFINITY,
-    lineage,
-    rootId
-  })
-  const drawn = new Set(personIdsDrawnIn(main))
+  const main = drawnTree(lineage, { drawnBefore: new Set(), hung: [], rootId })
+  if (main === null) return EMPTY_TREE_LAYOUT
   const tiedLineage: FamilyLineage = {
     ...lineage,
     personIds: lineage.personIds.filter((id) => isTied(lineage, id))
   }
+  const drawnIn = (trees: readonly DrawnTree[]) =>
+    new Set(
+      trees.flatMap(({ drawing }) =>
+        personIdsDrawnIn(drawing, { isRepeated: false })
+      )
+    )
 
-  let canvas = main
+  let trees: readonly DrawnTree[] = [main]
+  let drawn = drawnIn(trees)
   for (
     let founderId = widestFounder(tiedLineage, drawn);
     founderId !== null;
     founderId = widestFounder(tiedLineage, drawn)
   ) {
-    const tree = layoutDescendancy({
-      depth: Number.POSITIVE_INFINITY,
+    const added = drawnTree(lineage, {
       drawnBefore: drawn,
-      lineage,
+      hung: [],
       rootId: founderId
     })
-    const newcomers = personIdsDrawnIn(tree)
-    if (newcomers.length === 0) break
-    for (const personId of newcomers) drawn.add(personId)
-
-    const placed = shiftedRight(
-      tree,
-      rightEdge(canvas) + FAMILIES_GAP - leftEdge(tree)
+    if (
+      added === null ||
+      personIdsDrawnIn(added.drawing, { isRepeated: false }).length === 0
     )
-    canvas = {
-      ...canvas,
-      cards: [...canvas.cards, ...placed.cards],
-      connectors: [...canvas.connectors, ...placed.connectors]
-    }
+      break
+    trees = withTreeHung({ added, drawn, lineage, trees }) ?? [...trees, added]
+    drawn = drawnIn(trees)
   }
-  return canvas
+
+  const { cards, connectors } = trees
+    .map(({ drawing }) => drawing)
+    .reduce((canvas, drawing) =>
+      joinedDrawings([
+        canvas,
+        shiftedDrawing(
+          drawing,
+          rightEdge(canvas) + FAMILIES_GAP - leftEdge(drawing)
+        )
+      ])
+    )
+  return { cardHeight: CARD_HEIGHT, cards, connectors }
 }

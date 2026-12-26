@@ -26,12 +26,15 @@
     position: sticky
     z-index: 3
 
+    .button.family-bar-home
+      flex: none
+      margin-inline-start: calc(-1 * var(--space-m))
+
     .button.family-bar-name
       @include typography.bar-name
       flex: 0 1 auto
       gap: var(--space-s)
       justify-content: start
-      margin-inline-start: calc(-1 * var(--space-m))
       min-width: 0
       text-align: start
 

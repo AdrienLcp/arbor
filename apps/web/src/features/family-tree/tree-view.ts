@@ -8,7 +8,7 @@ import type { TreeLayout } from '@arbor/core/tree-layout/tree-layout'
 /**
  * What the tree shows:
  * - `'around'` — the focus person's whole lineage: every ancestor above, every descendant below
- * - `'whole'` — the family as a descendancy from its widest founder
+ * - `'whole'` — the family as a descendancy from its widest founder, the families of those who married in over them
  * - `'generations'` — the whole family, a tinted band under each generation
  * - `'list'` — the whole family as nested lists, the drawing's accessible twin
  * - `'spread'` — on a phone only, the focus person's page: one generation spread at a time
@@ -16,7 +16,7 @@ import type { TreeLayout } from '@arbor/core/tree-layout/tree-layout'
 export type TreeScope = 'around' | 'generations' | 'list' | 'spread' | 'whole'
 
 export type TreeView = {
-  /** The person the tree turns around: the foil sticker, the one the canvas centres on. */
+  /** The person the tree turns around, the one the canvas centres on. */
   focusId: EntityId
   scope: TreeScope
 }

@@ -3,7 +3,7 @@ import type React from 'react'
 import type { FamilyId } from '@arbor/protocol/access'
 
 import { rememberedFamily } from '@/features/family-access/remembered-families'
-import { MenuIcon, PrintIcon } from '@/presentation/components/icons'
+import { HomeIcon, MenuIcon, PrintIcon } from '@/presentation/components/icons'
 import { FOLDED_BAR_SCREEN } from '@/presentation/components/phone-screen'
 import { Bone } from '@/presentation/components/skeleton'
 import { TreeMark } from '@/presentation/components/tree-mark'
@@ -48,6 +48,12 @@ export const FamilyAppBarSkeleton: React.FC<FamilyAppBarSkeletonProps> = ({
 
   return (
     <header className='family-app-bar'>
+      <span className='button quiet family-bar-home'>
+        <HomeIcon aria-hidden='true' />
+        <span className='family-bar-action-label'>
+          {translate('familyBar.home')}
+        </span>
+      </span>
       <span className='button quiet family-bar-name'>
         <TreeMark />
         {name === null ? (

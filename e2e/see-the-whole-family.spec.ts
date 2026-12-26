@@ -85,7 +85,7 @@ const cardsUnderOverlays = async (page: Page): Promise<number> => {
   ).length
 }
 
-/** Whether the focus person's foil sticker lies clear of the zoom tools. Found by its foil rather than its name: other journeys rename people of the demo family meanwhile. */
+/** Whether the focus person's sticker lies clear of the zoom tools. Found by its class rather than its name: other journeys rename people of the demo family meanwhile. */
 const isFocusClearOfOverlays = async (page: Page): Promise<boolean> => {
   const sticker = await page.locator('.tree-plane .focus').boundingBox()
   if (sticker === null) return false

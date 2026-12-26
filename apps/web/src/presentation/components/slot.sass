@@ -174,15 +174,6 @@
     @include sticker-photo.while-hidden
       color: transparent
 
-  // The focus person: the album's one foil sticker, its ring inside the printed frame it hides, so it never covers a neighbour.
-  .slot.focus
-    .slot-bed::before
-      display: none
-
-    .sticker
-      background: linear-gradient(128deg, var(--foil-a), var(--foil-b) 30%, var(--foil-c) 55%, var(--foil-d) 80%, var(--foil-a))
-      box-shadow: var(--shadow-sticker-edge), 0 0 0 2px var(--paper), 0 0 0 4px var(--ink), var(--shadow-sticker-lift)
-
   .slot.open
     isolation: isolate
     position: relative

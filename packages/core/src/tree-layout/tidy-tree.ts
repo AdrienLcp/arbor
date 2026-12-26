@@ -1,6 +1,6 @@
 import { type HierarchyPointNode, hierarchy, tree } from 'd3-hierarchy'
 
-import { SIBLING_BLOCK_GAP, slotsWidth } from './tree-metrics'
+import { COUSIN_BLOCK_GAP, SIBLING_BLOCK_GAP, slotsWidth } from './tree-metrics'
 
 /**
  * Spreads blocks of cards with d3's tidy tree: sibling blocks a gap apart,
@@ -24,8 +24,6 @@ export const tidyTree = <Block extends { slots: readonly unknown[] }>({
     .separation(
       (left, right) =>
         (widthOf(left.data) + widthOf(right.data)) / 2 +
-        (left.parent === right.parent
-          ? SIBLING_BLOCK_GAP
-          : SIBLING_BLOCK_GAP * 2) +
+        (left.parent === right.parent ? SIBLING_BLOCK_GAP : COUSIN_BLOCK_GAP) +
         spaceBefore(right.data)
     )(hierarchy(root, childrenOf))

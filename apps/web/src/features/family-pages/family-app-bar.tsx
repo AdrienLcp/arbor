@@ -24,6 +24,7 @@ import {
   BinIcon,
   BookIcon,
   HistoryIcon,
+  HomeIcon,
   MenuIcon,
   PrintIcon,
   SettingsIcon,
@@ -82,7 +83,7 @@ type FamilyAppBarProps = {
   tools?: React.ReactNode
 }
 
-/** The one line over every page of an open family: its name, back to its tree, the page's search and tools, printing, and a menu for everything else, the legal notice included. */
+/** The one line over every page of an open family: the way home to every tree, its name, back to its tree, the page's search and tools, printing, and a menu for everything else, the legal notice included. */
 export const FamilyAppBar: React.FC<FamilyAppBarProps> = ({
   phoneMenuSections,
   primaryAction,
@@ -96,6 +97,12 @@ export const FamilyAppBar: React.FC<FamilyAppBarProps> = ({
 
   return (
     <header className='family-app-bar'>
+      <ButtonLink className='family-bar-home' href={paths.home} variant='quiet'>
+        <HomeIcon aria-hidden='true' />
+        <span className='family-bar-action-label'>
+          {translate('familyBar.home')}
+        </span>
+      </ButtonLink>
       <ButtonLink
         className='family-bar-name'
         href={familyPathFor(familyId)}

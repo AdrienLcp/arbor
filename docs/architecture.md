@@ -147,8 +147,11 @@ beside the layout. The prototype passed every fixture case and the 300-person
 family with no overlap and no line under a card, in 3 ms.
 
 - **Whole family** is a descendancy, like the keeper's paper tree: from the
-  founder with the most descendants. The parents of someone who married in are
-  not drawn there; their card offers to refocus on them.
+  founder with the most descendants. The family of someone who married in hangs
+  over them, on the outer side of the couple, which stands at the end of its
+  brothers and sisters for that (`hung-tree.ts`): anywhere else a line would
+  cross theirs. A family with no such place left stands beside the tree, whoever
+  married in repeated under their own parents.
 - **Around a person** is an hourglass: ancestors above (each parent's own
   parents, as far back as the tree goes), descendants below, both laid out by the same
   tidy tree from the focus block.

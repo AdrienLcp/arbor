@@ -15,11 +15,13 @@ const UNION_LINE_SHOWING = 12
 /** Between two partners: the union line, its pill in the middle. */
 export const PARTNER_GAP = UNION_WORDS_WIDTH + 2 * UNION_LINE_SHOWING
 
-/** Between the blocks of two siblings; cousins get twice as much. */
+/** Between the blocks of two siblings. */
 export const SIBLING_BLOCK_GAP = 40
+/** Between the blocks of two cousins, or of two families whose rows interlock. */
+export const COUSIN_BLOCK_GAP = SIBLING_BLOCK_GAP * 2
 
 /** Between two families drawn side by side on one canvas: the family and the one someone married in from. */
-export const FAMILIES_GAP = SIBLING_BLOCK_GAP * 4
+export const FAMILIES_GAP = COUSIN_BLOCK_GAP * 2
 
 /** From one generation's cards to the next one's: room for the sibling bars and the union brackets. */
 const ROOM_BETWEEN_ROWS = 112

@@ -37,10 +37,6 @@ colors:
   g5: "oklch(0.47 0.16 350)"
   on-g5: "oklch(0.99 0.004 80)"
   g5-ink: "oklch(0.45 0.16 350)"
-  foil-a: "oklch(0.95 0.03 200)"
-  foil-b: "oklch(0.96 0.045 95)"
-  foil-c: "oklch(0.94 0.04 330)"
-  foil-d: "oklch(0.95 0.035 160)"
 typography:
   display:
     fontFamily: "Barlow Condensed, Arial Narrow, sans-serif"
@@ -175,7 +171,7 @@ Genealogy is collecting. The family is a French collector sticker album that eve
 
 The audience is a retiree on an old phone, and relatives who visit a few times a year. Density is low and targets are large: nothing interactive is smaller than 44px, the main action is 52px tall (60px on the cover), reading text is 18px, and phone views never go under 16px. Everything that carries meaning (death, relation kind, uncertainty, absence) is carried by shape and words as well as colour, because the printed sheet is often black and white and the eyes reading it are not always young.
 
-The world is playful in its materials and sober in its behaviour: one foil sticker per view, one motion, flat paper everywhere except the stickers themselves.
+The world is playful in its materials and sober in its behaviour: one motion, flat paper everywhere except the stickers themselves.
 
 **Key Characteristics:**
 - Matte cool paper with glossy stickers as the only raised objects.
@@ -206,7 +202,6 @@ Each generation `gN` has three tokens: `gN` (the band and sticker art fill), `on
 
 ### Tertiary
 
-- **Foil** (`foil-a` to `foil-d`): pale cyan, straw, pink and mint stops of the holographic gradient on the focus person's sticker. Only ever used together, as one 128deg gradient.
 - **Check Amber** (`warn` on `warn-bg`): the "date à vérifier" tag stuck on a sticker corner. The only status colour in the system.
 
 ### Neutral
@@ -279,7 +274,6 @@ Each shadow is a token holding the whole `box-shadow`, named by role in `_tokens
 
 - **Sticker** (`--shadow-sticker`: the die-cut edge, a contact shadow at 30% and a drop at 55%): every living person's sticker, together with a varnish gloss overlay (`linear-gradient(118deg, oklch(1 0 0 / 0.42) 0%, oklch(1 0 0 / 0.08) 22%, transparent 38%, transparent 78%, oklch(1 0 0 / 0.14) 100%)`).
 - **Matte sticker** (`--shadow-sticker-matte`: the edge and a 26% contact shadow): deceased people; no gloss.
-- **Foil sticker** (the edge, a `paper` ring of 2px and an `ink` ring of 4px, then `--shadow-sticker-lift`): the focus person, over the foil gradient. The rings stay inside the 4px printed frame they replace, so they never cover a neighbour. They grow on the phone's spread, where the focus sticker stands alone (5px / 8.5px).
 - **Far sticker** (`--shadow-sticker-edge`, the edge alone): distant relatives in the tree, flattened back into the page; their lines drop to 42% opacity.
 - **Primary button** (`--shadow-button`, `--shadow-button-hovered`, `--shadow-button-pressed`; lifts 1px on hover, presses 1px down on active).
 - **Floating panels**: `--shadow-popover` (a list under a field, a menu, a photo beside its sticker), `--shadow-dialog`.
@@ -316,7 +310,7 @@ Solid, tall, plain-spoken.
 
 ### Sticker (signature)
 
-The person. A `sticker`-white card (7px, 5px padding) inside a printed slot. The art is a square across the card's top (a face reads whole in it): the generation ink with a fine 5px halftone dot and a 1px inner rule in `on-gc`, holding a Barlow 800 monogram. A person's photo (in colour, or greyscale if the device chose it) covers it. Below, centred: given name (Atkinson 700), surname (Barlow 600 uppercase, tracked 0.08em, `ink-soft`), dates (Barlow 600 tabular, "†" before a death date). Variants: **deceased** (matte, see Colors), **focus** (foil gradient and double ring inside the slot frame, which it hides), **open** (the bookmark ribbon, below), **far** (flattened). Focus and open are told apart by shape, never by colour, and one person may carry both. A **verify tag** (amber, Barlow 700 uppercase, rotated 4deg, alert icon) is stuck on the top-right corner when a date is inconsistent.
+The person. A `sticker`-white card (7px, 5px padding) inside a printed slot. The art is a square across the card's top (a face reads whole in it): the generation ink with a fine 5px halftone dot and a 1px inner rule in `on-gc`, holding a Barlow 800 monogram. A person's photo (in colour, or greyscale if the device chose it) covers it. Below, centred: given name (Atkinson 700), surname (Barlow 600 uppercase, tracked 0.08em, `ink-soft`), dates (Barlow 600 tabular, "†" before a death date). Variants: **deceased** (matte, see Colors), **open** (the bookmark ribbon, below), **far** (flattened). The person the tree is centred on carries no mark of their own: readers took one for a status nobody could explain. A **verify tag** (amber, Barlow 700 uppercase, rotated 4deg, alert icon) is stuck on the top-right corner when a date is inconsistent.
 
 **Without the photos**, as every device starts, a sticker has no art at all, initials included: a 5px top edge in the generation ink over the names and the dates, 86px tall instead of 186px, the rows closer to match. A 14px camera in its corner marks who has a photo, shown beside the sticker (a 196px print with the name) while the pointer or the keyboard rests on it; a touch opens the sheet, which holds it. A mini sticker becomes a 6 by 40px stroke of the same ink, and a sheet's head keeps its sticker only for a photo. The bar's "Photos" switch brings the art and the photos back on every sticker, remembered on the device; the cards slide to their new places. A printed sheet always carries both.
 
@@ -365,8 +359,8 @@ SVG strokes in `line`, round caps (see The Line Speaks Rule). Union lines carry 
 
 ### Navigation
 
-- **Tree app bar:** one line, 57px tall, on every family page, on paper of its own and stuck to the top: the tree mark in vermilion, the family name in Barlow 800 uppercase, the search field, then 44px quiet buttons: the view (an eye, the current view's name and a chevron, over a menu of ticked views and "Choisir qui afficher"), "Photos" (filled with Generation Pine while on), "Imprimer", "Menu", and "Ajouter" in `action`. The menu holds everything else in labelled rows: share, what changed, the bin, settings, who the visitor is ("Vous êtes …", with "Changer" under it) and the legal notice. Short of 77rem the view button says "Afficher"; short of 66rem the buttons keep their icons alone, "Ajouter" its word; short of 48rem the tree mark stands for the name. Family pages have no footer.
-- **Phone tree:** below 30rem of width, the bar keeps the family name and the menu, the search on a line of its own under them; the menu opens with the views, "Choisir qui afficher" and "Montrer les photos", and holds printing. One bottom toolbar carries the canvas's tools in one row ("Ajouter", choose, zoom in, zoom out, recentre, see the whole tree), 44px targets on paper under the `ghost-soft` rule, padded by the bottom safe area; an open person sheet rises over it. "Page par page" and "En liste" have no canvas, hence no toolbar: the spread keeps its Pine bar at the top.
+- **Tree app bar:** one line, 57px tall, on every family page, on paper of its own and stuck to the top: "Mes arbres" (a house, back to the list of trees), the tree mark in vermilion, the family name in Barlow 800 uppercase, the search field, then 44px quiet buttons: the view (an eye, the current view's name and a chevron, over a menu of ticked views and "Choisir qui afficher"), "Photos" (filled with Generation Pine while on), "Imprimer", "Menu", and "Ajouter" in `action`. The menu holds everything else in labelled rows: share, what changed, the bin, settings, who the visitor is ("Vous êtes …", with "Changer" under it) and the legal notice. Short of 77rem the view button says "Afficher"; short of 66rem the buttons keep their icons alone, "Ajouter" its word; short of 48rem the tree mark stands for the name. Family pages have no footer.
+- **Phone tree:** below 30rem of width, the bar keeps the house, the family name and the menu, the search on a line of its own under them; the menu opens with the views, "Choisir qui afficher" and "Montrer les photos", and holds printing. One bottom toolbar carries the canvas's tools in one row ("Ajouter", choose, zoom in, zoom out, recentre, see the whole tree), 44px targets on paper under the `ghost-soft` rule, padded by the bottom safe area; an open person sheet rises over it. "Page par page" and "En liste" have no canvas, hence no toolbar: the spread keeps its Pine bar at the top.
 - **Phone held sideways:** below 30rem of height, the bar is the computer's, its buttons as icons, and the canvas's tools lie in one row over its top. What the canvas shows keeps clear of that row: a person centred sits in the largest part it leaves, under the stickers' own size when that part is shorter than a sticker, and "Voir tout l’arbre" fits the whole tree beside the row or under it.
 - **Segmented group:** a choice among a few in a form (1.5px `ghost` border, 10px radius, 4px inset); tabs in Barlow 700 uppercase `ink-soft`, the current one filled with Generation Pine.
 - **Phone spread bar:** Generation Pine bar with previous / next icon buttons and the generation title in Barlow 800.
@@ -393,7 +387,6 @@ A wait shows the skeleton of the screen to come, one file beside each page (`foo
 - **Do** colour a person only by their generation (`.g1` to `.g5`, cycling), through `--gc`, `--on-gc`, `--gc-ink`.
 - **Do** mark the deceased with all four signs: matte sticker, dulled art, ink rule over the caption, "†" in the dates.
 - **Do** tell relation kinds by stroke style and a French word, and keep the legend on every printed sheet.
-- **Do** keep one foil sticker per view: the focus person.
 - **Do** use tabular lining figures for every number and date.
 - **Do** keep targets at 44px minimum, primary actions at 52px, and phone text at 16px minimum.
 - **Do** render the print sheet on the forced light palette, and check it in greyscale: every meaning must survive black and white.

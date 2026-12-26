@@ -5,6 +5,10 @@ import type { Union } from '@arbor/protocol/union'
 import type { BlockSlot } from './block-slots'
 import type { FamilyLineage } from './family-lineage'
 
+/** Which end of their row someone stands at. */
+export type RowEnd = 'left' | 'right'
+export type RowEnds = ReadonlyMap<EntityId, RowEnd>
+
 export type ChildBranch = {
   block: DescendancyBlock
   /** The child's filiations to the two parents of the group. */
@@ -25,6 +29,8 @@ export type PartnerGroup = {
  * under the couple it came from. Groups follow the slots, left to right.
  */
 export type DescendancyBlock = {
+  /** Every group's children, left to right. */
+  childBlocks: readonly DescendancyBlock[]
   generation: number
   groups: readonly PartnerGroup[]
   personId: EntityId
@@ -38,6 +44,27 @@ type GroupDraft = {
   union: Union | null
 }
 
+const RANK_OF = { left: 0, right: 2 } as const
+const RANK_BETWEEN = 1
+
+/** The same order, with whoever has an end of the row to stand at moved there. */
+const withRowEnds = <Item>({
+  idOf,
+  items,
+  rowEnds
+}: {
+  idOf: (item: Item) => EntityId | null
+  items: readonly Item[]
+  rowEnds: RowEnds
+}) => {
+  const rankOf = (item: Item) => {
+    const id = idOf(item)
+    const end = id === null ? undefined : rowEnds.get(id)
+    return end === undefined ? RANK_BETWEEN : RANK_OF[end]
+  }
+  return items.toSorted((left, right) => rankOf(left) - rankOf(right))
+}
+
 type BuiltBlock = {
   block: DescendancyBlock
   /** Whether the block draws anyone not in `drawnBefore`, itself or below. */
@@ -49,18 +76,22 @@ type BuiltBlock = {
  * Someone in `drawnBefore` — already in another tree of the same canvas — is
  * drawn as a repeat, and below a repeat only the branches leading to someone
  * new are kept: the bride stands under her parents, without her children
- * again.
+ * again. `hostId`, whose own family another tree draws, stands alone.
  */
 export const descendancyBlocks = ({
   depth,
   drawnBefore = new Set(),
+  hostId = null,
   lineage,
-  rootId
+  rootId,
+  rowEnds = new Map()
 }: {
   depth: number
   drawnBefore?: ReadonlySet<EntityId>
+  hostId?: EntityId | null
   lineage: FamilyLineage
   rootId: EntityId
+  rowEnds?: RowEnds
 }): DescendancyBlock => {
   const drawn = new Set<EntityId>()
 
@@ -109,10 +140,25 @@ export const descendancyBlocks = ({
   const blockOf = (personId: EntityId, depthLeft: number): BuiltBlock => {
     const isRepeated = drawnBefore.has(personId)
     drawn.add(personId)
-    const groups = groupsOf(personId, depthLeft > 0)
-    const known = groups.filter((group) => group.partnerId !== null)
+    const groups = personId === hostId ? [] : groupsOf(personId, depthLeft > 0)
+    const known = withRowEnds({
+      idOf: (group: GroupDraft) => group.partnerId,
+      items: groups.filter((group) => group.partnerId !== null),
+      rowEnds
+    })
+    const atRightEnd = known.filter(
+      ({ partnerId }) =>
+        partnerId !== null && rowEnds.get(partnerId) === 'right'
+    )
+    const others = known.filter((group) => !atRightEnd.includes(group))
     const unknown = groups.filter((group) => group.partnerId === null)
-    const ordered = [...known.slice(0, 1), null, ...known.slice(1), ...unknown]
+    const ordered = [
+      ...others.slice(0, 1),
+      null,
+      ...others.slice(1),
+      ...unknown,
+      ...atRightEnd
+    ]
 
     const partnerSlots = ordered.map((group): BlockSlot | null => {
       if (group === null || group.partnerId === null) return null
@@ -128,7 +174,11 @@ export const descendancyBlocks = ({
 
     const columns = ordered.map((group, slotIndex) => {
       if (group === null) return null
-      const children = group.children
+      const children = withRowEnds({
+        idOf: ({ childId }: GroupDraft['children'][number]) => childId,
+        items: group.children,
+        rowEnds
+      })
         .map(({ childId, filiations }) => ({
           built: blockOf(childId, depthLeft - 1),
           filiations
@@ -153,21 +203,26 @@ export const descendancyBlocks = ({
       )
     })
 
+    const keptGroups = kept.flatMap((column, slotIndex) =>
+      column === null
+        ? []
+        : {
+            children: column.children.map(({ built, filiations }) => ({
+              block: built.block,
+              filiations
+            })),
+            partnerSlotIndex: slotIndex,
+            union: column.union
+          }
+    )
+
     return {
       block: {
-        generation: lineage.generationOf(personId),
-        groups: kept.flatMap((column, slotIndex) =>
-          column === null
-            ? []
-            : {
-                children: column.children.map(({ built, filiations }) => ({
-                  block: built.block,
-                  filiations
-                })),
-                partnerSlotIndex: slotIndex,
-                union: column.union
-              }
+        childBlocks: keptGroups.flatMap(({ children }) =>
+          children.map(({ block }) => block)
         ),
+        generation: lineage.generationOf(personId),
+        groups: keptGroups,
         personId,
         selfSlotIndex: kept.indexOf(null),
         slots

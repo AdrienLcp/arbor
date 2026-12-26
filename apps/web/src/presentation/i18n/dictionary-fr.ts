@@ -236,6 +236,7 @@ export const FR_DICTIONARY = defineDictionary({
   familyBar: {
     bin: 'La corbeille',
     history: 'Ce qui a changé',
+    home: 'Mes arbres',
     label: 'Arbre',
     menu: 'Menu',
     print: 'Imprimer',

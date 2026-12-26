@@ -69,6 +69,64 @@ const demoFamilyWithManyChildrenOfHelene = () => {
   return family.data
 }
 
+/** A small family told as couples and their children, everyone named by their id. */
+const familyOf = (
+  couples: readonly {
+    children: readonly string[]
+    partners: readonly [string, string]
+  }[]
+) => {
+  const personIds = new Set(
+    couples.flatMap(({ children, partners }) => [...partners, ...children])
+  )
+  const family = replayOperations([
+    ...[...personIds].map(
+      (id): Operation => ({
+        person: {
+          birth: null,
+          birthSurname: null,
+          death: null,
+          givenNames: id,
+          id,
+          livingOverride: null,
+          notes: '',
+          portraitPhotoId: null,
+          sex: 'unknown',
+          surname: 'Morel'
+        },
+        type: 'person.create'
+      })
+    ),
+    ...couples.flatMap(({ children, partners }): Operation[] => [
+      {
+        type: 'union.create',
+        union: {
+          end: null,
+          id: partners.join('--'),
+          kind: 'marriage',
+          partnerIds: [...partners],
+          start: null
+        }
+      },
+      ...children.flatMap((childId) =>
+        partners.map(
+          (parentId): Operation => ({
+            filiation: {
+              childId,
+              id: `${parentId}--${childId}`,
+              kind: 'birth',
+              parentId
+            },
+            type: 'filiation.create'
+          })
+        )
+      )
+    ])
+  ])
+  if (family.status === 'failure') throw new Error('The family is refused')
+  return family.data
+}
+
 const NO_DEFECT = {
   crossingLines: [],
   duplicateKeys: [],
@@ -139,7 +197,7 @@ describe('[tree-layout] the whole family', () => {
     )
   })
 
-  it('[tree-layout] draws everyone of a 300-person family once, the parents of whoever married in beside the family', () => {
+  it('[tree-layout] draws everyone of a 300-person family once, the parents of whoever married in included', () => {
     const family = generatedFamily(300)
     const layout = layoutWholeFamily(family)
 
@@ -152,25 +210,83 @@ describe('[tree-layout] the whole family', () => {
     )
   })
 
-  it('[tree-layout] repeats whoever married in under their own parents, without their children again', () => {
-    const family = generatedFamily(300)
-    const layout = layoutWholeFamily(family)
-
-    const repeats = layout.cards.filter(
-      (card) => card.kind === 'person' && card.isRepeated
+  it('[tree-layout] hangs the parents of both partners over their couple, nobody drawn twice', () => {
+    const layout = layoutWholeFamily(
+      familyOf([
+        { children: ['son', 'daughter'], partners: ['father', 'ex-wife'] },
+        { children: ['father'], partners: ['his-father', 'his-mother'] },
+        { children: ['ex-wife'], partners: ['her-father', 'her-mother'] }
+      ])
     )
-    const parentIdsOf = (personId: string) =>
-      [...family.filiations.values()]
-        .filter(({ childId }) => childId === personId)
-        .map(({ parentId }) => family.persons.get(parentId)?.surname)
-    expect(repeats.length).toBeGreaterThan(0)
+
+    expect(layoutDefects(layout)).toEqual(NO_DEFECT)
+    expect(drawnPersonIds(layout)).toHaveLength(8)
+    expect(descentTo(layout, 'ex-wife').toSorted()).toEqual([
+      'her-father (birth)',
+      'her-mother (birth)'
+    ])
+    expect(personCard(layout, 'her-father').y).toBe(
+      personCard(layout, 'his-father').y
+    )
+  })
+
+  it('[tree-layout] keeps his parents over him once her sister makes her family the widest', () => {
+    const layout = layoutWholeFamily(
+      familyOf([
+        { children: ['son', 'daughter'], partners: ['father', 'ex-wife'] },
+        { children: ['father'], partners: ['his-father', 'his-mother'] },
+        {
+          children: ['ex-wife', 'her-sister'],
+          partners: ['her-father', 'her-mother']
+        }
+      ])
+    )
+
+    expect(layoutDefects(layout)).toEqual(NO_DEFECT)
+    expect(drawnPersonIds(layout)).toHaveLength(9)
+    expect(descentTo(layout, 'father').toSorted()).toEqual([
+      'his-father (birth)',
+      'his-mother (birth)'
+    ])
+  })
+
+  it('[tree-layout] hangs the family of whoever married a middle child, in-laws of in-laws included', () => {
+    const layout = layoutWholeFamily(
+      familyOf([
+        { children: ['eldest', 'middle', 'youngest'], partners: ['a', 'b'] },
+        { children: ['cousin'], partners: ['eldest', 'eldest-wife'] },
+        { children: ['grandson', 'other'], partners: ['middle', 'wife'] },
+        { children: ['sister', 'wife', 'brother'], partners: ['c', 'd'] },
+        { children: ['niece'], partners: ['sister', 'sister-husband'] },
+        { children: ['d', 'd-brother'], partners: ['e', 'f'] },
+        { children: ['baby'], partners: ['grandson', 'bride'] },
+        { children: ['bride'], partners: ['g', 'h'] }
+      ])
+    )
+
+    expect(layoutDefects(layout)).toEqual(NO_DEFECT)
+    expect(drawnPersonIds(layout)).toHaveLength(
+      new Set(drawnPersonIds(layout)).size
+    )
+  })
+
+  it('[tree-layout] stands a family beside the tree, whoever married in repeated, when hanging it would cross a line', () => {
+    const layout = layoutWholeFamily(
+      familyOf([
+        { children: ['one', 'two', 'three'], partners: ['a', 'b'] },
+        { children: ['wife-1'], partners: ['c1', 'd1'] },
+        { children: ['wife-2'], partners: ['c2', 'd2'] },
+        { children: ['wife-3'], partners: ['c3', 'd3'] },
+        { children: [], partners: ['one', 'wife-1'] },
+        { children: [], partners: ['two', 'wife-2'] },
+        { children: [], partners: ['three', 'wife-3'] }
+      ])
+    )
+
+    expect(layoutDefects(layout)).toEqual(NO_DEFECT)
     expect(
-      repeats.every(
-        (card) =>
-          card.kind === 'person' &&
-          parentIdsOf(card.personId).includes(MARRIED_IN_PARENTS_SURNAME)
-      )
-    ).toBe(true)
+      layout.cards.filter((card) => card.kind === 'person' && card.isRepeated)
+    ).toHaveLength(1)
   })
 
   it('[tree-layout] leaves someone tied to no one off the canvas', () => {
