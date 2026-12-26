@@ -1,0 +1,11 @@
+{
+  "configurations": [
+    {
+      "name": "arbor",
+      "port": 5520,
+      "runtimeArgs": ["dev"],
+      "runtimeExecutable": "pnpm"
+    }
+  ],
+  "version": "0.0.1"
+}
