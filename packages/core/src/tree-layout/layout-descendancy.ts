@@ -221,7 +221,7 @@ type HostedTree = {
   tree: HangingTree
 }
 
-/** Each tree with the block of its host, the lowest hosts first, so the ones above go around them; `null` when someone is not drawn. */
+/** Each tree with the block of its host, the highest hosts first: the family of someone lower reaches higher rows only further out, so it goes around theirs without crossing their lines. `null` when someone is not drawn. */
 const hostedTrees = (
   root: DescendancyBlock,
   hung: readonly HangingTree[]
@@ -240,7 +240,7 @@ const hostedTrees = (
   })
   return hosted.length < hung.length
     ? null
-    : hosted.toSorted((left, right) => right.path.length - left.path.length)
+    : hosted.toSorted((left, right) => left.path.length - right.path.length)
 }
 
 /** The trees of those who married in, each over its host. */
