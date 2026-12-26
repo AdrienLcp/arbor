@@ -1,5 +1,6 @@
 // Side-effect module: a `.g1`–`.g8` class hands an ink's three tones to
 // whatever it wraps, as `--gc`, `--on-gc` and `--gc-ink` (The Branch Ink Rule).
+// `.picked-ink` does the same from a colour picked by hand, `--picked-ink`.
 
 @layer base
   @for $generation from 1 through 8
@@ -7,3 +8,8 @@
       --gc: var(--g#{$generation})
       --gc-ink: var(--g#{$generation}-ink)
       --on-gc: var(--on-g#{$generation})
+
+  // As picked on the light paper; lifted on the dark one, where a deep colour would sink into the sticker. The text on it is navy or white, whichever reads.
+  .picked-ink
+    --gc: light-dark(var(--picked-ink), oklch(from var(--picked-ink) max(l, 0.6) c h))
+    --on-gc: oklch(from var(--gc) clamp(0.2, (0.6 - l) * 1000, 0.99) 0.03 262)

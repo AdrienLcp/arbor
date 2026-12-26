@@ -188,21 +188,6 @@ export const EN_DICTIONARY = defineDictionary({
       deathDate: 'Date of death',
       deathPlace: 'Place of death',
       givenNames: 'Given names',
-      ink: {
-        automatic: 'Automatic',
-        hint: 'Their partners and descendants take the same one, except those who already have their own.',
-        inks: {
-          blue: 'Blue',
-          brown: 'Brown',
-          green: 'Green',
-          magenta: 'Pink',
-          ochre: 'Yellow',
-          orange: 'Orange',
-          vermilion: 'Red',
-          violet: 'Purple'
-        },
-        label: 'Colour'
-      },
       life: 'Living or deceased',
       lives: {
         alive: 'Living',
@@ -843,6 +828,16 @@ export const EN_DICTIONARY = defineDictionary({
     death: 'Death',
     deathUnknown: 'Date and place unknown',
     history: 'History of this sheet',
+    ink: {
+      automatic: 'Automatic',
+      done: 'Done',
+      hint: 'Their partners and descendants take the same one, except those who already have their own.',
+      hue: 'Hue',
+      inTree: 'Already in the tree',
+      open: 'Colour',
+      shade: 'Shade',
+      title: 'Colour of {name} in the tree'
+    },
     inPeriod: 'in {date}',
     missing: {
       binned: '{name} put this sheet in the bin on {moment}.',
@@ -934,6 +929,7 @@ export const EN_DICTIONARY = defineDictionary({
       free: 'Free',
       help: 'Press and hold someone for a moment to move them, for the whole family.',
       label: 'Layout',
+      move: 'Move',
       several: 'Move several people',
       tidy: 'Tidy everything',
       tidyChoice: 'Tidy',

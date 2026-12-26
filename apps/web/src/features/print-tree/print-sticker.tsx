@@ -6,7 +6,7 @@ import { CARD_HEIGHT, CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
 import type { PersonFace } from '@/features/family-tree/person-face'
 
-import { mixColors, PRINT_INKS, PRINT_PALETTE } from './print-palette'
+import { mixColors, PRINT_PALETTE, printInk } from './print-palette'
 import { fittedSize } from './print-text'
 import { PRINT_VOICES } from './print-voices'
 import { STICKER_ART, STICKER_PADDING } from './sticker-art'
@@ -50,7 +50,7 @@ const CAPTION_ALONE: Caption = {
 
 /** The halftone pattern of an ink's art, declared once per sheet. */
 export const halftoneId = (prefix: string, ink: Ink): string =>
-  `${prefix}-dots-${ink}`
+  `${prefix}-dots-${ink.replace('#', '')}`
 
 /** The halftone dots printed on a living person's sticker art, one pattern per ink. */
 export const Halftone: React.FC<{ ink: Ink; prefix: string }> = ({
@@ -66,7 +66,7 @@ export const Halftone: React.FC<{ ink: Ink; prefix: string }> = ({
     <circle
       cx='2.5'
       cy='2.5'
-      fill={PRINT_INKS[ink].on}
+      fill={printInk(ink).on}
       fillOpacity='0.22'
       r='0.9'
     />
@@ -145,7 +145,7 @@ export const PrintSticker: React.FC<
 }) => {
   const hasArt = cardHeight === CARD_HEIGHT
   const caption = hasArt ? CAPTION_UNDER_ART : CAPTION_ALONE
-  const inks = PRINT_INKS[face.ink]
+  const inks = printInk(face.ink)
   const art = face.isDeceased
     ? mixColors(inks.fill, PRINT_PALETTE.matte, MATTE_SHARE)
     : inks.fill

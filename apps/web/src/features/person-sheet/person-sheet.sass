@@ -10,6 +10,7 @@
       border-bottom: var(--stroke-bold) solid color-mix(in oklab, var(--gc) 55%, var(--paper))
       display: flex
       gap: var(--space-l)
+      transition: background-color var(--transition-fast) var(--ease-out), border-color var(--transition-fast) var(--ease-out)
       // Room above the sticker for the bookmark ribbon standing out of it.
       padding: var(--space-2xl) max(var(--space-l), var(--sheet-inset-end)) var(--space-m) max(var(--space-l), var(--sheet-inset-start))
 
@@ -48,7 +49,15 @@
       @include typography.numeral
       font-size: var(--text-l)
 
-    .send-sheet-open
+    .sheet-hero-actions
+      display: flex
+      flex-wrap: wrap
+      gap: var(--space-s)
+
+      &:empty
+        display: none
+
+    .send-sheet-open, .ink-open
       background: var(--paper)
       padding-inline: var(--space-m)
 

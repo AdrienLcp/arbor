@@ -221,13 +221,14 @@ test('[e2e] people moved by hand stay where they were put, for the whole family,
     .poll(async () => (await offsetOf(computer, CHILD_NAME, KEEPER_NAME)).y)
     .toBeGreaterThan(beforeKeys.y)
 
-  await computer.getByRole('button', { name: 'Tidy everything' }).click()
+  await treePage(computer).move.click()
+  await treePage(computer).moveItem('Tidy everything').click()
   await computer
     .getByRole('alertdialog')
     .getByRole('button', { name: 'Tidy for everyone' })
     .click()
   await expect(
-    computer.getByRole('button', { name: 'Tidy everything' }),
+    treePage(computer).move,
     'tidied for everyone, the tree shows its rows again'
   ).toHaveCount(0)
 
@@ -251,10 +252,12 @@ test('[e2e] people moved by hand stay where they were put, for the whole family,
     historyPage(computer).undoneBy('someone in the family')
   ).toBeVisible()
   await openHydrated(computer, link)
+  await treePage(computer).move.click()
   await expect(
-    computer.getByRole('button', { name: 'Tidy everything' }),
+    treePage(computer).moveItem('Tidy everything'),
     'the undo brings the arrangement back'
   ).toBeEnabled()
+  await computer.keyboard.press('Escape')
 
   const covered = await middleOf(computer, PARTNER_NAME)
   const held = await middleOf(computer, CHILD_NAME)
@@ -297,10 +300,11 @@ test('[e2e] several people chosen together move as one, then the tree is balance
 
   await openHydrated(computer, link)
   await chooseLayout(computer, 'Free')
-  const balance = computer.getByRole('button', { name: 'Balance' })
+  const balance = treePage(computer).moveItem('Balance')
+  await treePage(computer).move.click()
   await expect(balance, 'nobody was moved yet').toBeDisabled()
 
-  await computer.getByRole('button', { name: 'Move several people' }).click()
+  await treePage(computer).moveItem('Move several people').click()
   await treePage(computer).person(KEEPER_NAME).click()
   await expect(computer.getByText('One person chosen.')).toBeVisible()
   await expect(
@@ -348,6 +352,7 @@ test('[e2e] several people chosen together move as one, then the tree is balance
   ).toBeLessThan(childBefore.x - 0.5)
 
   await computer.keyboard.press('Escape')
+  await treePage(computer).move.click()
   await balance.click()
   const childFromMiddle = async () => {
     const { x } = await middleOf(computer, CHILD_NAME)

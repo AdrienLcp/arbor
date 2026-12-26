@@ -37,12 +37,14 @@ import { familyLineage } from '@arbor/core/tree-layout/family-lineage'
 import type { TreePoint } from '@arbor/core/tree-layout/tree-layout'
 import { CARD_HEIGHT } from '@arbor/core/tree-layout/tree-metrics'
 
-import { ArrangingNote } from '@/features/arrange-tree/arranging-note'
+import { ChoosingPanel } from '@/features/arrange-tree/choosing-panel'
+import { MoveTool } from '@/features/arrange-tree/move-tool'
 import { useArranging } from '@/features/arrange-tree/use-arranging'
 import { useChosenPeople } from '@/features/arrange-tree/use-chosen-people'
 import { DemoNotice } from '@/features/demo/demo-notice'
 import { personIdOfMe } from '@/features/family-access/family-access'
 import { AddPersonDialog } from '@/features/family-edits/add-person-dialog'
+import { EditFailureNotice } from '@/features/family-edits/edit-failure-notice'
 import type { AddingStart, Tie } from '@/features/family-edits/tie'
 import { useFamilyEdit } from '@/features/family-edits/use-family-edit'
 import type { PersonFace } from '@/features/family-tree/person-face'
@@ -388,8 +390,9 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
           )
         })
       : null
+  /** A phone's one row of tools has no room for both this and moving people: it stays in the menu then. */
   const chooseTool =
-    isFolded && lit === null && !isChoosing ? (
+    isFolded && !canMove && lit === null && !isChoosing ? (
       <WithTooltip label={translate('tree.choose.action')}>
         <Button
           aria-label={translate('tree.choose.action')}
@@ -481,6 +484,16 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
               <TreeAddButton onPress={() => startAdding(null, focusId)} />
             ) : null}
             {chooseTool}
+            {canMove ? (
+              <MoveTool
+                isArranged={isArranged(family)}
+                isPending={arranging.isPending}
+                onBalance={balance}
+                onChooseSeveral={movers.start}
+                onTidy={arranging.tidy}
+                placement={isFolded ? 'top' : 'left top'}
+              />
+            ) : null}
             {canAdd && !isPhone ? (
               <UndoTools
                 canRedo={undoLast.canRedo}
@@ -591,19 +604,8 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
               )}
               <div className='family-tree-notes'>
                 <DemoNotice familyId={familyId} />
-                {canMove ? (
-                  <ArrangingNote
-                    chosenCount={
-                      movers.isChoosing ? movers.chosenIds.size : null
-                    }
-                    failure={arranging.failure}
-                    isArranged={isArranged(family)}
-                    isPending={arranging.isPending}
-                    onBalance={balance}
-                    onChooseSeveral={movers.start}
-                    onStopChoosing={movers.stop}
-                    onTidy={arranging.tidy}
-                  />
+                {canMove && arranging.failure !== null ? (
+                  <EditFailureNotice failure={arranging.failure} />
                 ) : null}
                 {isChoosing || lit !== null ? null : (
                   <HiddenNote
@@ -642,6 +644,10 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
               style={{ '--side-sheet-width': `${SIDE_SHEET_WIDTH}px` }}
             >
               <div className='family-tree-drawing'>{drawing()}</div>
+              <ChoosingPanel
+                chosenCount={movers.isChoosing ? movers.chosenIds.size : null}
+                onDone={movers.stop}
+              />
               <div className='family-tree-wait' role='status'>
                 {isChanging ? (
                   <p className='family-tree-wait-words'>

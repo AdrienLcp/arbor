@@ -10,7 +10,7 @@ input) in `packages/core`.
 `male`, `unknown`), birth and death (each an _occurrence_: a fuzzy date and a
 place, both optional; a death with neither says "died, details unknown"),
 `livingOverride`, notes, portrait photo id, their _ink_ (the colour chosen for
-their sticker, `null` to follow whoever they hang from, else their branch:
+their sticker, one of the album's eight or any hex colour, `null` to follow whoever they hang from, else their branch:
 `familyInks` works it out), and their _place_: where their card
 stands once the family arranges its tree by hand (`null` until then, and for a
 person stored before places existed). The first move records everyone's place

@@ -14,10 +14,11 @@ import { SheetKinship } from '@/features/kinship/sheet-kinship'
 import { PersonPhotos } from '@/features/photos/person-photos'
 import { PortraitImage } from '@/features/photos/portrait-image'
 import { WarningIcon } from '@/presentation/components/icons'
-import { inkClass } from '@/presentation/components/ink-class'
+import { inkPaint } from '@/presentation/components/ink-paint'
 import { Sticker } from '@/presentation/components/sticker'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
+import { InkAction } from './ink-action'
 import { useOccurrenceWords } from './occurrence-words'
 import { type PersonWarning, warningsAbout } from './person-warnings'
 import { SendSheetAction } from './send-sheet-action'
@@ -71,11 +72,15 @@ export const PersonSheet: React.FC<PersonSheetProps> = ({
     person.birthSurname !== null &&
     person.birthSurname !== '' &&
     person.birthSurname !== person.surname
+  const paint = inkPaint(face.ink)
   const isNameless = face.givenNames === '' && face.surname === ''
 
   return (
     <section aria-labelledby={headingId} className='person-sheet'>
-      <header className={classNames('sheet-hero', inkClass(face.ink))}>
+      <header
+        className={classNames('sheet-hero', paint.className)}
+        style={paint.style}
+      >
         <PersonTravel isSheet key={face.id} personId={face.id}>
           <Sticker
             className={face.portraitPhotoId === null ? undefined : 'pictured'}
@@ -101,7 +106,10 @@ export const PersonSheet: React.FC<PersonSheetProps> = ({
           {face.years === '' ? null : (
             <p className='sheet-years'>{face.years}</p>
           )}
-          <SendSheetAction face={face} />
+          <div className='sheet-hero-actions'>
+            <SendSheetAction face={face} />
+            <InkAction key={person.id} person={person} />
+          </div>
         </div>
       </header>
       {warnings.length === 0 ? null : (

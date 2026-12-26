@@ -3,7 +3,7 @@ import type React from 'react'
 
 import type { Ink } from '@arbor/protocol/ink'
 
-import { inkClass } from './ink-class'
+import { inkPaint } from './ink-paint'
 
 import './mini-sticker.sass'
 
@@ -24,18 +24,22 @@ export const MiniSticker: React.FC<MiniStickerProps> = ({
   isDeceased,
   monogram,
   portrait
-}) => (
-  <span
-    aria-hidden='true'
-    className={classNames(
-      'mini-sticker',
-      inkClass(ink),
-      isDeceased && 'deceased'
-    )}
-  >
-    <span className='mini-sticker-art'>
-      {monogram}
-      {portrait}
+}) => {
+  const paint = inkPaint(ink)
+  return (
+    <span
+      aria-hidden='true'
+      className={classNames(
+        'mini-sticker',
+        paint.className,
+        isDeceased && 'deceased'
+      )}
+      style={paint.style}
+    >
+      <span className='mini-sticker-art'>
+        {monogram}
+        {portrait}
+      </span>
     </span>
-  </span>
-)
+  )
+}

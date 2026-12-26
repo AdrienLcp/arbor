@@ -7,9 +7,8 @@ import {
   openSheetFromTree
 } from './support/journeys'
 import {
-  editPersonDialog,
-  formDialog,
   historyPage,
+  inkPicker,
   personSheet,
   treePage
 } from './support/locators'
@@ -19,8 +18,7 @@ const PARTNER_NAME = 'Louis Martin'
 const CHILD_NAME = 'Rose Delorme'
 
 const YELLOW = /\bg1\b/
-const GREEN = /\bg3\b/
-const PURPLE = /\bg8\b/
+const PICKED = /\bpicked-ink\b/
 
 test.use({ viewport: { height: 844, width: 390 } })
 
@@ -41,27 +39,41 @@ test('[e2e] a colour chosen for someone reaches their partner and children, who 
     treePage(page).person(name).locator('.slot')
   await expect(stickerOf(CHILD_NAME)).toHaveClass(YELLOW)
 
-  const colour = async (name: string) => {
-    await backToSheetTop(page)
-    await personSheet(page).editPerson.click()
-    await formDialog(page)
-      .getByRole('radio', { name: new RegExp(`^${name}`) })
-      .check({ force: true })
-    await editPersonDialog(page).save.click()
-    await expect(formDialog(page)).toBeHidden()
-  }
-  await colour('Green')
-  for (const name of [PARENT_NAME, PARTNER_NAME, CHILD_NAME]) {
-    await expect(stickerOf(name)).toHaveClass(GREEN)
-  }
+  const inkOf = (name: string) =>
+    stickerOf(name).evaluate((slot) =>
+      slot.style.getPropertyValue('--picked-ink')
+    )
+  const picker = inkPicker(page)
+
+  await backToSheetTop(page)
+  await picker.open.click()
+  await picker.hue.focus()
+  for (let press = 0; press < 5; press += 1) await page.keyboard.press('PageUp')
+  await expect(
+    stickerOf(CHILD_NAME),
+    'the branch wears the colour while it is picked'
+  ).toHaveClass(PICKED)
+  await picker.done.click()
+  await expect
+    .poll(() => inkOf(PARENT_NAME), 'a colour of no album is recorded')
+    .toMatch(/^#[0-9a-f]{6}$/)
+  const branchInk = await inkOf(PARENT_NAME)
+  for (const name of [PARTNER_NAME, CHILD_NAME])
+    expect(await inkOf(name), `${name} takes it too`).toBe(branchInk)
 
   await personSheet(page).relative(CHILD_NAME).click()
   await expect(
     page.getByRole('heading', { level: 2, name: CHILD_NAME })
   ).toBeVisible()
-  await colour('Purple')
-  await expect(stickerOf(CHILD_NAME)).toHaveClass(PURPLE)
-  await expect(stickerOf(PARENT_NAME)).toHaveClass(GREEN)
+  await backToSheetTop(page)
+  await picker.open.click()
+  await picker.hue.focus()
+  for (let press = 0; press < 5; press += 1) await page.keyboard.press('PageUp')
+  await picker.done.click()
+  await expect
+    .poll(() => inkOf(CHILD_NAME), 'a child may have their own')
+    .toMatch(new RegExp(`^(?!${branchInk})#[0-9a-f]{6}$`))
+  expect(await inkOf(PARENT_NAME)).toBe(branchInk)
 
   await page.getByRole('link', { name: 'History of this sheet' }).click()
   await expect(

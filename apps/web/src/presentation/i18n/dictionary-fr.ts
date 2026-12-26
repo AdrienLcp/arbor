@@ -192,21 +192,6 @@ export const FR_DICTIONARY = defineDictionary({
       deathDate: 'Date du décès',
       deathPlace: 'Lieu du décès',
       givenNames: 'Prénoms',
-      ink: {
-        automatic: 'Automatique',
-        hint: 'Ses conjoints et ses descendants prennent la même, sauf ceux qui ont déjà la leur.',
-        inks: {
-          blue: 'Bleu',
-          brown: 'Marron',
-          green: 'Vert',
-          magenta: 'Rose',
-          ochre: 'Jaune',
-          orange: 'Orange',
-          vermilion: 'Rouge',
-          violet: 'Violet'
-        },
-        label: 'Couleur'
-      },
       life: 'En vie ou décédé',
       lives: {
         alive: 'En vie',
@@ -851,6 +836,16 @@ export const FR_DICTIONARY = defineDictionary({
     death: 'Décès',
     deathUnknown: 'Date et lieu inconnus',
     history: 'Historique de cette fiche',
+    ink: {
+      automatic: 'Automatique',
+      done: 'Terminé',
+      hint: 'Ses conjoints et ses descendants prennent la même, sauf ceux qui ont déjà la leur.',
+      hue: 'Teinte',
+      inTree: 'Déjà dans l’arbre',
+      open: 'Couleur',
+      shade: 'Nuance',
+      title: 'Couleur de {name} dans l’arbre'
+    },
     inPeriod: 'en {date}',
     missing: {
       binned: '{name} a mis cette fiche à la corbeille le {moment}.',
@@ -943,6 +938,7 @@ export const FR_DICTIONARY = defineDictionary({
       free: 'Libre',
       help: 'Restez appuyé un instant sur quelqu’un pour le déplacer, pour toute la famille.',
       label: 'Disposition',
+      move: 'Déplacer',
       several: 'Déplacer plusieurs personnes',
       tidy: 'Tout ranger',
       tidyChoice: 'Rangée',

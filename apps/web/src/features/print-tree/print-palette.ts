@@ -1,5 +1,7 @@
 import type { Ink } from '@arbor/protocol/ink'
 
+import { hexOfInk } from '@/presentation/components/ink-hex'
+
 /**
  * The light palette of DESIGN.md in sRGB, for the printed sheet: a PDF reads
  * no `oklch()`, and the sheet is light whatever the screen theme. Each value
@@ -18,17 +20,16 @@ export const PRINT_PALETTE = {
   stickerEdge: '#d3d8dc'
 } as const
 
-/** Each sticker colour on paper: its fill, and the text on it. */
-export const PRINT_INKS: Record<Ink, { fill: string; on: string }> = {
-  blue: { fill: '#2855ad', on: '#fdfbf9' },
-  brown: { fill: '#7a4b30', on: '#fdfbf9' },
-  green: { fill: '#0b7252', on: '#fdfbf9' },
-  magenta: { fill: '#972767', on: '#fdfbf9' },
-  ochre: { fill: '#eab444', on: '#331f05' },
-  orange: { fill: '#ec7c27', on: '#321707' },
-  vermilion: { fill: '#c12b11', on: '#fdfbf9' },
-  violet: { fill: '#6a3aa0', on: '#fdfbf9' }
-}
+const DOTS_ON_PALE_INKS: ReadonlyMap<Ink, string> = new Map([
+  ['ochre', '#331f05'],
+  ['orange', '#321707']
+])
+
+/** A sticker colour on paper: its fill, and the halftone dots printed on it. */
+export const printInk = (ink: Ink): { fill: string; on: string } => ({
+  fill: hexOfInk(ink),
+  on: DOTS_ON_PALE_INKS.get(ink) ?? '#fdfbf9'
+})
 
 const channelsOf = (hex: string): number[] =>
   [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16))

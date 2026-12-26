@@ -1,0 +1,45 @@
+@use '../../presentation/styles/layout'
+@use '../../presentation/styles/typography'
+
+@layer components
+  .choosing-panel
+    --tools-width: calc(var(--target) + 2 * var(--space-s))
+    @include typography.body-small
+    background: var(--paper)
+    border: var(--stroke-thin) solid var(--ghost)
+    border-radius: var(--radius-frame)
+    box-shadow: var(--shadow-popover)
+    display: grid
+    gap: var(--space-m)
+    inline-size: 20rem
+    inset-block-end: max(var(--space-l), var(--safe-area-bottom))
+    inset-inline-end: calc(var(--gutter-right) + var(--tools-width) + var(--space-l))
+    opacity: 0
+    padding: var(--space-l)
+    position: absolute
+    text-wrap: pretty
+    transition: opacity var(--transition-fast) var(--ease-out), translate var(--transition-fast) var(--ease-out), visibility var(--transition-fast)
+    translate: 0 var(--space-s)
+    visibility: hidden
+    z-index: 2
+
+    &.is-shown
+      opacity: 1
+      translate: none
+      visibility: visible
+
+    .choosing-panel-done
+      min-height: var(--target)
+
+    // The tools lie over the canvas's top: the corner is free.
+    @include layout.short
+      inset-inline-end: var(--gutter-right)
+
+    // The tools lie under the canvas, whose every bit of height counts: one row over them.
+    @include layout.folded-bar
+      align-items: center
+      grid-template-columns: minmax(0, 1fr) auto
+      inline-size: auto
+      inset-block-end: calc(var(--tree-toolbar-height) + var(--space-s))
+      inset-inline: var(--gutter-left) var(--gutter-right)
+      padding: var(--space-m)

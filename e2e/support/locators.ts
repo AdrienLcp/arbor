@@ -89,6 +89,9 @@ export const treePage = (page: Page) => ({
     page
       .getByRole('button', { name })
       .filter({ has: page.locator('.slot.focus') }),
+  /** The menu of what moving people offers, among the canvas's tools. */
+  move: page.getByRole('button', { exact: true, name: 'Move' }),
+  moveItem: (name: string) => page.getByRole('menuitem', { name }),
   /** Touching a person on the tree opens their sheet. */
   person: (name: string) => page.getByRole('button', { name }).first(),
   /** Whether the stickers carry the photos, on a computer's bar. */
@@ -155,6 +158,16 @@ export const editPersonDialog = (page: Page) => {
     certainty: (word: string) => page.getByRole('option', { name: word }),
     givenNames: dialog.getByLabel('Given names'),
     save: dialog.getByRole('button', { name: 'Save' })
+  }
+}
+
+/** The colour of a person's sticker, picked at the head of their sheet. */
+export const inkPicker = (page: Page) => {
+  const dialog = page.getByRole('dialog', { name: /^Colour of / })
+  return {
+    done: dialog.getByRole('button', { name: 'Done' }),
+    hue: dialog.getByRole('slider', { name: /Hue/ }),
+    open: page.getByRole('button', { exact: true, name: 'Colour' })
   }
 }
 

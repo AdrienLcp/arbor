@@ -1,7 +1,6 @@
 import type React from 'react'
 
 import type { EntityId } from '@arbor/protocol/entity-id'
-import { INKS } from '@arbor/protocol/ink'
 
 import { lineStyleOf } from '@/features/family-tree/line-style'
 import type { PersonFace } from '@/features/family-tree/person-face'
@@ -89,10 +88,12 @@ export const PrintTreeDrawing: React.FC<PrintTreeDrawingProps> = ({
 }) => {
   const wordsOf = useRelationWords({ isDated: content.hasDates })
 
+  const inks = new Set([...faces.values()].map(({ ink }) => ink))
+
   return (
     <g>
       <defs>
-        {INKS.map((ink) => (
+        {[...inks].map((ink) => (
           <Halftone ink={ink} key={ink} prefix={idPrefix} />
         ))}
       </defs>

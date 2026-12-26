@@ -8,16 +8,16 @@ import { today } from '@/infrastructure/clock'
 import { monogramOf } from '@/presentation/components/monogram'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
-import { useOpenFamily } from './family-loader'
 import { listedPeople } from './family-people'
+import { usePreviewedFamily } from './ink-preview-provider'
 
 /** Everyone in the open family as the tree and the sheets print them, keyed by person. */
 export const usePersonFaces = (): ReadonlyMap<EntityId, PersonFace> => {
   const translate = useTranslate()
-  const { family: response } = useOpenFamily()
+  const family = usePreviewedFamily()
 
   return new Map(
-    listedPeople(response.family, today()).map(
+    listedPeople(family, today()).map(
       ({ generation, ink, isLiving, person }) => [
         person.id,
         {

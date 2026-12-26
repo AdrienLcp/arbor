@@ -4,7 +4,7 @@ import type React from 'react'
 import type { Ink } from '@arbor/protocol/ink'
 
 import { WarningIcon } from './icons'
-import { inkClass } from './ink-class'
+import { inkPaint } from './ink-paint'
 
 import './slot.sass'
 
@@ -46,37 +46,45 @@ export const Sticker: React.FC<StickerProps> = ({
   portrait,
   style,
   surname
-}) => (
-  <span
-    className={classNames('slot', inkClass(ink), isOpen && 'open', className)}
-    style={style}
-  >
-    <span className='slot-bed'>
-      <span className={classNames('sticker', isDeceased && 'deceased')}>
-        <span aria-hidden='true' className='sticker-art'>
-          {monogram}
-          {portrait}
-        </span>{' '}
-        <span className='sticker-caption'>
-          <span className='sticker-given-names'>{givenNames}</span>{' '}
-          <span className='sticker-surname'>{surname}</span>
-          {lifeYears ? (
-            <>
-              {' '}
-              <span className='sticker-years'>{lifeYears}</span>
-            </>
-          ) : null}
-        </span>
-      </span>
-      {checkTag ? (
-        <>
-          {' '}
-          <span className='verify-tag'>
-            <WarningIcon aria-hidden='true' className='verify-tag-icon' />
-            {checkTag}
+}) => {
+  const paint = inkPaint(ink)
+  return (
+    <span
+      className={classNames(
+        'slot',
+        paint.className,
+        isOpen && 'open',
+        className
+      )}
+      style={{ ...paint.style, ...style }}
+    >
+      <span className='slot-bed'>
+        <span className={classNames('sticker', isDeceased && 'deceased')}>
+          <span aria-hidden='true' className='sticker-art'>
+            {monogram}
+            {portrait}
+          </span>{' '}
+          <span className='sticker-caption'>
+            <span className='sticker-given-names'>{givenNames}</span>{' '}
+            <span className='sticker-surname'>{surname}</span>
+            {lifeYears ? (
+              <>
+                {' '}
+                <span className='sticker-years'>{lifeYears}</span>
+              </>
+            ) : null}
           </span>
-        </>
-      ) : null}
+        </span>
+        {checkTag ? (
+          <>
+            {' '}
+            <span className='verify-tag'>
+              <WarningIcon aria-hidden='true' className='verify-tag-icon' />
+              {checkTag}
+            </span>
+          </>
+        ) : null}
+      </span>
     </span>
-  </span>
-)
+  )
+}

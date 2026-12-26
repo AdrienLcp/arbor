@@ -1,0 +1,75 @@
+@use '../../presentation/styles/focus'
+@use '../../presentation/styles/typography'
+
+@layer components
+  .ink-picker
+    display: grid
+    gap: var(--space-m)
+    inline-size: 22rem
+    max-inline-size: 100%
+    padding: var(--space-l)
+
+    .ink-picker-area
+      block-size: 11rem
+      border-radius: var(--radius-control)
+      inline-size: 100%
+
+    .ink-picker-hues
+      block-size: var(--target)
+      border-radius: var(--radius-control)
+      inline-size: 100%
+
+    .ink-picker-thumb
+      block-size: 1.75rem
+      border: 3px solid var(--print-paper)
+      border-radius: 50%
+      box-shadow: 0 0 0 var(--stroke-thin) var(--print-ink), var(--shadow-mini-sticker)
+      inline-size: 1.75rem
+      @include focus.ring
+
+    .ink-picker-hues .ink-picker-thumb
+      top: 50%
+
+    .ink-picker-label
+      @include typography.label
+      color: var(--ink-soft)
+
+    .ink-picker-swatches
+      display: flex
+      flex-wrap: wrap
+      gap: var(--space-s)
+
+    .ink-picker-swatch
+      block-size: var(--target)
+      border: var(--stroke-bold) solid transparent
+      border-radius: var(--radius-frame)
+      cursor: pointer
+      inline-size: var(--target)
+      padding: var(--space-2xs)
+      transition: border-color var(--transition-fast) var(--ease-out)
+      @include focus.ring
+
+      &[data-hovered]
+        border-color: var(--ghost)
+
+      &[data-selected]
+        border-color: var(--ink)
+
+    .ink-picker-swatch-colour
+      block-size: 100%
+      border-radius: var(--radius-box)
+      box-shadow: inset 0 0 0 var(--stroke-hair) color-mix(in oklab, var(--ink) 30%, transparent)
+
+    .ink-picker-hint
+      @include typography.body-small
+      color: var(--ink-soft)
+
+    .ink-picker-actions
+      align-items: center
+      display: flex
+      flex-wrap: wrap
+      gap: var(--space-s)
+      justify-content: space-between
+
+    .ink-picker-done
+      min-height: var(--target)
