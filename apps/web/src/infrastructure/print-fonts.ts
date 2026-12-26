@@ -59,5 +59,7 @@ export const textWidth = ({
   measuringContext ??= document.createElement('canvas').getContext('2d')
   if (measuringContext === null) return text.length * size * 0.6
   measuringContext.font = `${size}px "${family}"`
+  // The PDF sets letters without kerning: measured with it, a line fitted to its width loses its end.
+  measuringContext.fontKerning = 'none'
   return measuringContext.measureText(text).width
 }
