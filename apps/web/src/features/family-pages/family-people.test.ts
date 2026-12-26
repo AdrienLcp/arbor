@@ -18,6 +18,7 @@ const person = (
   death,
   givenNames,
   id,
+  ink: null,
   livingOverride: null,
   notes: '',
   place: null,

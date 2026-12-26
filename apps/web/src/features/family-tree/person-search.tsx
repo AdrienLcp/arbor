@@ -2,6 +2,7 @@ import type React from 'react'
 import { useState } from 'react'
 
 import type { EntityId } from '@arbor/protocol/entity-id'
+import type { Ink } from '@arbor/protocol/ink'
 
 import { ComboBox, ComboBoxItem } from '@/presentation/components/combo-box'
 import { MiniSticker } from '@/presentation/components/mini-sticker'
@@ -12,8 +13,8 @@ import './person-search.sass'
 
 /** Someone the search can find: what their suggestion shows. */
 export type SearchablePerson = {
-  generation: number
   id: EntityId
+  ink: Ink
   isDeceased: boolean
   monogram: string
   name: string
@@ -73,7 +74,7 @@ export const PersonSearch: React.FC<PersonSearchProps> = ({
       {(person) => (
         <ComboBoxItem id={person.id} textValue={person.name}>
           <MiniSticker
-            generation={person.generation}
+            ink={person.ink}
             isDeceased={person.isDeceased}
             monogram={person.monogram}
           />

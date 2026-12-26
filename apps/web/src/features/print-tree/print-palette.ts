@@ -1,3 +1,5 @@
+import type { Ink } from '@arbor/protocol/ink'
+
 /**
  * The light palette of DESIGN.md in sRGB, for the printed sheet: a PDF reads
  * no `oklch()`, and the sheet is light whatever the screen theme. Each value
@@ -16,26 +18,17 @@ export const PRINT_PALETTE = {
   stickerEdge: '#d3d8dc'
 } as const
 
-/** A generation's three inks on paper: its fill, the text on it, its ink as text. */
-export type GenerationInks = { fill: string; ink: string; on: string }
-
-const OLDEST_INKS: GenerationInks = {
-  fill: '#eab444',
-  ink: '#7e4f04',
-  on: '#331f05'
+/** Each sticker colour on paper: its fill, and the text on it. */
+export const PRINT_INKS: Record<Ink, { fill: string; on: string }> = {
+  blue: { fill: '#2855ad', on: '#fdfbf9' },
+  brown: { fill: '#7a4b30', on: '#fdfbf9' },
+  green: { fill: '#0b7252', on: '#fdfbf9' },
+  magenta: { fill: '#972767', on: '#fdfbf9' },
+  ochre: { fill: '#eab444', on: '#331f05' },
+  orange: { fill: '#ec7c27', on: '#321707' },
+  vermilion: { fill: '#c12b11', on: '#fdfbf9' },
+  violet: { fill: '#6a3aa0', on: '#fdfbf9' }
 }
-
-const GENERATION_INKS: readonly GenerationInks[] = [
-  OLDEST_INKS,
-  { fill: '#c12b11', ink: '#af2208', on: '#fdfbf9' },
-  { fill: '#0b7252', ink: '#076246', on: '#fdfbf9' },
-  { fill: '#2855ad', ink: '#224fa7', on: '#fdfbf9' },
-  { fill: '#972767', ink: '#912061', on: '#fdfbf9' }
-]
-
-/** A generation's inks, counted from 1; a sixth generation cycles back to the first, as on screen. */
-export const generationInks = (generation: number): GenerationInks =>
-  GENERATION_INKS[(generation - 1) % GENERATION_INKS.length] ?? OLDEST_INKS
 
 const channelsOf = (hex: string): number[] =>
   [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16))

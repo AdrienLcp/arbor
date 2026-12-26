@@ -22,6 +22,7 @@ const created = (relative: NewRelative, id: EntityId): EntityOperation => ({
     birthSurname: null,
     death: null,
     id,
+    ink: null,
     livingOverride: null,
     notes: '',
     place: null,

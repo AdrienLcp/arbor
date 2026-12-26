@@ -23,7 +23,7 @@ const at = (dateText: string, place: string | null = null): Occurrence => ({
 })
 
 type DemoPerson = Pick<Person, 'givenNames' | 'id' | 'sex' | 'surname'> &
-  Partial<Pick<Person, 'birth' | 'birthSurname' | 'death'>>
+  Partial<Pick<Person, 'birth' | 'birthSurname' | 'death' | 'ink'>>
 
 const createPerson = ({
   birth = null,
@@ -35,6 +35,7 @@ const createPerson = ({
     birth,
     birthSurname,
     death,
+    ink: null,
     livingOverride: null,
     notes: '',
     place: null,
@@ -159,6 +160,7 @@ export const DEMO_FAMILY_OPERATIONS: readonly Operation[] = [
     death: at('1978', 'Quimper'),
     givenNames: 'Louis',
     id: 'louis-morel',
+    ink: 'vermilion',
     sex: 'male',
     surname: 'Morel'
   }),
@@ -178,6 +180,7 @@ export const DEMO_FAMILY_OPERATIONS: readonly Operation[] = [
     death: at('30 NOV 1990', 'Brest'),
     givenNames: 'Jeanne',
     id: 'jeanne-morel',
+    ink: 'magenta',
     sex: 'female',
     surname: 'Morel'
   }),
@@ -218,6 +221,7 @@ export const DEMO_FAMILY_OPERATIONS: readonly Operation[] = [
     death: at('2019', 'Nantes'),
     givenNames: 'Pierre',
     id: 'pierre-morel',
+    ink: 'green',
     sex: 'male',
     surname: 'Morel'
   }),
@@ -259,6 +263,7 @@ export const DEMO_FAMILY_OPERATIONS: readonly Operation[] = [
     birth: at('5 OCT 1947', 'Rennes'),
     givenNames: 'Michel',
     id: 'michel-morel',
+    ink: 'blue',
     sex: 'male',
     surname: 'Morel'
   }),

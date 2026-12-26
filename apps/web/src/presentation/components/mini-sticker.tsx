@@ -1,13 +1,15 @@
 import { classNames } from '@adrienlcp/react'
 import type React from 'react'
 
-import { generationClass } from './generation-class'
+import type { Ink } from '@arbor/protocol/ink'
+
+import { inkClass } from './ink-class'
 
 import './mini-sticker.sass'
 
 type MiniStickerProps = {
-  /** Counted from the oldest generation, 1 first: it picks the sticker's ink. */
-  generation: number
+  /** The colour of their branch, or the one chosen for them. */
+  ink: Ink
   /** A deceased person's sticker is matte, its art dulled (The Matte Means Gone Rule). */
   isDeceased: boolean
   /** The initials drawn on the art. */
@@ -18,7 +20,7 @@ type MiniStickerProps = {
 
 /** A person's sticker at list size, beside their name. Decorative: the name next to it is what is read. */
 export const MiniSticker: React.FC<MiniStickerProps> = ({
-  generation,
+  ink,
   isDeceased,
   monogram,
   portrait
@@ -27,7 +29,7 @@ export const MiniSticker: React.FC<MiniStickerProps> = ({
     aria-hidden='true'
     className={classNames(
       'mini-sticker',
-      generationClass(generation),
+      inkClass(ink),
       isDeceased && 'deceased'
     )}
   >

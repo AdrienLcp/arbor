@@ -1,5 +1,7 @@
 import type React from 'react'
 
+import { INKS } from '@arbor/protocol/ink'
+
 import { GhostSlot } from '@/presentation/components/ghost-slot'
 import { monogramOf } from '@/presentation/components/monogram'
 import { Sticker } from '@/presentation/components/sticker'
@@ -8,6 +10,7 @@ import { useTranslate } from '@/presentation/i18n/i18n-context'
 import './founder-preview.sass'
 
 const FOUNDER_GENERATION = 1
+const [FOUNDER_INK] = INKS
 
 type FounderPreviewProps = {
   givenNames: string
@@ -27,8 +30,8 @@ export const FounderPreview: React.FC<FounderPreviewProps> = ({
       {hasName ? (
         <Sticker
           className='pressing'
-          generation={FOUNDER_GENERATION}
           givenNames={givenNames}
+          ink={FOUNDER_INK}
           monogram={monogramOf({ givenNames, surname })}
           surname={surname}
         />

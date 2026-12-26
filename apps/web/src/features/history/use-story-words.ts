@@ -117,6 +117,10 @@ export const useStoryWords = (
             })
       case 'moved':
         return translate('history.line.moved', { name: named(line.name) })
+      case 'recoloured':
+        return translate('history.line.recoloured', {
+          ofName: of([line.name])
+        })
       case 'rearranged':
       case 'tidied':
         return translate(`history.line.${line.kind}`)

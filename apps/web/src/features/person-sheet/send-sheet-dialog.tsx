@@ -123,7 +123,7 @@ const SendSheetSteps: React.FC<SendSheetStepsProps> = ({
           <div className='send-sheet-link-card'>
             <span className='send-sheet-mark'>
               <MiniSticker
-                generation={face.generation}
+                ink={face.ink}
                 isDeceased={face.isDeceased}
                 monogram={face.monogram}
                 portrait={<PortraitImage photoId={face.portraitPhotoId} />}

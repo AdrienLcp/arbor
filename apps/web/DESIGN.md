@@ -176,7 +176,7 @@ The world is playful in its materials and sober in its behaviour: one motion, fl
 **Key Characteristics:**
 
 - Matte cool paper with glossy stickers as the only raised objects.
-- Five generation inks (ochre, vermilion, green, blue, magenta) used as identity, never as decoration or status.
+- Eight inks (ochre, vermilion, green, blue, magenta, brown, orange, violet) used as identity, never as decoration or status.
 - A slot for everyone, including the unknown: absence is shown as a dashed outline with an invitation.
 - Two voices: condensed uppercase Barlow for structure and numbers, Atkinson Hyperlegible for anything read.
 - Relation kinds told by line style plus a word, never by colour.
@@ -184,16 +184,16 @@ The world is playful in its materials and sober in its behaviour: one motion, fl
 
 ## Colors
 
-A cool, blue-grey matte paper and navy ink carry every screen; five saturated generation inks and a vermilion cover supply all the colour, each with its own readable "on" and "ink" partners.
+A cool, blue-grey matte paper and navy ink carry every screen; eight saturated inks and a vermilion cover supply all the colour, each with its own readable "on" and "ink" partners.
 
 ### Primary
 
 - **Album Vermilion** (`cover`, same value as `g2`): the album cover. The landing page surface, the tree mark next to the family name in app bars and the first-visit screen. It is the brand; outside the cover it appears only as the mark or as the generation-2 ink.
 - **Navy Ink** (`action`): primary buttons in light theme. In dark theme `action` switches to Generation Ochre (`oklch(0.82 0.14 82)`) with navy text, so the main action always reads as the brightest solid on the page.
 
-### Secondary: the generation inks
+### Secondary: the inks
 
-Each generation `gN` has three tokens: `gN` (the band and sticker art fill), `on-gN` (text on that fill), `gN-ink` (the hue darkened to pass as text on paper: band titles on phone, counts). Components receive them through the scoped `--gc`, `--on-gc`, `--gc-ink` properties set by a `.gN` class.
+Each ink `gN` has three tokens: `gN` (the band and sticker art fill), `on-gN` (text on that fill), `gN-ink` (the hue darkened to pass as text on paper: band titles on phone, counts). Five paint the generation bands; all eight paint the stickers, one colour per branch of the family. Components receive them through the scoped `--gc`, `--on-gc`, `--gc-ink` properties set by a `.gN` class.
 
 - **Generation Ochre** (`g1`): the oldest generation; also the text-selection colour and the "on" state of switches.
 - **Generation Vermilion** (`g2`).
@@ -201,6 +201,7 @@ Each generation `gN` has three tokens: `gN` (the band and sticker art fill), `on
 - **Generation Ultramarine** (`g4`).
 - **Generation Magenta** (`g5`): the youngest; the welcome screen tint.
   A sixth or later generation cycles back to `g1`.
+- **Branch Brown** (`g6`), **Branch Orange** (`g7`), **Branch Violet** (`g8`): stickers only; a ninth branch cycles back to `g1`.
 
 ### Tertiary
 
@@ -216,7 +217,7 @@ Each generation `gN` has three tokens: `gN` (the band and sticker art fill), `on
 - **Navy Ink** (`ink`) and **Faded Ink** (`ink-soft`): text and secondary text.
 - **Line Ink** (`line`): relation lines and pill borders in the tree.
 - **Printed Outline** (`ghost`) and **Faint Outline** (`ghost-soft`): dashed ghost slots, control borders, dividers and the printed slot frames.
-- **Matte Grey** (`matte`): mixed 58% into a generation ink to dull a deceased person's sticker art.
+- **Matte Grey** (`matte`): mixed 58% into an ink to dull a deceased person's sticker art.
 - **Shadow Ink** (`shadow-ink`): the base of every shadow, always applied through `color-mix` at a stated strength.
 - **Focus Blue** (`focus`): the 3px focus outline, which closes in on the control it lands on; ochre in dark theme.
 
@@ -224,7 +225,7 @@ Dark theme (`prefers-color-scheme: dark` unless `data-theme="light"`, or `data-t
 
 ### Named Rules
 
-**The Generation Ink Rule.** A generation hue means "this generation" and nothing else: its band, its sticker art, its tinted band (ink at 9% into paper, top border at 55%). Never use a generation ink for status, emphasis or decoration.
+**The Branch Ink Rule.** On a sticker an ink means "this branch": people who share the same forebears, with whoever married in, wear one colour until someone chooses another in the person's form. A chosen colour goes down to partners and descendants, except those who have their own. On a band an ink means "this generation" (ink at 9% into paper, top border at 55%). Never use an ink for status, emphasis or decoration.
 
 **The Matte Means Gone Rule.** A deceased person's sticker loses its varnish and its halftone, its art is dulled toward `matte`, a thin ink rule sits over the caption, and the dates carry a "†". Death is never told by colour alone and never by removing the person from view.
 
@@ -315,9 +316,9 @@ Solid, tall, plain-spoken.
 
 ### Sticker (signature)
 
-The person. A `sticker`-white card (7px, 5px padding) inside a printed slot. The art is a square across the card's top (a face reads whole in it): the generation ink with a fine 5px halftone dot and a 1px inner rule in `on-gc`, holding a Barlow 800 monogram. A person's photo (in colour, or greyscale if the device chose it) covers it. Below, centred: given name (Atkinson 700), surname (Barlow 600 uppercase, tracked 0.08em, `ink-soft`), dates (Barlow 600 tabular, "†" before a death date). Variants: **deceased** (matte, see Colors), **open** (the bookmark ribbon, below), **far** (flattened). The person the tree is centred on carries no mark of their own: readers took one for a status nobody could explain. A **verify tag** (amber, Barlow 700 uppercase, rotated 4deg, alert icon) is stuck on the top-right corner when a date is inconsistent.
+The person. A `sticker`-white card (7px, 5px padding) inside a printed slot. The art is a square across the card's top (a face reads whole in it): the person's ink with a fine 5px halftone dot and a 1px inner rule in `on-gc`, holding a Barlow 800 monogram. A person's photo (in colour, or greyscale if the device chose it) covers it. Below, centred: given name (Atkinson 700), surname (Barlow 600 uppercase, tracked 0.08em, `ink-soft`), dates (Barlow 600 tabular, "†" before a death date). Variants: **deceased** (matte, see Colors), **open** (the bookmark ribbon, below), **far** (flattened). The person the tree is centred on carries no mark of their own: readers took one for a status nobody could explain. A **verify tag** (amber, Barlow 700 uppercase, rotated 4deg, alert icon) is stuck on the top-right corner when a date is inconsistent.
 
-**Without the photos**, as every device starts, a sticker has no art at all, initials included: a 5px top edge in the generation ink over the names and the dates, 86px tall instead of 186px, the rows closer to match. A 14px camera in its corner marks who has a photo, shown beside the sticker (a 196px print with the name) while the pointer or the keyboard rests on it; a touch opens the sheet, which holds it. A mini sticker becomes a 6 by 40px stroke of the same ink, and a sheet's head keeps its sticker only for a photo. The bar's "Photos" switch brings the art and the photos back on every sticker, remembered on the device; the cards slide to their new places. A printed sheet always carries both.
+**Without the photos**, as every device starts, a sticker has no art at all, initials included: a 5px top edge in the person's ink over the names and the dates, 86px tall instead of 186px, the rows closer to match. A 14px camera in its corner marks who has a photo, shown beside the sticker (a 196px print with the name) while the pointer or the keyboard rests on it; a touch opens the sheet, which holds it. A mini sticker becomes a 6 by 40px stroke of the same ink, and a sheet's head keeps its sticker only for a photo. The bar's "Photos" switch brings the art and the photos back on every sticker, remembered on the device; the cards slide to their new places. A printed sheet always carries both.
 
 ### Bookmark ribbon
 
@@ -389,7 +390,7 @@ A wait shows the skeleton of the screen to come, one file beside each page (`foo
 ### Do:
 
 - **Do** give every person a slot, including unknown ones; show absence as a dashed `ghost` outline with "Inconnu" and a "Compléter" action.
-- **Do** colour a person only by their generation (`.g1` to `.g5`, cycling), through `--gc`, `--on-gc`, `--gc-ink`.
+- **Do** colour a person only by their branch or the colour the family chose for them (`inkClass`, `.g1` to `.g8`), through `--gc`, `--on-gc`, `--gc-ink`.
 - **Do** mark the deceased with all four signs: matte sticker, dulled art, ink rule over the caption, "†" in the dates.
 - **Do** tell relation kinds by stroke style and a French word, and keep the legend on every printed sheet.
 - **Do** use tabular lining figures for every number and date.
@@ -399,8 +400,8 @@ A wait shows the skeleton of the screen to come, one file beside each page (`foo
 ### Don't:
 
 - **Don't** number the slots or the people: an order among relatives reads as a ranking.
-- **Don't** print a person's generation number ("génération 3") anywhere but the generation views: on a sheet, a list or the printed tree it reads as a rank too; the generation ink already says it.
-- **Don't** use a generation ink for status, warnings or emphasis; amber `warn` is the only status colour.
+- **Don't** print a person's generation number ("génération 3") anywhere but the generation views: on a sheet, a list or the printed tree it reads as a rank too.
+- **Don't** use an ink for status, warnings or emphasis; amber `warn` is the only status colour.
 - **Don't** put a gloss or drop shadow on anything that is not a sticker, the primary button or a floating panel.
 - **Don't** tell a relation kind, a death or an absence by colour alone.
 - **Don't** set sentences, buttons or given names in Barlow Condensed, or headings and numbers in Atkinson.

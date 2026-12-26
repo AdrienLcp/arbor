@@ -39,8 +39,8 @@ const FocusSticker: React.FC<{ focus: PersonFace }> = ({ focus }) => (
   <PersonTravel personId={focus.id}>
     <Sticker
       className='focus focus-couples-self'
-      generation={focus.generation}
       givenNames={focus.givenNames}
+      ink={focus.ink}
       isDeceased={focus.isDeceased}
       lifeYears={focus.years}
       monogram={focus.monogram}
@@ -133,8 +133,8 @@ export const FocusCouples: React.FC<FocusCouplesProps> = ({
           >
             <PersonTravel personId={partner.id}>
               <Sticker
-                generation={partner.generation}
                 givenNames={partner.givenNames}
+                ink={partner.ink}
                 isDeceased={partner.isDeceased}
                 lifeYears={partner.years}
                 monogram={partner.monogram}

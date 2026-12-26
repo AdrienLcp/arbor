@@ -16,6 +16,7 @@ const jeanne: Person = {
   death: null,
   givenNames: 'Jeanne',
   id: 'jeanne',
+  ink: null,
   livingOverride: null,
   notes: '',
   place: null,

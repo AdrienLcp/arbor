@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { entityIdSchema } from './entity-id.ts'
+import { inkSchema } from './ink.ts'
 import { occurrenceSchema } from './occurrence.ts'
 
 export const NAME_MAX_LENGTH = 200
@@ -26,6 +27,8 @@ export const personSchema = z.object({
   death: occurrenceSchema.nullable(),
   givenNames: z.string().max(NAME_MAX_LENGTH),
   id: entityIdSchema,
+  /** The colour chosen for them; `null` follows whoever they hang from, else their branch. */
+  ink: inkSchema.nullable().default(null),
   /** `null` lets the dates decide whether the person is living; a boolean overrides them. */
   livingOverride: z.boolean().nullable(),
   notes: z.string().max(NOTES_MAX_LENGTH),
@@ -40,7 +43,10 @@ export type Person = z.infer<typeof personSchema>
 /** What an edit may change on a person: everything but the id. */
 export const personFieldsSchema = personSchema
   .omit({ id: true })
-  // Without the default, or a partial edit would read as one that also clears the place.
-  .extend({ place: personPlaceSchema.nullable() })
+  // Without the defaults, or a partial edit would read as one that also clears the colour and the place.
+  .extend({
+    ink: inkSchema.nullable(),
+    place: personPlaceSchema.nullable()
+  })
   .partial()
 export type PersonFields = z.infer<typeof personFieldsSchema>

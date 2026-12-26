@@ -120,7 +120,7 @@ export const KinChartView: React.FC<KinChartViewProps> = ({
                   onPress={() => onPressPerson(node.personId)}
                 >
                   <MiniSticker
-                    generation={face.generation}
+                    ink={face.ink}
                     isDeceased={face.isDeceased}
                     monogram={face.monogram}
                     portrait={<PortraitImage photoId={face.portraitPhotoId} />}

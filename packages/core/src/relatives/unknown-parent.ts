@@ -28,6 +28,7 @@ export const siblingsThroughUnknownParent = ({
         death: null,
         givenNames: '',
         id: parentId,
+        ink: null,
         livingOverride: null,
         notes: '',
         place: null,

@@ -9,7 +9,9 @@ input) in `packages/core`.
 **Person** — `id`, given names, surname, birth surname, sex (`female`,
 `male`, `unknown`), birth and death (each an _occurrence_: a fuzzy date and a
 place, both optional; a death with neither says "died, details unknown"),
-`livingOverride`, notes, portrait photo id, and their _place_: where their card
+`livingOverride`, notes, portrait photo id, their _ink_ (the colour chosen for
+their sticker, `null` to follow whoever they hang from, else their branch:
+`familyInks` works it out), and their _place_: where their card
 stands once the family arranges its tree by hand (`null` until then, and for a
 person stored before places existed). The first move records everyone's place
 along with it, so from then on nobody moves unless someone moves them; whoever

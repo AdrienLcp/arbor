@@ -27,6 +27,7 @@ const founderPerson = ({ givenNames, surname }: Founder): Person => ({
   death: null,
   givenNames,
   id: newEntityId(),
+  ink: null,
   livingOverride: null,
   notes: '',
   place: null,

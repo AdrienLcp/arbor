@@ -18,13 +18,14 @@ export const usePersonFaces = (): ReadonlyMap<EntityId, PersonFace> => {
 
   return new Map(
     listedPeople(response.family, today()).map(
-      ({ generation, isLiving, person }) => [
+      ({ generation, ink, isLiving, person }) => [
         person.id,
         {
           birthYear: yearOf(person.birth?.date),
           generation,
           givenNames: person.givenNames,
           id: person.id,
+          ink,
           isDeceased: !isLiving,
           monogram: monogramOf(person),
           name: personName(person) ?? translate('common.unnamedPerson'),

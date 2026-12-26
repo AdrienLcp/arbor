@@ -36,7 +36,7 @@ export const HistoryRun: React.FC<HistoryRunProps> = ({
           </span>
         ) : (
           <MiniSticker
-            generation={authorFace.generation}
+            ink={authorFace.ink}
             isDeceased={authorFace.isDeceased}
             monogram={authorFace.monogram}
           />

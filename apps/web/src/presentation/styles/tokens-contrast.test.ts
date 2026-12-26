@@ -10,7 +10,7 @@ import { expect, it } from 'vitest'
 const TOKENS = readFileSync(new URL('_tokens.sass', import.meta.url), 'utf8')
 
 const PAPERS = ['--paper', '--paper-2', '--paper-deep', '--sticker']
-const GENERATIONS = ['1', '2', '3', '4', '5']
+const INKS = ['1', '2', '3', '4', '5', '6', '7', '8']
 
 const PAIRS: ContrastPair[] = [
   ...PAPERS.flatMap((background) => [
@@ -18,15 +18,15 @@ const PAIRS: ContrastPair[] = [
     { background, foreground: '--ink-soft', minimum: WCAG_AA.text },
     { background, foreground: '--focus', minimum: WCAG_AA.nonText }
   ]),
-  ...GENERATIONS.flatMap((generation) => [
+  ...INKS.flatMap((ink) => [
     {
-      background: `--g${generation}`,
-      foreground: `--on-g${generation}`,
+      background: `--g${ink}`,
+      foreground: `--on-g${ink}`,
       minimum: WCAG_AA.text
     },
     {
       background: '--paper',
-      foreground: `--g${generation}-ink`,
+      foreground: `--g${ink}-ink`,
       minimum: WCAG_AA.text
     }
   ]),

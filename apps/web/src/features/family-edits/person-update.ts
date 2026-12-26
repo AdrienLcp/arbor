@@ -13,6 +13,7 @@ const EDITABLE_FIELDS = [
   'birthSurname',
   'death',
   'givenNames',
+  'ink',
   'notes',
   'sex',
   'surname'

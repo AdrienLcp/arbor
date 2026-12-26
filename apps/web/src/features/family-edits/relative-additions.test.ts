@@ -33,6 +33,7 @@ const person = (id: string) => ({
     birthSurname: null,
     death: null,
     id,
+    ink: null,
     livingOverride: null,
     notes: '',
     place: null,

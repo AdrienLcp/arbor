@@ -15,10 +15,10 @@ export type NamedPerson = string | null
 
 type Change = 'create' | 'remove' | 'update'
 
-/** A person field a correction may touch: a rename and a move about the tree have their own sentences. */
+/** A person field a correction may touch: a rename, a colour and a move about the tree have their own sentences. */
 export type CorrectedField = Exclude<
   keyof PersonFields,
-  'givenNames' | 'place' | 'surname'
+  'givenNames' | 'ink' | 'place' | 'surname'
 >
 
 /** One sentence of an entry, before the interface words it. */
@@ -55,7 +55,7 @@ export type StoryLine =
       name: NamedPerson
     }
   | { change: Change; kind: 'photo'; name: NamedPerson | 'none' }
-  | { kind: 'moved'; name: NamedPerson }
+  | { kind: 'moved' | 'recoloured'; name: NamedPerson }
   | { kind: 'rearranged' | 'tidied' }
   | EntryCause
 
@@ -142,7 +142,7 @@ const remember = (memory: LogMemory, part: EntityOperation): void => {
 const NAME_FIELDS: ReadonlySet<string> = new Set(['givenNames', 'surname'])
 
 const isCorrectedField = (field: string): field is CorrectedField =>
-  !NAME_FIELDS.has(field) && field !== 'place'
+  !NAME_FIELDS.has(field) && field !== 'ink' && field !== 'place'
 
 const correctedFields = (after: PersonFields): CorrectedField[] =>
   Object.keys(after).filter(isCorrectedField).toSorted()
@@ -255,7 +255,12 @@ const linesOfPart = ({
           : []),
         ...(fields.length === 0
           ? []
-          : [{ fields, kind: 'corrected' as const, name: name(part.personId) }])
+          : [
+              { fields, kind: 'corrected' as const, name: name(part.personId) }
+            ]),
+        ...(part.after.ink === undefined
+          ? []
+          : [{ kind: 'recoloured' as const, name: name(part.personId) }])
       ]
     }
     case 'person.bin':

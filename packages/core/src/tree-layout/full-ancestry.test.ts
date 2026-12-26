@@ -24,6 +24,7 @@ const familyWithFullAncestry = () => {
         death: null,
         givenNames: id,
         id,
+        ink: null,
         livingOverride: null,
         notes: '',
         portraitPhotoId: null,

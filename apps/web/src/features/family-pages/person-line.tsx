@@ -19,7 +19,7 @@ type PersonLineProps = {
 /** One person in a list: their sticker, their name, their years. */
 export const PersonLine: React.FC<PersonLineProps> = ({
   isMe,
-  listed: { generation, isLiving, person }
+  listed: { ink, isLiving, person }
 }) => {
   const translate = useTranslate()
   const years = lifeYears(person, isLiving)
@@ -27,7 +27,7 @@ export const PersonLine: React.FC<PersonLineProps> = ({
   return (
     <span className='person-line'>
       <MiniSticker
-        generation={generation}
+        ink={ink}
         isDeceased={!isLiving}
         monogram={monogramOf(person)}
       />

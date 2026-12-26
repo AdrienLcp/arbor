@@ -49,6 +49,7 @@ export const generatedFamily = (size: number): FamilyState => {
       death: null,
       givenNames: pick(GIVEN_NAMES[sex]),
       id,
+      ink: null,
       livingOverride: null,
       notes: '',
       place: null,

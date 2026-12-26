@@ -1,10 +1,12 @@
 import type React from 'react'
 
+import type { Ink } from '@arbor/protocol/ink'
+
 import { CARD_HEIGHT, CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
 import type { PersonFace } from '@/features/family-tree/person-face'
 
-import { generationInks, mixColors, PRINT_PALETTE } from './print-palette'
+import { mixColors, PRINT_INKS, PRINT_PALETTE } from './print-palette'
 import { fittedSize } from './print-text'
 import { PRINT_VOICES } from './print-voices'
 import { STICKER_ART, STICKER_PADDING } from './sticker-art'
@@ -22,25 +24,25 @@ const CAPTION_BASELINES = {
   three: [27, 43, 62]
 } as const
 
-/** The halftone pattern of a generation's art, declared once per sheet. */
-export const halftoneId = (prefix: string, generation: number): string =>
-  `${prefix}-dots-${generation}`
+/** The halftone pattern of an ink's art, declared once per sheet. */
+export const halftoneId = (prefix: string, ink: Ink): string =>
+  `${prefix}-dots-${ink}`
 
-/** The halftone dots printed on a living person's sticker art, one pattern per generation. */
-export const Halftone: React.FC<{ generation: number; prefix: string }> = ({
-  generation,
+/** The halftone dots printed on a living person's sticker art, one pattern per ink. */
+export const Halftone: React.FC<{ ink: Ink; prefix: string }> = ({
+  ink,
   prefix
 }) => (
   <pattern
     height='5'
-    id={halftoneId(prefix, generation)}
+    id={halftoneId(prefix, ink)}
     patternUnits='userSpaceOnUse'
     width='5'
   >
     <circle
       cx='2.5'
       cy='2.5'
-      fill={generationInks(generation).on}
+      fill={PRINT_INKS[ink].on}
       fillOpacity='0.22'
       r='0.9'
     />
@@ -94,8 +96,6 @@ const CaptionLine: React.FC<CentredLine & { x: number }> = ({
 export const PrintSticker: React.FC<
   Spot & {
     face: PersonFace
-    /** Counted from the oldest generation, 1 first: it picks the sticker's ink. */
-    generation: number
     hasDates: boolean
     /** Prefix of the sheet's pattern ids. */
     idPrefix: string
@@ -106,18 +106,8 @@ export const PrintSticker: React.FC<
     /** Their photo as a data URL cropped to the art, `null` for the monogram. */
     portrait: string | null
   }
-> = ({
-  face,
-  generation,
-  hasDates,
-  idPrefix,
-  isRepeated,
-  place,
-  portrait,
-  x,
-  y
-}) => {
-  const inks = generationInks(generation)
+> = ({ face, hasDates, idPrefix, isRepeated, place, portrait, x, y }) => {
+  const inks = PRINT_INKS[face.ink]
   const art = face.isDeceased
     ? mixColors(inks.fill, PRINT_PALETTE.matte, MATTE_SHARE)
     : inks.fill
@@ -155,7 +145,7 @@ export const PrintSticker: React.FC<
         <>
           {face.isDeceased ? null : (
             <rect
-              fill={`url(#${halftoneId(idPrefix, generation)})`}
+              fill={`url(#${halftoneId(idPrefix, face.ink)})`}
               height={ART_HEIGHT}
               rx='4'
               width={CARD_WIDTH - 2 * PADDING}

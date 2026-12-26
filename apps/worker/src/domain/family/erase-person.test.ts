@@ -38,6 +38,7 @@ const person = (id: string, givenNames: string): Person => ({
   death: null,
   givenNames,
   id,
+  ink: null,
   livingOverride: null,
   notes: '',
   place: null,

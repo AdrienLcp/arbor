@@ -13,6 +13,7 @@ const louis: Person = {
   death: null,
   givenNames: 'Louis',
   id: 'louis',
+  ink: null,
   livingOverride: null,
   notes: '',
   place: null,

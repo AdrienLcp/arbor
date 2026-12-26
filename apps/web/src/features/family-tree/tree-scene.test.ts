@@ -156,6 +156,7 @@ describe('treeScene', () => {
       death: null,
       givenNames: id,
       id,
+      ink: null,
       livingOverride: null,
       notes: '',
       place: null,

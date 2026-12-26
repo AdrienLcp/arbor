@@ -12,6 +12,7 @@ const person = (id: string, givenNames: string, surname = 'Morel'): Person => ({
   death: null,
   givenNames,
   id,
+  ink: null,
   livingOverride: null,
   notes: '',
   place: null,
@@ -124,6 +125,22 @@ describe('[history] entry stories', () => {
     expect(told[0]).toEqual([{ kind: 'rearranged' }])
     expect(told[1]).toMatchObject([{ kind: 'moved' }])
     expect(told[2]).toEqual([{ kind: 'tidied' }])
+  })
+
+  it('[history] tells a new colour in its own sentence', () => {
+    const stories = storiesOf(
+      logOf([
+        FAMILY,
+        {
+          after: { ink: 'green' },
+          before: { ink: null },
+          personId: 'anne',
+          type: 'person.update'
+        }
+      ])
+    )
+
+    expect(stories.get(2)?.lines).toMatchObject([{ kind: 'recoloured' }])
   })
 
   it('[history] names a renamed person as they were before and after', () => {

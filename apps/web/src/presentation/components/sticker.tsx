@@ -1,8 +1,10 @@
 import { classNames } from '@adrienlcp/react'
 import type React from 'react'
 
-import { generationClass } from './generation-class'
+import type { Ink } from '@arbor/protocol/ink'
+
 import { WarningIcon } from './icons'
+import { inkClass } from './ink-class'
 
 import './slot.sass'
 
@@ -10,9 +12,9 @@ type StickerProps = {
   /** The words of the amber tag stuck on the top-right corner when one of the person's dates looks wrong; left out when none does. */
   checkTag?: string
   className?: string
-  /** Counted from the oldest generation, 1 first: it picks the sticker's ink. */
-  generation: number
   givenNames: string
+  /** The colour of their branch, or the one chosen for them. */
+  ink: Ink
   /** A deceased person's sticker is matte, its art dulled, a rule over its caption (The Matte Means Gone Rule). */
   isDeceased?: boolean
   /** The person whose sheet is open: a bookmark ribbon stands above the sticker. */
@@ -35,8 +37,8 @@ type StickerProps = {
 export const Sticker: React.FC<StickerProps> = ({
   checkTag,
   className,
-  generation,
   givenNames,
+  ink,
   isDeceased = false,
   isOpen = false,
   lifeYears,
@@ -46,12 +48,7 @@ export const Sticker: React.FC<StickerProps> = ({
   surname
 }) => (
   <span
-    className={classNames(
-      'slot',
-      generationClass(generation),
-      isOpen && 'open',
-      className
-    )}
+    className={classNames('slot', inkClass(ink), isOpen && 'open', className)}
     style={style}
   >
     <span className='slot-bed'>

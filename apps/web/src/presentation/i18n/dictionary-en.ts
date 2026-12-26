@@ -188,6 +188,21 @@ export const EN_DICTIONARY = defineDictionary({
       deathDate: 'Date of death',
       deathPlace: 'Place of death',
       givenNames: 'Given names',
+      ink: {
+        automatic: 'Automatic',
+        hint: 'Their partners and descendants take the same one, except those who already have their own.',
+        inks: {
+          blue: 'Blue',
+          brown: 'Brown',
+          green: 'Green',
+          magenta: 'Pink',
+          ochre: 'Yellow',
+          orange: 'Orange',
+          vermilion: 'Red',
+          violet: 'Purple'
+        },
+        label: 'Colour'
+      },
       life: 'Living or deceased',
       lives: {
         alive: 'Living',
@@ -418,6 +433,7 @@ export const EN_DICTIONARY = defineDictionary({
         updateUnlinked: 'changed a photo'
       },
       rearranged: 'changed the layout of the tree',
+      recoloured: 'changed the colour {ofName}',
       removed: 'removed {name} from the tree',
       renamed: 'renamed {before} to {after}',
       restore: 'put the tree back as it was on {moment}',

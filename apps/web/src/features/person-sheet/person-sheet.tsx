@@ -13,8 +13,8 @@ import { PersonTravel } from '@/features/family-tree/person-travel'
 import { SheetKinship } from '@/features/kinship/sheet-kinship'
 import { PersonPhotos } from '@/features/photos/person-photos'
 import { PortraitImage } from '@/features/photos/portrait-image'
-import { generationClass } from '@/presentation/components/generation-class'
 import { WarningIcon } from '@/presentation/components/icons'
+import { inkClass } from '@/presentation/components/ink-class'
 import { Sticker } from '@/presentation/components/sticker'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
@@ -75,14 +75,12 @@ export const PersonSheet: React.FC<PersonSheetProps> = ({
 
   return (
     <section aria-labelledby={headingId} className='person-sheet'>
-      <header
-        className={classNames('sheet-hero', generationClass(face.generation))}
-      >
+      <header className={classNames('sheet-hero', inkClass(face.ink))}>
         <PersonTravel isSheet key={face.id} personId={face.id}>
           <Sticker
             className={face.portraitPhotoId === null ? undefined : 'pictured'}
-            generation={face.generation}
             givenNames={face.givenNames}
+            ink={face.ink}
             isDeceased={face.isDeceased}
             isOpen
             lifeYears={face.years}

@@ -24,6 +24,8 @@ import { TextAreaField } from '@/presentation/components/text-area-field'
 import { TextField } from '@/presentation/components/text-field'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
+import { InkField } from './ink-field'
+
 import './sheet-edit-form.sass'
 
 type EditPersonFormProps = {
@@ -36,7 +38,7 @@ type EditPersonFormProps = {
 const LIVES = ['alive', 'deceased'] as const
 type Life = (typeof LIVES)[number]
 
-/** Fixes what the family knows of a person: names, sex, birth, death, notes. */
+/** Fixes what the family knows of a person: names, sex, colour, birth, death, notes. */
 export const EditPersonForm: React.FC<EditPersonFormProps> = ({
   edit,
   onDone,
@@ -47,6 +49,7 @@ export const EditPersonForm: React.FC<EditPersonFormProps> = ({
   const [surname, setSurname] = useState(person.surname)
   const [birthSurname, setBirthSurname] = useState(person.birthSurname ?? '')
   const [sex, setSex] = useState(person.sex)
+  const [ink, setInk] = useState(person.ink)
   const [birthDate, setBirthDate] = useState<DateDraft>(
     dateDraftOf(person.birth?.date ?? null)
   )
@@ -84,6 +87,7 @@ export const EditPersonForm: React.FC<EditPersonFormProps> = ({
           }
         : null,
       givenNames: givenNames.trim(),
+      ink,
       notes: notes.trim(),
       sex,
       surname: surname.trim()
@@ -123,6 +127,7 @@ export const EditPersonForm: React.FC<EditPersonFormProps> = ({
         }))}
         value={sex}
       />
+      <InkField onChange={setInk} person={person} value={ink} />
       <div className='sheet-edit-occurrence'>
         <FuzzyDateField
           label={translate('edit.person.birthDate')}

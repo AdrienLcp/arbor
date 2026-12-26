@@ -18,7 +18,7 @@ export type RestorePreview = {
   changed: readonly ChangedPerson[]
   /** In the tree now, not then: they leave it, still kept in the history. */
   gone: readonly Person[]
-  /** Unions, filiations, events, photos or places in the tree differ too: told in one sentence, not listed. */
+  /** Unions, filiations, events, photos, colours or places in the tree differ too: told in one sentence, not listed. */
   hasOtherChanges: boolean
 }
 
@@ -27,10 +27,11 @@ const shown = (family: FamilyState): Map<EntityId, Person> =>
 
 /** Every person is built in the schema's field order, so their JSON compares field by field. */
 const sameDetails = (first: Person, second: Person): boolean =>
-  JSON.stringify({ ...first, place: null }) ===
-  JSON.stringify({ ...second, place: null })
+  JSON.stringify({ ...first, ink: null, place: null }) ===
+  JSON.stringify({ ...second, ink: null, place: null })
 
-const samePlace = (first: Person, second: Person): boolean =>
+const sameLook = (first: Person, second: Person): boolean =>
+  first.ink === second.ink &&
   JSON.stringify(first.place) === JSON.stringify(second.place)
 
 const sameEntities = <T>(
@@ -70,14 +71,14 @@ export const restorePreview = ({
   const before = shown(past.data)
   const now = shown(today.data)
   const changed: ChangedPerson[] = []
-  let hasMovedPeople = false
+  let hasOtherLook = false
   for (const [id, person] of now) {
     const earlier = before.get(id)
     if (earlier !== undefined && !sameDetails(earlier, person)) {
       changed.push({ now: person, past: earlier })
     }
-    if (earlier !== undefined && !samePlace(earlier, person)) {
-      hasMovedPeople = true
+    if (earlier !== undefined && !sameLook(earlier, person)) {
+      hasOtherLook = true
     }
   }
 
@@ -86,7 +87,7 @@ export const restorePreview = ({
     changed,
     gone: [...now.values()].filter(({ id }) => !before.has(id)),
     hasOtherChanges:
-      hasMovedPeople ||
+      hasOtherLook ||
       !(
         sameEntities(past.data.unions, today.data.unions) &&
         sameEntities(past.data.filiations, today.data.filiations) &&

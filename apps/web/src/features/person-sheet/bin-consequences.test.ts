@@ -14,6 +14,7 @@ const person = (id: string): [string, Person] => [
     death: null,
     givenNames: id,
     id,
+    ink: null,
     livingOverride: null,
     notes: '',
     place: null,

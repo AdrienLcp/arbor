@@ -1,14 +1,35 @@
+import type { EntityId } from '@arbor/protocol/entity-id'
 import type { FamilySnapshot } from '@arbor/protocol/family'
+import { INKS, type Ink } from '@arbor/protocol/ink'
 import type { Person } from '@arbor/protocol/person'
 
+import { familyInks } from '@arbor/core/family/family-inks'
 import { generationNumbers } from '@arbor/core/family/generation-numbers'
 import { isLiving } from '@arbor/core/family/is-living'
 
-/** A person as a list shows them: with their generation, which picks their ink, and whether they are still living. */
+/** A person as a list shows them: with their generation, the ink of their sticker, and whether they are still living. */
 export type ListedPerson = {
   generation: number
+  ink: Ink
   isLiving: boolean
   person: Person
+}
+
+const [FIRST_INK] = INKS
+
+/** The colour of everyone's sticker, the bin left out. */
+export const inksOf = ({
+  binnedPersonIds,
+  filiations,
+  persons,
+  unions
+}: FamilySnapshot): ReadonlyMap<EntityId, Ink> => {
+  const binned = new Set(binnedPersonIds)
+  return familyInks({
+    filiations,
+    persons: persons.filter(({ id }) => !binned.has(id)),
+    unions
+  })
 }
 
 /** Names are French data: they sort the French way whatever language the interface speaks. */
@@ -35,10 +56,12 @@ export const listedPeople = (
     personIds: people.map(({ id }) => id),
     unions: family.unions
   })
+  const inks = inksOf(family)
 
   return people
     .map((person) => ({
       generation: generations.get(person.id) ?? 1,
+      ink: inks.get(person.id) ?? FIRST_INK,
       isLiving: isLiving(person, today),
       person
     }))
@@ -56,11 +79,13 @@ export const binnedPeople = (
     personIds: family.persons.map(({ id }) => id),
     unions: family.unions
   })
+  const inks = familyInks(family)
 
   return family.persons
     .filter(({ id }) => binned.has(id))
     .map((person) => ({
       generation: generations.get(person.id) ?? 1,
+      ink: inks.get(person.id) ?? FIRST_INK,
       isLiving: isLiving(person, today),
       person
     }))

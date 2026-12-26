@@ -1,6 +1,7 @@
 import type React from 'react'
 
 import type { EntityId } from '@arbor/protocol/entity-id'
+import { INKS } from '@arbor/protocol/ink'
 
 import { useHiddenPeople } from '@/features/family-pages/hidden-people-provider'
 import { lineStyleOf } from '@/features/family-tree/line-style'
@@ -101,12 +102,8 @@ export const PrintTreeDrawing: React.FC<PrintTreeDrawingProps> = ({
   return (
     <g>
       <defs>
-        {scene.bands.map((band) => (
-          <Halftone
-            generation={band.generation}
-            key={band.generation}
-            prefix={idPrefix}
-          />
+        {INKS.map((ink) => (
+          <Halftone ink={ink} key={ink} prefix={idPrefix} />
         ))}
       </defs>
       {scene.layout.connectors.map((connector) => (
@@ -138,7 +135,6 @@ export const PrintTreeDrawing: React.FC<PrintTreeDrawingProps> = ({
         return face === undefined ? null : (
           <PrintSticker
             face={face}
-            generation={card.generation}
             hasDates={content.hasDates}
             idPrefix={idPrefix}
             isRepeated={card.isRepeated}

@@ -86,7 +86,7 @@ export const PrintOptions: React.FC<PrintOptionsProps> = ({
             {person === undefined ? null : (
               <p className='print-chosen-person'>
                 <MiniSticker
-                  generation={person.generation}
+                  ink={person.ink}
                   isDeceased={person.isDeceased}
                   monogram={person.monogram}
                 />

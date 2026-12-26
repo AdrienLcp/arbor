@@ -20,6 +20,7 @@ const CAMILLE: readonly Operation[] = [
       death: null,
       givenNames: 'Camille',
       id: 'camille-morel',
+      ink: null,
       livingOverride: null,
       notes: '',
       place: null,

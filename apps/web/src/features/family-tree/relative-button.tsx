@@ -36,7 +36,7 @@ export const RelativeLine: React.FC<RelativeLineProps> = ({
 }) => {
   const sticker = (
     <MiniSticker
-      generation={face.generation}
+      ink={face.ink}
       isDeceased={face.isDeceased}
       monogram={face.monogram}
       portrait={<PortraitImage photoId={face.portraitPhotoId} />}

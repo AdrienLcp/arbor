@@ -3,6 +3,7 @@ import type React from 'react'
 import type { ButtonProps } from 'react-aria-components'
 
 import type { EntityId } from '@arbor/protocol/entity-id'
+import { INKS } from '@arbor/protocol/ink'
 import type { Person } from '@arbor/protocol/person'
 
 import { isLiving } from '@arbor/core/family/is-living'
@@ -10,6 +11,7 @@ import type { KinPath } from '@arbor/core/kinship/kinship'
 import type { TreeCard } from '@arbor/core/tree-layout/tree-layout'
 import { CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
+import { useFamilyInks } from '@/features/family-pages/use-family-inks'
 import { kinHighlightOf } from '@/features/kinship/kin-highlight'
 import { lifeYears } from '@/features/people/life-years'
 import { personName } from '@/features/people/person-name'
@@ -31,6 +33,8 @@ import type { TreeScene } from './tree-scene'
 import { useUnknownParentWords } from './use-unknown-parent-words'
 
 import './tree-plane.sass'
+
+const [FIRST_INK] = INKS
 
 type PersonCard = Extract<TreeCard, { kind: 'person' }>
 
@@ -98,6 +102,7 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
     '--slot-width': `${CARD_WIDTH}px`
   }
   const unknownParentWords = useUnknownParentWords()
+  const inks = useFamilyInks()
   const highlight =
     litPath === null ? null : kinHighlightOf(scene.layout, litPath)
   const isUnlit = (card: TreeCard): boolean =>
@@ -248,8 +253,8 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
               card.personId === focusId && !card.isRepeated && 'focus',
               card.isRepeated && 'repeated'
             )}
-            generation={card.generation}
             givenNames={person.givenNames}
+            ink={inks.get(card.personId) ?? FIRST_INK}
             isDeceased={isDeceased}
             isOpen={card.personId === openPersonId && !card.isRepeated}
             lifeYears={years}
