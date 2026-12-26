@@ -1,0 +1,17 @@
+@layer components
+  // Drawn with the mouse around the people to move together; it fades once let go, those it chose ticked.
+  .choosing-frame
+    background: color-mix(in oklab, var(--ink) 8%, transparent)
+    block-size: var(--frame-height)
+    border: var(--stroke-bold) solid var(--ink)
+    border-radius: var(--radius-box)
+    inline-size: var(--frame-width)
+    left: var(--x)
+    opacity: 0
+    pointer-events: none
+    position: absolute
+    top: var(--y)
+    transition: opacity var(--transition-fast) var(--ease-out)
+
+    &.is-drawing
+      opacity: 1

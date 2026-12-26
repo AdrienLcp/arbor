@@ -40,8 +40,7 @@ describe('[arrangement] making room for whoever is dropped', () => {
     })
 
     const places = makingRoomFor(row, {
-      personId: 'jeanne-morel',
-      place: { x: 100, y: 10 }
+      places: new Map([['jeanne-morel', { x: 100, y: 10 }]])
     })
 
     expect(places).toEqual(
@@ -59,8 +58,7 @@ describe('[arrangement] making room for whoever is dropped', () => {
 
     expect(
       makingRoomFor(row, {
-        personId: 'jeanne-morel',
-        place: { x: CARD_WIDTH, y: 0 }
+        places: new Map([['jeanne-morel', { x: CARD_WIDTH, y: 0 }]])
       })
     ).toEqual(new Map([['jeanne-morel', { x: CARD_WIDTH, y: 0 }]]))
   })
@@ -69,12 +67,25 @@ describe('[arrangement] making room for whoever is dropped', () => {
     const row = rowOf({ 'helene-roux': 100 + CARD_WIDTH, 'louis-morel': 100 })
 
     const places = makingRoomFor(row, {
-      personId: 'rene-morel',
-      place: { x: 60, y: 0 }
+      places: new Map([['rene-morel', { x: 60, y: 0 }]])
     })
 
     expect(places.get('louis-morel')?.x).toBe(60 + STEP)
     expect(places.get('helene-roux')?.x).toBe(60 + STEP + CARD_WIDTH)
+  })
+
+  it('[arrangement] sends whoever a group covers past the whole group, which keeps its shape', () => {
+    const row = rowOf({ 'louis-morel': 40, 'simone-morel': 700 })
+    const couple = new Map([
+      ['helene-roux', { x: 0, y: 0 }],
+      ['rene-morel', { x: CARD_WIDTH + 90, y: 0 }]
+    ])
+
+    const places = makingRoomFor(row, { places: couple })
+
+    expect(places).toEqual(
+      new Map([...couple, ['louis-morel', { x: CARD_WIDTH + 90 + STEP, y: 0 }]])
+    )
   })
 
   it('[arrangement] leaves nobody covered wherever someone is dropped on a full tree', () => {
@@ -86,8 +97,7 @@ describe('[arrangement] making room for whoever is dropped', () => {
       if (target.personId === held.personId) continue
       const place = { x: Math.round(target.x) + 30, y: Math.round(target.y) }
       const places = makingRoomFor(arrangement, {
-        personId: held.personId,
-        place
+        places: new Map([[held.personId, place]])
       })
       const level = arrangement.people
         .map((card) => places.get(card.personId) ?? card)

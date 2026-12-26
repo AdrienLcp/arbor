@@ -922,13 +922,28 @@ export const FR_DICTIONARY = defineDictionary({
   },
   tree: {
     arrange: {
+      balance: 'Équilibrer',
+      balanced: 'L’arbre est déjà équilibré.',
       cancel: 'Garder la disposition libre',
+      chooseHelp:
+        'Touchez les personnes à déplacer ensemble. À la souris, tracez un cadre autour d’elles.',
+      chosen: defineTranslation('{count:plural}', {
+        plural: {
+          count: {
+            one: 'Une personne choisie. Touchez les autres.',
+            other:
+              '{?} personnes choisies. Restez appuyé sur l’une d’elles pour les déplacer ensemble.'
+          }
+        }
+      }),
       confirm: 'Ranger pour tous',
       consequence:
         'Chacun reprend sa place automatique, pour toute la famille. Vous pourrez l’annuler dans l’historique.',
+      done: 'Terminé',
       free: 'Libre',
       help: 'Restez appuyé un instant sur quelqu’un pour le déplacer, pour toute la famille.',
       label: 'Disposition',
+      several: 'Déplacer plusieurs personnes',
       tidy: 'Tout ranger',
       tidyChoice: 'Rangée',
       title: 'Ranger l’arbre pour tout le monde ?'

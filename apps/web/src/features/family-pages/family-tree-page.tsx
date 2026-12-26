@@ -39,6 +39,7 @@ import { CARD_HEIGHT } from '@arbor/core/tree-layout/tree-metrics'
 
 import { ArrangingNote } from '@/features/arrange-tree/arranging-note'
 import { useArranging } from '@/features/arrange-tree/use-arranging'
+import { useChosenPeople } from '@/features/arrange-tree/use-chosen-people'
 import { DemoNotice } from '@/features/demo/demo-notice'
 import { personIdOfMe } from '@/features/family-access/family-access'
 import { AddPersonDialog } from '@/features/family-edits/add-person-dialog'
@@ -298,9 +299,20 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
     persons: family.persons
   })
   const undoLast = useUndoLast()
+  const movers = useChosenPeople()
+  /** How many times balancing found nothing left to even out: said anew each time. */
+  const [balancedAt, setBalancedAt] = useState(0)
+  const balance = () => {
+    undoLast.forgetOutcome()
+    setBalancedAt(arranging.balance() ? 0 : balancedAt + 1)
+  }
   const answerKey = useEffectEvent((event: KeyboardEvent) => {
     const shortcut = shortcutOf(event)
     if (shortcut === 'close') {
+      if (movers.isChoosing) {
+        movers.stop()
+        return
+      }
       if (!isPhone && openPersonId !== null)
         startTransition(() => foldSheet(openPersonId))
       return
@@ -315,8 +327,14 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
   const canMove = isFree && edit.canEdit && lit === null && !isChoosing
-  const placeOfPoint = (point: TreePoint) =>
-    placeAt(point, arePhotosShown ? CARD_HEIGHT : COMPACT_CARD_HEIGHT)
+  if (!canMove && movers.isChoosing) movers.stop()
+  const placesOfPoints = (points: ReadonlyMap<EntityId, TreePoint>) =>
+    new Map(
+      [...points].map(([personId, point]) => [
+        personId,
+        placeAt(point, arePhotosShown ? CARD_HEIGHT : COMPACT_CARD_HEIGHT)
+      ])
+    )
   /** Adding waits while a kinship is lit, and while choosing who to show. */
   const canAdd = edit.canEdit && lit === null && !isChoosing
 
@@ -486,11 +504,13 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
         moves={
           canMove
             ? {
-                movedIds: new Set(arranging.moved.keys()),
-                onDrop: (personId, point) =>
-                  arranging.drop(personId, placeOfPoint(point)),
-                onHold: (personId, point) =>
-                  arranging.hold(personId, placeOfPoint(point))
+                chosenIds: movers.chosenIds,
+                isChoosing: movers.isChoosing,
+                movedIds: arranging.slidingIds,
+                onChoose: movers.choose,
+                onDrop: (points) => arranging.drop(placesOfPoints(points)),
+                onHold: (points) => arranging.hold(placesOfPoints(points)),
+                onToggle: movers.toggle
               }
             : null
         }
@@ -573,9 +593,15 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
                 <DemoNotice familyId={familyId} />
                 {canMove ? (
                   <ArrangingNote
+                    chosenCount={
+                      movers.isChoosing ? movers.chosenIds.size : null
+                    }
                     failure={arranging.failure}
                     isArranged={isArranged(family)}
                     isPending={arranging.isPending}
+                    onBalance={balance}
+                    onChooseSeveral={movers.start}
+                    onStopChoosing={movers.stop}
                     onTidy={arranging.tidy}
                   />
                 ) : null}
@@ -621,7 +647,18 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
                   <p className='family-tree-wait-words'>
                     {translate('tree.wait')}
                   </p>
-                ) : undoLast.outcome === null ? null : (
+                ) : undoLast.outcome === null ? (
+                  balancedAt === 0 ? null : (
+                    <p
+                      className='family-tree-said'
+                      key={`balanced-${balancedAt}`}
+                      onAnimationEnd={() => setBalancedAt(0)}
+                      style={{ '--said-for': `${SAID_FOR_MS}ms` }}
+                    >
+                      {translate('tree.arrange.balanced')}
+                    </p>
+                  )
+                ) : (
                   <p
                     className='family-tree-said'
                     key={undoLast.outcome.at}

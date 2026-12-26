@@ -146,6 +146,21 @@
       transition: background-color var(--transition-fast) var(--ease-out)
       width: calc(1.75rem / var(--zoom, 1))
 
+    // Choosing who to move together: the same ticks, empty until chosen, nobody fading.
+    &.is-movable .tree-tick
+      opacity: 0
+      transition: background-color var(--transition-fast) var(--ease-out), opacity var(--transition-fast) var(--ease-out)
+
+    &.is-movable .tree-card:not(.is-chosen)
+      .tree-tick
+        background: var(--paper)
+
+      .tree-tick-mark
+        opacity: 0
+
+    &.is-choosing-movers .tree-tick
+      opacity: 1
+
     .tree-tick-mark
       height: 78%
       stroke-width: 3

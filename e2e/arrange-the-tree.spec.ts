@@ -276,3 +276,92 @@ test('[e2e] people moved by hand stay where they were put, for the whole family,
     ).toBeGreaterThan(child.width)
   }).toPass()
 })
+
+test('[e2e] several people chosen together move as one, then the tree is balanced around them', async ({
+  browser
+}) => {
+  const keeper = await (await browser.newContext({ viewport: PHONE })).newPage()
+  const computer = await (
+    await browser.newContext({ viewport: COMPUTER })
+  ).newPage()
+  const link = await createFamilyFromHome(keeper, {
+    givenNames: 'Jeanne',
+    surname: 'Delorme'
+  })
+  await openSheetFromTree(keeper, KEEPER_NAME)
+  await addRelative(keeper, 'Add a partner', {
+    givenNames: 'Louis',
+    surname: 'Martin'
+  })
+  await addRelative(keeper, 'Add a child', { givenNames: 'Rose' })
+
+  await openHydrated(computer, link)
+  await chooseLayout(computer, 'Free')
+  const balance = computer.getByRole('button', { name: 'Balance' })
+  await expect(balance, 'nobody was moved yet').toBeDisabled()
+
+  await computer.getByRole('button', { name: 'Move several people' }).click()
+  await treePage(computer).person(KEEPER_NAME).click()
+  await expect(computer.getByText('One person chosen.')).toBeVisible()
+  await expect(
+    computer.locator('.person-sheet'),
+    'choosing opens no sheet'
+  ).toHaveCount(0)
+  const child = await boxOf(computer, CHILD_NAME)
+  const keeperBox = await boxOf(computer, KEEPER_NAME)
+  const partnerBox = await boxOf(computer, PARTNER_NAME)
+  const right = Math.max(keeperBox.x, partnerBox.x) + keeperBox.width + 30
+  const top = Math.min(keeperBox.y, partnerBox.y) - 30
+  await computer.mouse.move(right, top)
+  await computer.mouse.down()
+  await computer.mouse.move(
+    Math.min(keeperBox.x, partnerBox.x) + 10,
+    top + 60,
+    { steps: 6 }
+  )
+  await computer.mouse.up()
+  await expect(
+    computer.getByText('2 people chosen.'),
+    'the frame chooses whoever it touches'
+  ).toBeVisible()
+  expect(await boxOf(computer, CHILD_NAME), 'and pans nothing').toEqual(child)
+
+  const couple = await offsetOf(computer, PARTNER_NAME, KEEPER_NAME)
+  const childBefore = await offsetOf(computer, CHILD_NAME, KEEPER_NAME)
+  const held = await middleOf(computer, KEEPER_NAME)
+  const saved = computer.waitForResponse(
+    (response) => response.request().method() === 'POST' && response.ok()
+  )
+  await computer.mouse.move(held.x, held.y)
+  await computer.mouse.down()
+  await computer.waitForTimeout(HOLD_MS)
+  await computer.mouse.move(held.x + 200, held.y + 25, { steps: 12 })
+  await computer.mouse.up()
+  await saved
+  expect(
+    await offsetOf(computer, PARTNER_NAME, KEEPER_NAME),
+    'the other one comes along'
+  ).toEqual(couple)
+  expect(
+    (await offsetOf(computer, CHILD_NAME, KEEPER_NAME)).x,
+    'and whoever was not chosen stays'
+  ).toBeLessThan(childBefore.x - 0.5)
+
+  await computer.keyboard.press('Escape')
+  await balance.click()
+  const childFromMiddle = async () => {
+    const { x } = await middleOf(computer, CHILD_NAME)
+    const first = await middleOf(computer, KEEPER_NAME)
+    const second = await middleOf(computer, PARTNER_NAME)
+    return Math.abs(x - (first.x + second.x) / 2)
+  }
+  await expect
+    .poll(childFromMiddle, 'the child comes back under their parents')
+    .toBeLessThan(12)
+  expect(await offsetOf(computer, PARTNER_NAME, KEEPER_NAME)).toEqual(couple)
+
+  await computer.keyboard.press('Control+z')
+  await expect
+    .poll(childFromMiddle, 'one Ctrl+Z takes the balancing back')
+    .toBeGreaterThan(100)
+})

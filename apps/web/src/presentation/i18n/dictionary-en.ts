@@ -913,13 +913,28 @@ export const EN_DICTIONARY = defineDictionary({
   },
   tree: {
     arrange: {
+      balance: 'Balance',
+      balanced: 'The tree is balanced already.',
       cancel: 'Keep the free layout',
+      chooseHelp:
+        'Touch the people to move together. With a mouse, draw a frame around them.',
+      chosen: defineTranslation('{count:plural}', {
+        plural: {
+          count: {
+            one: 'One person chosen. Touch the others.',
+            other:
+              '{?} people chosen. Press and hold one of them to move them together.'
+          }
+        }
+      }),
       confirm: 'Tidy for everyone',
       consequence:
         'Everyone goes back to their automatic place, for the whole family. You can undo it in the history.',
+      done: 'Done',
       free: 'Free',
       help: 'Press and hold someone for a moment to move them, for the whole family.',
       label: 'Layout',
+      several: 'Move several people',
       tidy: 'Tidy everything',
       tidyChoice: 'Tidy',
       title: 'Tidy the tree for everyone?'

@@ -21,6 +21,7 @@ import type { KinPath } from '@arbor/core/kinship/kinship'
 import type { TreeCard } from '@arbor/core/tree-layout/tree-layout'
 import { CARD_HEIGHT, CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
+import { ChoosingFrame } from '@/features/arrange-tree/choosing-frame'
 import {
   type CardMoves,
   useCardDrag
@@ -600,16 +601,26 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
         ? null
         : {
             ...moves,
-            onHold: (personId, point) => {
+            onHold: (points) => {
               noteVisitorMoved()
-              moves.onHold(personId, point)
+              moves.onHold(points)
             }
           },
     scaleNow: () => viewport.current?.state.scale ?? 1
   })
 
-  const pressPerson = (card: TreeCard) => {
+  const stickersOnCanvas = () =>
+    scene.layout.cards.flatMap(({ isRepeated, key, personId }) => {
+      const element = cardElements.current.get(key)
+      return isRepeated || element === undefined ? [] : [{ element, personId }]
+    })
+
+  const pressPerson = (card: TreeCard, isAdding: boolean) => {
     if (drag.hasJustMoved()) return
+    if (moves !== null && (moves.isChoosing || isAdding)) {
+      moves.onToggle(card.personId)
+      return
+    }
     if (hiddenWhileChoosing !== null) {
       onPressPerson(card.personId)
       return
@@ -637,7 +648,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       aria-label={label}
       className={classNames(
         'tree-canvas',
-        hiddenWhileChoosing !== null && 'is-choosing'
+        (hiddenWhileChoosing !== null || moves?.isChoosing) && 'is-choosing'
       )}
       onMouseDownCapture={startPanning}
       ref={canvas}
@@ -667,8 +678,9 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
               <TreePlane
                 activeKey={currentKey}
                 arePhotosShown={arePhotosShown}
+                chosenToMove={moves?.isChoosing ? moves.chosenIds : null}
                 focusId={focusId}
-                heldKey={drag.heldKey}
+                heldIds={drag.heldIds}
                 hiddenWhileChoosing={hiddenWhileChoosing}
                 instructionsId={instructionsId}
                 isGliding={isGliding}
@@ -763,6 +775,15 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
           </>
         )}
       </TransformWrapper>
+      {moves === null ? null : (
+        <ChoosingFrame
+          canvas={canvas}
+          chosenIds={moves.chosenIds}
+          isChoosing={moves.isChoosing}
+          onChoose={moves.onChoose}
+          stickers={stickersOnCanvas}
+        />
+      )}
     </section>
   )
 }

@@ -1,7 +1,7 @@
 import { startTransition, useEffect, useEffectEvent, useState } from 'react'
 
 import type { EntityId } from '@arbor/protocol/entity-id'
-import type { Person, PersonPlace } from '@arbor/protocol/person'
+import type { Person } from '@arbor/protocol/person'
 
 import { familyStateOfSnapshot } from '@arbor/core/family/family-state-of-snapshot'
 import {
@@ -9,6 +9,7 @@ import {
   arrangingOperation,
   tidyingOperation
 } from '@arbor/core/tree-layout/arrangement'
+import { balancedPlaces } from '@arbor/core/tree-layout/balance'
 import { makingRoomFor } from '@arbor/core/tree-layout/make-room'
 
 import {
@@ -17,7 +18,7 @@ import {
 } from '@/features/family-edits/use-family-edit'
 import { useOpenFamily } from '@/features/family-pages/family-loader'
 
-type Places = ReadonlyMap<EntityId, PersonPlace>
+import { type Places, useGlide } from './use-glide'
 
 const NOBODY: Places = new Map()
 
@@ -41,6 +42,7 @@ export const useArranging = ({
   const [held, setHeld] = useState<Places>(NOBODY)
   const [unsaved, setUnsaved] = useState<Places>(NOBODY)
   const [isTidying, setIsTidying] = useState(false)
+  const glide = useGlide()
 
   const save = useEffectEvent((places: Places) => {
     if (arrangement === null) return
@@ -92,23 +94,44 @@ export const useArranging = ({
   }, [edit.failure])
 
   /** Whoever stands in the way slides aside, already while the card is in the hand. */
-  const withRoomMade = (personId: EntityId, place: PersonPlace): Places =>
+  const withRoomMade = (places: Places): Places =>
     arrangement === null
       ? NOBODY
-      : makingRoomFor(arrangement, { moved: unsaved, personId, place })
+      : makingRoomFor(arrangement, { moved: unsaved, places })
 
   return {
-    drop: (personId: EntityId, place: PersonPlace) => {
+    /** Evens the tree out around where people were put; `false` when there is nothing left to even out. */
+    balance: (): boolean => {
+      if (arrangement === null) return false
+      if (edit.failure !== null) edit.dismissFailure()
+      const places = balancedPlaces(arrangement, unsaved)
+      if (places.size === 0) return false
+      const from = new Map(
+        arrangement.people.map(({ personId, x, y }) => [
+          personId,
+          unsaved.get(personId) ?? { x, y }
+        ])
+      )
+      glide.start(from, places)
+      setUnsaved(new Map([...unsaved, ...places]))
+      return true
+    },
+    drop: (places: Places) => {
       setHeld(NOBODY)
-      setUnsaved(new Map([...unsaved, ...withRoomMade(personId, place)]))
+      setUnsaved(new Map([...unsaved, ...withRoomMade(places)]))
     },
     failure: edit.failure?.kind === 'family_moved' ? null : edit.failure,
-    hold: (personId: EntityId, place: PersonPlace) => {
+    hold: (places: Places) => {
+      glide.stop()
       if (edit.failure !== null) edit.dismissFailure()
-      setHeld(withRoomMade(personId, place))
+      setHeld(withRoomMade(places))
     },
     isPending: edit.isPending || isTidying,
-    moved: new Map([...unsaved, ...held]),
+    moved: new Map([...unsaved, ...held, ...glide.places]),
+    /** Whoever slides to their new place on their own; while the whole tree glides, its lines along with it, nobody does. */
+    slidingIds: new Set(
+      glide.places.size > 0 ? [] : [...unsaved.keys(), ...held.keys()]
+    ),
     /** Puts the whole family back on the tidy tree. */
     tidy: () => {
       edit.dismissFailure()

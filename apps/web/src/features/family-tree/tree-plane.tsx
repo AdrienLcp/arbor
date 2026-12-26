@@ -42,8 +42,10 @@ export type TreePlaneProps = {
   /** Whether the stickers carry the photos; else a camera marks who has one, shown beside their sticker under the pointer. */
   arePhotosShown: boolean
   focusId: EntityId
-  /** The card being moved, lifted over the others; `null` when none is. */
-  heldKey: string | null
+  /** The people chosen to move together, ticked; `null` when they are not being chosen. */
+  chosenToMove: ReadonlySet<EntityId> | null
+  /** The people being moved, their cards lifted over the others. */
+  heldIds: ReadonlySet<EntityId>
   /** The people hidden while choosing who to show: each card carries a tick, a press toggles it, the hidden fade in place. `null` outside that mode. */
   hiddenWhileChoosing: ReadonlySet<EntityId> | null
   /** Describes how to move between the stickers, on each of them. */
@@ -52,14 +54,15 @@ export type TreePlaneProps = {
   isGliding: boolean
   /** Whether people can be moved about. */
   isMovable: boolean
-  /** Everyone standing elsewhere than recorded while someone is moved: they slide aside. */
+  /** Everyone sliding aside while someone is moved. */
   movedIds: ReadonlySet<EntityId>
   /** How two people are related, traced over the tree with everyone else faded; `null` when nothing is lit. */
   litPath: KinPath | null
   /** An arrow key pressed on a card; `true` when the key was an arrow, so its default scroll is kept from happening. */
   onArrowKey: (card: TreeCard, key: string) => boolean
   onFocusCard: (card: TreeCard) => void
-  onPressPerson: (card: TreeCard) => void
+  /** A card pressed, with Shift or Ctrl held to choose it along with others. */
+  onPressPerson: (card: TreeCard, isAdding: boolean) => void
   /** The person whose sheet is open beside or under the tree, `null` when none is. */
   openPersonId: EntityId | null
   /** People whose sticker carries the amber tag: one of their dates looks wrong. */
@@ -76,7 +79,8 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
   activeKey,
   arePhotosShown,
   focusId,
-  heldKey,
+  chosenToMove,
+  heldIds,
   hiddenWhileChoosing,
   instructionsId,
   isGliding,
@@ -139,12 +143,14 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
   })
 
   const cardOf = (card: TreeCard) => {
+    const isChosen = chosenToMove?.has(card.personId) === true
     const cardClassName = classNames(
       'tree-card',
+      isChosen && 'is-chosen',
       isUnlit(card) && 'unlit',
       isFaded(card) && 'is-hidden',
       isMovable && !card.isRepeated && 'is-movable',
-      card.key === heldKey
+      heldIds.has(card.personId) && !card.isRepeated
         ? 'is-held'
         : (movedIds.has(card.personId) ||
             (isGliding && isLargeTree(persons))) &&
@@ -172,10 +178,18 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
                   .join(', ')
               : undefined
         }
-        aria-pressed={isChoosing ? !isFaded(card) : undefined}
+        aria-pressed={
+          isChoosing
+            ? !isFaded(card)
+            : chosenToMove === null
+              ? undefined
+              : isChosen
+        }
         className={cardClassName}
         key={card.key}
-        onPress={() => onPressPerson(card)}
+        onPress={({ ctrlKey, metaKey, shiftKey }) =>
+          onPressPerson(card, ctrlKey || metaKey || shiftKey)
+        }
         style={placeOf(card)}
         {...walkingProps(card)}
       >
@@ -214,7 +228,8 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
             <CameraIcon />
           </span>
         )}
-        {isChoosing ? (
+        {/* Drawn as soon as people can be moved, unseen until they are chosen: the ticks fade in and out. */}
+        {isChoosing || (isMovable && !card.isRepeated) ? (
           <span aria-hidden='true' className='tree-tick'>
             <CheckIcon className='tree-tick-mark' />
           </span>
@@ -255,6 +270,8 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
         'tree-plane',
         highlight !== null && 'is-lit',
         isChoosing && 'is-choosing',
+        isMovable && 'is-movable',
+        chosenToMove !== null && 'is-choosing-movers',
         !arePhotosShown && 'is-compact'
       )}
       style={{

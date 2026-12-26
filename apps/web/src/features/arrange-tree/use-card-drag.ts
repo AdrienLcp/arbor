@@ -7,12 +7,20 @@ import type { TreeCard, TreePoint } from '@arbor/core/tree-layout/tree-layout'
 
 import { arrowDirectionOf } from '@/features/family-tree/nearest-card'
 
-/** Moving people by hand: where the held card is, then where it is let go, as points of the drawing. */
+type CardPoints = ReadonlyMap<EntityId, TreePoint>
+
+/** Moving people by hand: where the held cards are, then where they are let go, as points of the drawing. */
 export type CardMoves = {
-  onDrop: (personId: EntityId, point: TreePoint) => void
-  onHold: (personId: EntityId, point: TreePoint) => void
-  /** Everyone standing elsewhere than recorded: the one in the hand, and whoever slid aside. */
+  /** The people chosen to move together: holding one brings them all. */
+  chosenIds: ReadonlySet<EntityId>
+  /** Whether a press chooses someone instead of opening their sheet. */
+  isChoosing: boolean
+  /** Everyone standing elsewhere than recorded: those in the hand, and whoever slid aside. */
   movedIds: ReadonlySet<EntityId>
+  onChoose: (personIds: ReadonlySet<EntityId>) => void
+  onDrop: (points: CardPoints) => void
+  onHold: (points: CardPoints) => void
+  onToggle: (personId: EntityId) => void
 }
 
 /** Pixels a resting finger or mouse may tremble before it is panning the tree instead. */
@@ -22,6 +30,8 @@ const HOLD_MS = 280
 /** How far one press of an arrow moves a card, in the drawing. */
 const KEYBOARD_STEP = 16
 
+const NOBODY: ReadonlySet<EntityId> = new Set()
+
 const STEPS = {
   down: { x: 0, y: KEYBOARD_STEP },
   left: { x: -KEYBOARD_STEP, y: 0 },
@@ -29,10 +39,24 @@ const STEPS = {
   up: { x: 0, y: -KEYBOARD_STEP }
 } as const
 
+/** Everyone coming along with a card, as far from it as they stood. */
+const pointsAlong = (
+  card: TreeCard,
+  point: TreePoint,
+  coming: readonly TreeCard[]
+): CardPoints =>
+  new Map(
+    coming.map(({ personId, x, y }) => [
+      personId,
+      { x: x + point.x - card.x, y: y + point.y - card.y }
+    ])
+  )
+
 /**
  * Drags a person's card with a press that first rests on it, so that
- * panning the tree from a card never moves anyone, or with Shift and the arrows. `moves` is `null` when nobody may be
- * moved. The handlers go on the canvas, in the capture phase.
+ * panning the tree from a card never moves anyone, or with Shift and the
+ * arrows; the others chosen along with them follow. `moves` is `null` when
+ * nobody may be moved. The handlers go on the canvas, in the capture phase.
  */
 export const useCardDrag = ({
   cardHeight,
@@ -47,18 +71,26 @@ export const useCardDrag = ({
   moves: CardMoves | null
   scaleNow: () => number
 }) => {
-  const [heldKey, setHeldKey] = useState<string | null>(null)
+  const [heldIds, setHeldIds] = useState(NOBODY)
   /** Letting go of a card, or of a tree panned from a card, is a press to the browser: no sheet opens. */
   const hasJustMoved = useRef(false)
   const pressedAt = useRef<TreePoint | null>(null)
-  const byKeyboard = useRef<{ card: TreeCard; point: TreePoint } | null>(null)
+  const byKeyboard = useRef<{
+    card: TreeCard
+    coming: readonly TreeCard[]
+    point: TreePoint
+  } | null>(null)
 
-  const hold = useEffectEvent((card: TreeCard, point: TreePoint) =>
-    moves?.onHold(card.personId, point)
-  )
-  const drop = useEffectEvent((card: TreeCard, point: TreePoint) =>
-    moves?.onDrop(card.personId, point)
-  )
+  /** Whoever comes along with a card: everyone chosen when it is one of them, else its person alone. */
+  const comingWith = (card: TreeCard): readonly TreeCard[] =>
+    moves?.chosenIds.has(card.personId) === true
+      ? cards.filter(
+          ({ isRepeated, personId }) =>
+            !isRepeated && moves.chosenIds.has(personId)
+        )
+      : [card]
+  const hold = useEffectEvent((points: CardPoints) => moves?.onHold(points))
+  const drop = useEffectEvent((points: CardPoints) => moves?.onDrop(points))
   const aligned = useEffectEvent(
     (point: TreePoint, others: readonly TreeCard[]) =>
       alignedPoint(point, { cardHeight, others })
@@ -68,6 +100,8 @@ export const useCardDrag = ({
   /** The press to follow, set by the canvas and listened to on the window until it ends. */
   const [press, setPress] = useState<{
     card: TreeCard
+    /** Everyone coming along, the card itself included, where they stood at the press. */
+    coming: readonly TreeCard[]
     element: Element
     isTouch: boolean
     /** Where everyone else stood at the press: someone sliding aside would never be reached to be stuck to. */
@@ -79,18 +113,18 @@ export const useCardDrag = ({
 
   useEffect(() => {
     if (press === null) return
-    const { card, element, isTouch, others, pointerId } = press
+    const { card, coming, element, isTouch, others, pointerId } = press
     let isHeld = false
     let point: TreePoint = card
     const lift = () => {
       isHeld = true
       hasJustMoved.current = true
-      setHeldKey(card.key)
+      setHeldIds(new Set(coming.map(({ personId }) => personId)))
     }
     const waiting = setTimeout(lift, HOLD_MS)
     const end = () => {
       setPress(null)
-      setHeldKey(null)
+      setHeldIds(NOBODY)
     }
     const follow = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return
@@ -109,11 +143,11 @@ export const useCardDrag = ({
         },
         others
       )
-      hold(card, point)
+      hold(pointsAlong(card, point, coming))
     }
     const letGo = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return
-      if (isHeld && point !== card) drop(card, point)
+      if (isHeld && point !== card) drop(pointsAlong(card, point, coming))
       end()
     }
     /** A second finger zooms: a card not lifted yet stays where it is. */
@@ -159,8 +193,8 @@ export const useCardDrag = ({
     const moving = byKeyboard.current
     if (moving === null) return
     byKeyboard.current = null
-    setHeldKey(null)
-    moves?.onDrop(moving.card.personId, moving.point)
+    setHeldIds(NOBODY)
+    moves?.onDrop(pointsAlong(moving.card, moving.point, moving.coming))
   }
 
   return {
@@ -173,12 +207,16 @@ export const useCardDrag = ({
         if (moves === null || direction === null || card === null) return
         event.preventDefault()
         event.stopPropagation()
-        const from = byKeyboard.current?.point ?? card
+        const moving = byKeyboard.current ?? {
+          card,
+          coming: comingWith(card),
+          point: card
+        }
         const step = STEPS[direction]
-        const point = { x: from.x + step.x, y: from.y + step.y }
-        byKeyboard.current = { card, point }
-        setHeldKey(card.key)
-        moves.onHold(card.personId, point)
+        const point = { x: moving.point.x + step.x, y: moving.point.y + step.y }
+        byKeyboard.current = { ...moving, point }
+        setHeldIds(new Set(moving.coming.map(({ personId }) => personId)))
+        moves.onHold(pointsAlong(moving.card, point, moving.coming))
       },
       onKeyUpCapture: (event: React.KeyboardEvent) => {
         if (event.key === 'Shift') letGoOfKeyboard()
@@ -195,11 +233,14 @@ export const useCardDrag = ({
           !(event.target instanceof Element)
         )
           return
+        const coming = comingWith(card)
+        const comingIds = new Set(coming.map(({ personId }) => personId))
         setPress({
           card,
+          coming,
           element: event.target,
           isTouch: event.pointerType === 'touch',
-          others: cards.filter(({ key }) => key !== card.key),
+          others: cards.filter(({ personId }) => !comingIds.has(personId)),
           pointerId: event.pointerId,
           x: event.clientX,
           y: event.clientY
@@ -216,6 +257,6 @@ export const useCardDrag = ({
       }
     },
     hasJustMoved: () => hasJustMoved.current,
-    heldKey
+    heldIds
   }
 }
