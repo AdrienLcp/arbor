@@ -44,6 +44,7 @@ const personNamed = (id: string, fields: Partial<Person> = {}): Person => ({
   id,
   livingOverride: null,
   notes: '',
+  place: null,
   portraitPhotoId: null,
   sex: 'female',
   surname: 'Morel',

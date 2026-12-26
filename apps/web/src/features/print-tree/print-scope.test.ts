@@ -63,6 +63,23 @@ describe('[print] who a print carries', () => {
     expect(drawn).not.toContain('noah-morel')
   })
 
+  it('[print] prints people where the family moved them', () => {
+    const family = demoFamily()
+    const lucie = family.persons.get('lucie-morel')
+    if (lucie === undefined) throw new Error('Lucie is missing')
+    const place = { x: 4000, y: 2000 }
+    const arranged = {
+      ...family,
+      persons: new Map([...family.persons, [lucie.id, { ...lucie, place }]])
+    }
+
+    expect(
+      layoutOfPrintScope(arranged, { kind: 'whole' }).cards.find(
+        ({ key }) => key === lucie.id
+      )
+    ).toMatchObject(place)
+  })
+
   it('[print] falls back to the whole family when the person is gone', () => {
     const family = demoFamily()
 

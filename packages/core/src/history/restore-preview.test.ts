@@ -77,6 +77,23 @@ describe(restorePreview, () => {
     expect(preview.hasOtherChanges).toBe(true)
   })
 
+  it('tells people moved about the tree as another change, not as changed people', () => {
+    const preview = previewOf(
+      logAfterDemo([
+        {
+          after: { place: { x: 10, y: 20 } },
+          before: { place: null },
+          personId: 'jeanne-morel',
+          type: 'person.update'
+        }
+      ]),
+      DEMO_REVISION
+    )
+
+    expect(preview.changed).toEqual([])
+    expect(preview.hasOtherChanges).toBe(true)
+  })
+
   it('finds nothing to say when a change was reverted by hand', () => {
     const entries = logAfterDemo([
       rename('jeanne-morel', 'Jeannette'),

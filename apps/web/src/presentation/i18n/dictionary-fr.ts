@@ -413,6 +413,7 @@ export const FR_DICTIONARY = defineDictionary({
         remove: 'a retiré le lien entre {child} et {parent}',
         update: 'a corrigé le lien entre {child} et {parent}'
       },
+      moved: 'a déplacé {name} dans l’arbre',
       parentOf: 'parent {ofNames}',
       partnerOf: 'en couple avec {names}',
       photo: {
@@ -423,11 +424,13 @@ export const FR_DICTIONARY = defineDictionary({
         update: 'a modifié une photo {ofName}',
         updateUnlinked: 'a modifié une photo'
       },
+      rearranged: 'a changé la disposition de l’arbre',
       removed: 'a retiré {name} de l’arbre',
       renamed: 'a renommé {before} en {after}',
       restore: 'a remis l’arbre comme il était le {moment}',
       restored: 'a sorti {name} de la corbeille',
       restoreStart: 'a remis l’arbre comme à sa création',
+      tidied: 'a remis l’arbre en ordre',
       undo: defineTranslation('a annulé {count:plural} {ofNames}', {
         plural: { count: { one: 'un changement', other: '{?} changements' } }
       }),
@@ -895,6 +898,20 @@ export const FR_DICTIONARY = defineDictionary({
     system: 'Comme l’appareil'
   },
   tree: {
+    arrange: {
+      cancel: 'Garder la disposition libre',
+      confirm: 'Ranger pour tous',
+      consequence:
+        'Chacun reprend sa place automatique, pour toute la famille. Vous pourrez l’annuler dans l’historique.',
+      free: 'Libre',
+      help: 'Faites glisser quelqu’un pour le déplacer, pour toute la famille.',
+      helpTouch:
+        'Gardez le doigt sur quelqu’un pour le déplacer, pour toute la famille.',
+      label: 'Disposition',
+      tidy: 'Tout ranger',
+      tidyChoice: 'Rangée',
+      title: 'Ranger l’arbre pour tout le monde ?'
+    },
     checkTag: 'À vérifier',
     choose: {
       action: 'Choisir qui afficher',

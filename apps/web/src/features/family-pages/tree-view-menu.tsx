@@ -17,7 +17,12 @@ import {
 } from '@/presentation/components/icons'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
+export type TreeArrangement = 'free' | 'tidy'
+
 type TreeViewSectionsProps<View extends string> = {
+  /** How the whole family is laid out; `null` in a view that is always tidy. */
+  arrangement: TreeArrangement | null
+  onArrangementChange: (arrangement: TreeArrangement) => void
   /** Opens "Choose who to show". */
   onChoose: () => void
   onViewChange: (view: View) => void
@@ -27,12 +32,18 @@ type TreeViewSectionsProps<View extends string> = {
 
 /** The ways to show the tree, and who to show on it. */
 export const TreeViewSections = <View extends string>({
+  arrangement,
+  onArrangementChange,
   onChoose,
   onViewChange,
   view,
   viewOptions
 }: TreeViewSectionsProps<View>): React.ReactNode => {
   const translate = useTranslate()
+  const arrangements = [
+    { label: translate('tree.arrange.tidyChoice'), value: 'tidy' },
+    { label: translate('tree.arrange.free'), value: 'free' }
+  ] as const
 
   return (
     <>
@@ -51,6 +62,27 @@ export const TreeViewSections = <View extends string>({
           {translate('tree.scope.label')}
         </Header>
         {viewOptions.map(({ label, value }) => (
+          <MenuItem className='family-bar-menu-item' id={value} key={value}>
+            <CheckIcon aria-hidden='true' className='family-bar-menu-tick' />
+            {label}
+          </MenuItem>
+        ))}
+      </MenuSection>
+      <MenuSection
+        className='family-bar-menu-section'
+        disallowEmptySelection
+        onSelectionChange={(keys) => {
+          const [picked] = keys
+          const option = arrangements.find(({ value }) => value === picked)
+          if (option !== undefined) onArrangementChange(option.value)
+        }}
+        selectedKeys={arrangement === null ? [] : [arrangement]}
+        selectionMode='single'
+      >
+        <Header className='family-bar-menu-header'>
+          {translate('tree.arrange.label')}
+        </Header>
+        {arrangements.map(({ label, value }) => (
           <MenuItem className='family-bar-menu-item' id={value} key={value}>
             <CheckIcon aria-hidden='true' className='family-bar-menu-tick' />
             {label}

@@ -9,7 +9,13 @@ input) in `packages/core`.
 **Person** — `id`, given names, surname, birth surname, sex (`female`,
 `male`, `unknown`), birth and death (each an _occurrence_: a fuzzy date and a
 place, both optional; a death with neither says "died, details unknown"),
-`livingOverride`, notes, portrait photo id. Living is derived (no death and
+`livingOverride`, notes, portrait photo id, and their _place_: where their card
+stands once the family arranges its tree by hand (`null` until then, and for a
+person stored before places existed). The first move records everyone's place
+along with it, so from then on nobody moves unless someone moves them; whoever
+is added later stands by their closest relative until the next move records
+them too. Places are shared: the whole family sees and prints the same
+arrangement. Living is derived (no death and
 born less than 110 years ago, or no birth date at all) unless overridden.
 
 **Union** — two partners (the second may be unknown), `kind` (`marriage`,

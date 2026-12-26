@@ -21,6 +21,11 @@ import type { KinPath } from '@arbor/core/kinship/kinship'
 import type { TreeCard } from '@arbor/core/tree-layout/tree-layout'
 import { CARD_HEIGHT, CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
+import { TOUCH_POINTER } from '@/features/arrange-tree/touch-pointer'
+import {
+  type CardMoves,
+  useCardDrag
+} from '@/features/arrange-tree/use-card-drag'
 import { Button } from '@/presentation/components/button'
 import {
   FitIcon,
@@ -64,6 +69,10 @@ const BAND_MARGIN = 16
 /** How long the canvas glides to the person the keyboard moved to. */
 const GLIDE_MS = 200
 
+/** With a mouse, pressing a card and moving takes the card; with a finger, it still pans the tree. */
+const DRAGGED_CARDS = ['is-movable']
+const NO_CARDS: string[] = []
+
 type PersonCard = Extract<TreeCard, { kind: 'person' }>
 
 const boxOnCanvas = (canvas: DOMRect, element: DOMRect): Box => ({
@@ -106,6 +115,10 @@ type TreeCanvasProps = {
   hiddenParentChildIds?: ReadonlySet<EntityId>
   /** The people hidden while choosing who to show: a press toggles a card instead of opening it. `null` outside that mode. */
   hiddenWhileChoosing?: ReadonlySet<EntityId> | null
+  /** Whether people stand where the family put them: the view then stays still while they move. */
+  isArranged?: boolean
+  /** Lets people be moved about; `null` when they may not. */
+  moves?: CardMoves | null
   /** The whole-family view the canvas opens on with every card fitted in sight, never past the stickers' own size, unless a sheet is open; `null` opens on the focus person. Switching to another such view fits the tree again. */
   wholeTreeView?: string | null
 }
@@ -118,8 +131,10 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   focusId,
   hiddenParentChildIds = new Set(),
   hiddenWhileChoosing = null,
+  isArranged = false,
   label,
   litPath,
+  moves = null,
   onPressPerson,
   onPressUnknownParent,
   openPersonId,
@@ -148,6 +163,8 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   const hasVisitorMoved = useRef(false)
   const centred = useRef<{
     bottomShare: number
+    focusId: EntityId
+    isArranged: boolean
     placement: string
     scene: TreeScene
     wholeTreeView: string | null
@@ -396,19 +413,57 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     return true
   }
 
+  /** Moving someone past the drawing's edge moves its corner: everyone else stays where they are on screen. */
+  const holdOrigin = (before: TreeScene, after: TreeScene) => {
+    const controls = viewport.current
+    if (controls === null) return
+    const { positionX, positionY, scale } = controls.state
+    const dx = after.origin.x - before.origin.x
+    const dy = after.origin.y - before.origin.y
+    if (dx === 0 && dy === 0) return
+    void controls.setTransform(
+      positionX + dx * scale,
+      positionY + dy * scale,
+      scale,
+      0
+    )
+  }
+
   // A new scene jumps, inside the refocus transition, so the stickers slide from where they were to the centre; a phone's bottom sheet opening or closing glides, a computer's side sheet leaves the tree still.
   const centreOnFocusOf = useEffectEvent(
     (placed: TreeScene, bottomShare: number) => {
       const placement = placementOf(placed, focusId)
       const isNewScene = placement !== centred.current?.placement
-      if (!isNewScene && bottomShare === centred.current?.bottomShare) return
+      if (!isNewScene && bottomShare === centred.current?.bottomShare) {
+        // The free layout opens on the very drawing of the tidy one: only which of the two it is has changed.
+        centred.current = { ...centred.current, isArranged }
+        return
+      }
       const isNewWholeTreeView =
         opensOnWholeTree && wholeTreeView !== centred.current?.wholeTreeView
-      const before = centred.current?.scene
+      const previous = centred.current
+      const before = previous?.scene
       const hasNewCardHeight =
         before !== undefined &&
         before.layout.cardHeight !== placed.layout.cardHeight
-      centred.current = { bottomShare, placement, scene: placed, wholeTreeView }
+      centred.current = {
+        bottomShare,
+        focusId,
+        isArranged,
+        placement,
+        scene: placed,
+        wholeTreeView
+      }
+      if (
+        isArranged &&
+        previous?.isArranged === true &&
+        previous.focusId === focusId &&
+        previous.bottomShare === bottomShare &&
+        !hasNewCardHeight
+      ) {
+        holdOrigin(previous.scene, placed)
+        return
+      }
       if (
         hasNewCardHeight &&
         !isNewWholeTreeView &&
@@ -485,7 +540,28 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     return true
   }
 
+  const isTouch = useMediaQuery(TOUCH_POINTER)
+  const drag = useCardDrag({
+    cardOfElement: (element) =>
+      scene.layout.cards.find(
+        ({ key }) => cardElements.current.get(key) === element
+      ),
+    cards: scene.layout.cards,
+    moves:
+      moves === null
+        ? null
+        : {
+            onDrop: moves.onDrop,
+            onHold: (personId, point) => {
+              noteVisitorMoved()
+              moves.onHold(personId, point)
+            }
+          },
+    scaleNow: () => viewport.current?.state.scale ?? 1
+  })
+
   const pressPerson = (card: PersonCard) => {
+    if (drag.hasJustMoved()) return
     if (hiddenWhileChoosing !== null) {
       onPressPerson(card.personId)
       return
@@ -503,6 +579,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
         hiddenWhileChoosing !== null && 'is-choosing'
       )}
       ref={canvas}
+      {...drag.handlers}
     >
       <TransformWrapper
         doubleClick={{ disabled: true }}
@@ -519,6 +596,9 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
           holdTreeInSight(controls, state)
         }}
         onZoomStart={noteVisitorMoved}
+        panning={{
+          excluded: moves === null || isTouch ? NO_CARDS : DRAGGED_CARDS
+        }}
         ref={viewport}
         wheel={{ disabled: true }}
       >
@@ -529,9 +609,11 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
                 activeKey={currentKey}
                 arePhotosShown={arePhotosShown}
                 focusId={focusId}
+                heldKey={drag.heldKey}
                 hiddenParentChildIds={hiddenParentChildIds}
                 hiddenWhileChoosing={hiddenWhileChoosing}
                 instructionsId={instructionsId}
+                isMovable={moves !== null}
                 litPath={litPath}
                 onArrowKey={walkWithArrows}
                 onFocusCard={(card) => setActiveKey(card.key)}

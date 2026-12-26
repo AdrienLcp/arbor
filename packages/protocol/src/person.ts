@@ -6,6 +6,16 @@ import { occurrenceSchema } from './occurrence.ts'
 export const NAME_MAX_LENGTH = 200
 const NOTES_MAX_LENGTH = 20_000
 
+/** Farther than any drawing reaches: keeps a stray number from stretching the canvas out of sight. */
+const PLACE_LIMIT = 1_000_000
+
+/** Where a person's card stands when the family arranges its tree by hand: its top-left corner, measured with full stickers. */
+export const personPlaceSchema = z.object({
+  x: z.int().min(-PLACE_LIMIT).max(PLACE_LIMIT),
+  y: z.int().min(-PLACE_LIMIT).max(PLACE_LIMIT)
+})
+export type PersonPlace = z.infer<typeof personPlaceSchema>
+
 export const SEXES = ['female', 'male', 'unknown'] as const
 
 export const personSchema = z.object({
@@ -19,6 +29,8 @@ export const personSchema = z.object({
   /** `null` lets the dates decide whether the person is living; a boolean overrides them. */
   livingOverride: z.boolean().nullable(),
   notes: z.string().max(NOTES_MAX_LENGTH),
+  /** `null` until someone moves people by hand; people recorded before that was possible have none. */
+  place: personPlaceSchema.nullable().default(null),
   portraitPhotoId: entityIdSchema.nullable(),
   sex: z.enum(SEXES),
   surname: z.string().max(NAME_MAX_LENGTH)
@@ -26,5 +38,9 @@ export const personSchema = z.object({
 export type Person = z.infer<typeof personSchema>
 
 /** What an edit may change on a person: everything but the id. */
-export const personFieldsSchema = personSchema.omit({ id: true }).partial()
+export const personFieldsSchema = personSchema
+  .omit({ id: true })
+  // Without the default, or a partial edit would read as one that also clears the place.
+  .extend({ place: personPlaceSchema.nullable() })
+  .partial()
 export type PersonFields = z.infer<typeof personFieldsSchema>

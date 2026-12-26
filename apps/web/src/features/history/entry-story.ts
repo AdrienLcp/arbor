@@ -15,10 +15,10 @@ export type NamedPerson = string | null
 
 type Change = 'create' | 'remove' | 'update'
 
-/** A person field a correction may touch, names apart: a rename has its own sentence. */
+/** A person field a correction may touch: a rename and a move about the tree have their own sentences. */
 export type CorrectedField = Exclude<
   keyof PersonFields,
-  'givenNames' | 'surname'
+  'givenNames' | 'place' | 'surname'
 >
 
 /** One sentence of an entry, before the interface words it. */
@@ -55,6 +55,8 @@ export type StoryLine =
       name: NamedPerson
     }
   | { change: Change; kind: 'photo'; name: NamedPerson | 'none' }
+  | { kind: 'moved'; name: NamedPerson }
+  | { kind: 'rearranged' | 'tidied' }
   | EntryCause
 
 /** What the log said so far about who is who: a sentence names people as they were called at that moment. */
@@ -140,7 +142,7 @@ const remember = (memory: LogMemory, part: EntityOperation): void => {
 const NAME_FIELDS: ReadonlySet<string> = new Set(['givenNames', 'surname'])
 
 const isCorrectedField = (field: string): field is CorrectedField =>
-  !NAME_FIELDS.has(field)
+  !NAME_FIELDS.has(field) && field !== 'place'
 
 const correctedFields = (after: PersonFields): CorrectedField[] =>
   Object.keys(after).filter(isCorrectedField).toSorted()
@@ -386,6 +388,28 @@ const peopleOfPart = (memory: LogMemory, part: EntityOperation): EntityId[] => {
   }
 }
 
+/**
+ * The moves about the tree one edit made, in one sentence. The first move
+ * also records where everyone else stood, which is not worth a sentence each.
+ */
+const moveLines = (
+  memory: LogMemory,
+  parts: readonly EntityOperation[]
+): StoryLine[] => {
+  const moves = parts.flatMap((part) =>
+    part.type === 'person.update' && part.after.place !== undefined ? part : []
+  )
+  if (moves.length === 0) return []
+  if (moves.every(({ after }) => after.place === null)) {
+    return [{ kind: 'tidied' }]
+  }
+  const displaced = moves.filter(({ before }) => before.place != null)
+  const [only, ...others] = displaced.length > 0 ? displaced : moves
+  return only === undefined || others.length > 0
+    ? [{ kind: 'rearranged' }]
+    : [{ kind: 'moved', name: nameIn(memory, only.personId) }]
+}
+
 const copyOf = (memory: LogMemory): LogMemory => ({
   eventOwners: new Map(memory.eventOwners),
   filiations: new Map(memory.filiations),
@@ -422,7 +446,7 @@ const storyOfEdit = ({
     }
     lines.push(...linesOfPart({ after, before, part }))
   }
-  return lines
+  return [...lines, ...moveLines(after, parts)]
 }
 
 /** An entry as the history tells it, and the people it is about. */

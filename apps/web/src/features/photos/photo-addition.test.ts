@@ -18,6 +18,7 @@ const jeanne: Person = {
   id: 'jeanne',
   livingOverride: null,
   notes: '',
+  place: null,
   portraitPhotoId: 'old-portrait',
   sex: 'female',
   surname: 'Morel'

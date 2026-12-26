@@ -1,6 +1,11 @@
 import type { EntityId } from '@arbor/protocol/entity-id'
 
 import type { FamilyState } from '@arbor/core/family/family-state'
+import {
+  arrangementOf,
+  isArranged,
+  layoutArrangement
+} from '@arbor/core/tree-layout/arrangement'
 import { layoutAroundPerson } from '@arbor/core/tree-layout/layout-around-person'
 import { layoutWholeFamily } from '@arbor/core/tree-layout/layout-whole-family'
 import type { TreeLayout } from '@arbor/core/tree-layout/tree-layout'
@@ -24,13 +29,19 @@ export type PrintScope =
 const generationsOf = (depth: PrintDepth): number =>
   depth === 'all' ? Number.POSITIVE_INFINITY : depth
 
+/** The whole family as everyone sees it: where people were moved by hand, else the tidy tree. */
+const layoutOfEveryone = (family: FamilyState): TreeLayout =>
+  isArranged(family)
+    ? layoutArrangement(arrangementOf(family), { isCompact: false })
+    : layoutWholeFamily(family)
+
 /** The layout a scope prints; a person since binned falls back to the whole family. */
 export const layoutOfPrintScope = (
   family: FamilyState,
   scope: PrintScope
 ): TreeLayout => {
   if (scope.kind === 'whole') {
-    return layoutWholeFamily(family)
+    return layoutOfEveryone(family)
   }
 
   const generations = generationsOf(scope.depth)
@@ -40,5 +51,5 @@ export const layoutOfPrintScope = (
     generationsUp: scope.kind === 'ancestors' ? generations : 0
   })
 
-  return line.status === 'success' ? line.data : layoutWholeFamily(family)
+  return line.status === 'success' ? line.data : layoutOfEveryone(family)
 }

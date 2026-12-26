@@ -22,6 +22,7 @@ const CAMILLE: readonly Operation[] = [
       id: 'camille-morel',
       livingOverride: null,
       notes: '',
+      place: null,
       portraitPhotoId: null,
       sex: 'unknown',
       surname: 'Morel'

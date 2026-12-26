@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import type { ChangeLogEntry, EntryCause } from '@arbor/protocol/change-log'
-import type { Operation } from '@arbor/protocol/operation'
-import type { Person } from '@arbor/protocol/person'
+import type { EntityOperation, Operation } from '@arbor/protocol/operation'
+import type { Person, PersonPlace } from '@arbor/protocol/person'
 
 import { namesInLog, storiesOf } from './entry-story'
 
@@ -14,6 +14,7 @@ const person = (id: string, givenNames: string, surname = 'Morel'): Person => ({
   id,
   livingOverride: null,
   notes: '',
+  place: null,
   portraitPhotoId: null,
   sex: 'unknown',
   surname
@@ -89,6 +90,40 @@ describe('[history] entry stories', () => {
         partnerNames: []
       }
     ])
+  })
+
+  it('[history] tells a move about the tree in one sentence, whoever was settled along with it', () => {
+    const move = (
+      personId: string,
+      before: PersonPlace | null,
+      after: PersonPlace | null
+    ): EntityOperation => ({
+      after: { place: after },
+      before: { place: before },
+      personId,
+      type: 'person.update'
+    })
+    const here = { x: 0, y: 0 }
+    const there = { x: 300, y: 0 }
+    const stories = storiesOf(
+      logOf([
+        FAMILY,
+        {
+          operations: [move('anne', null, here), move('sophie', null, there)],
+          type: 'group'
+        },
+        { operations: [move('anne', here, there)], type: 'group' },
+        {
+          operations: [move('anne', there, null), move('sophie', there, null)],
+          type: 'group'
+        }
+      ])
+    )
+    const told = [2, 3, 4].map((revision) => stories.get(revision)?.lines)
+
+    expect(told[0]).toEqual([{ kind: 'rearranged' }])
+    expect(told[1]).toMatchObject([{ kind: 'moved' }])
+    expect(told[2]).toEqual([{ kind: 'tidied' }])
   })
 
   it('[history] names a renamed person as they were before and after', () => {

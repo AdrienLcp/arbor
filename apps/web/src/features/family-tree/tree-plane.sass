@@ -52,6 +52,19 @@
         font-size: var(--text-xs)
         padding-inline: var(--space-xs) var(--space-s)
 
+      &.is-movable
+        cursor: grab
+        -webkit-touch-callout: none
+
+      // In the hand: over everyone else, its shadow further below.
+      &.is-held
+        cursor: grabbing
+        z-index: 1
+
+        .sticker
+          box-shadow: var(--shadow-sticker-picked-up)
+          translate: 0 calc(-4 * var(--press-shift))
+
     // Who has a photo to show, now that the stickers carry none; on the other corner when a date looks wrong.
     .tree-photo-mark
       color: var(--ink-soft)

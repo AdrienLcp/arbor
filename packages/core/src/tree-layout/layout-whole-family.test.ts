@@ -31,6 +31,7 @@ const demoFamilyWithManyChildrenOfHelene = () => {
           id,
           livingOverride: null,
           notes: '',
+          place: null,
           portraitPhotoId: null,
           sex: 'unknown',
           surname: 'Morel'
@@ -90,6 +91,7 @@ const familyOf = (
           id,
           livingOverride: null,
           notes: '',
+          place: null,
           portraitPhotoId: null,
           sex: 'unknown',
           surname: 'Morel'

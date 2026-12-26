@@ -406,6 +406,7 @@ export const EN_DICTIONARY = defineDictionary({
         remove: 'removed the link between {child} and {parent}',
         update: 'corrected the link between {child} and {parent}'
       },
+      moved: 'moved {name} in the tree',
       parentOf: 'parent {ofNames}',
       partnerOf: 'partner of {names}',
       photo: {
@@ -416,11 +417,13 @@ export const EN_DICTIONARY = defineDictionary({
         update: 'changed a photo {ofName}',
         updateUnlinked: 'changed a photo'
       },
+      rearranged: 'changed the layout of the tree',
       removed: 'removed {name} from the tree',
       renamed: 'renamed {before} to {after}',
       restore: 'put the tree back as it was on {moment}',
       restored: 'took {name} out of the bin',
       restoreStart: 'put the tree back as it was when it was created',
+      tidied: 'tidied the tree',
       undo: defineTranslation('undid {count:plural} {ofNames}', {
         plural: { count: { one: 'a change', other: '{?} changes' } }
       }),
@@ -886,6 +889,20 @@ export const EN_DICTIONARY = defineDictionary({
     system: 'Same as the device'
   },
   tree: {
+    arrange: {
+      cancel: 'Keep the free layout',
+      confirm: 'Tidy for everyone',
+      consequence:
+        'Everyone goes back to their automatic place, for the whole family. You can undo it in the history.',
+      free: 'Free',
+      help: 'Drag someone to move them, for the whole family.',
+      helpTouch:
+        'Keep your finger on someone to move them, for the whole family.',
+      label: 'Layout',
+      tidy: 'Tidy everything',
+      tidyChoice: 'Tidy',
+      title: 'Tidy the tree for everyone?'
+    },
     checkTag: 'To check',
     choose: {
       action: 'Choose who to show',

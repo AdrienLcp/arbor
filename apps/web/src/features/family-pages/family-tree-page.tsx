@@ -22,9 +22,22 @@ import { describeKinship } from '@arbor/core/kinship/describe-kinship'
 import type { KinPath } from '@arbor/core/kinship/kinship'
 import { linkBackOf } from '@arbor/core/relatives/hidden-people'
 import { unplacedPeople } from '@arbor/core/relatives/unplaced-people'
-import { compactLayout } from '@arbor/core/tree-layout/compact-layout'
+import {
+  arrangementOf,
+  isArranged,
+  layoutArrangement,
+  placeAt
+} from '@arbor/core/tree-layout/arrangement'
+import {
+  COMPACT_CARD_HEIGHT,
+  compactLayout
+} from '@arbor/core/tree-layout/compact-layout'
 import { familyLineage } from '@arbor/core/tree-layout/family-lineage'
+import type { TreePoint } from '@arbor/core/tree-layout/tree-layout'
+import { CARD_HEIGHT } from '@arbor/core/tree-layout/tree-metrics'
 
+import { ArrangingNote } from '@/features/arrange-tree/arranging-note'
+import { useArranging } from '@/features/arrange-tree/use-arranging'
 import { DemoNotice } from '@/features/demo/demo-notice'
 import { personIdOfMe } from '@/features/family-access/family-access'
 import { AddPersonDialog } from '@/features/family-edits/add-person-dialog'
@@ -90,7 +103,11 @@ import { useOpenFamily } from './family-loader'
 import { HiddenNote } from './hidden-note'
 import { useHiddenPeople } from './hidden-people-provider'
 import { PhotosMenuSection, PhotosSwitch } from './photos-switch'
-import { TreeViewMenu, TreeViewSections } from './tree-view-menu'
+import {
+  type TreeArrangement,
+  TreeViewMenu,
+  TreeViewSections
+} from './tree-view-menu'
 import { useHiddenPeopleWords } from './use-hidden-people-words'
 import { usePersonFaces } from './use-person-faces'
 import { useWhoAmI } from './who-am-i-provider'
@@ -256,6 +273,21 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
     isPhone,
     scope: view.scope
   })
+  // Until the visitor picks one, the tree opens as the family left it: free once someone was moved.
+  const [pickedArrangement, setPickedArrangement] =
+    useState<TreeArrangement | null>(null)
+  const isFree =
+    shownScope === 'whole' &&
+    (pickedArrangement ?? (isArranged(family) ? 'free' : 'tidy')) === 'free'
+  const arrangement = isFree ? arrangementOf(family) : null
+  const arranging = useArranging({
+    arrangement,
+    onTidied: () => setPickedArrangement(null),
+    persons: family.persons
+  })
+  const canMove = isFree && edit.canEdit && lit === null && !isChoosing
+  const placeOfPoint = (point: TreePoint) =>
+    placeAt(point, arePhotosShown ? CARD_HEIGHT : COMPACT_CARD_HEIGHT)
   /** Adding waits while a kinship is lit, and while choosing who to show. */
   const canAdd = edit.canEdit && lit === null && !isChoosing
 
@@ -319,7 +351,14 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
       </WithTooltip>
     ) : null
 
+  const shownArrangement: TreeArrangement | null =
+    shownScope === 'whole' ? (isFree ? 'free' : 'tidy') : null
   const viewMenu = {
+    arrangement: shownArrangement,
+    onArrangementChange: (picked: TreeArrangement) => {
+      startTransition(() => setPickedArrangement(picked))
+      setScope('whole')
+    },
     onChoose: startChoosing,
     onViewChange: setScope,
     view: shownScope,
@@ -363,10 +402,17 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
         />
       )
     }
-    const layout = layoutOfView(family, { ...view, focusId, scope: shownScope })
+    const layout =
+      arrangement === null
+        ? layoutOfView(family, { ...view, focusId, scope: shownScope })
+        : layoutArrangement(arrangement, {
+            isCompact: !arePhotosShown,
+            moved: arranging.moved
+          })
     const scene = treeScene({
       hasGenerationBands: shownScope === 'generations',
-      layout: arePhotosShown ? layout : compactLayout(layout),
+      layout:
+        arePhotosShown || arrangement !== null ? layout : compactLayout(layout),
       persons: family.persons
     })
     return (
@@ -386,8 +432,19 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
         focusId={focusId}
         hiddenParentChildIds={hiddenParentChildIds}
         hiddenWhileChoosing={isChoosing ? choice.hidden.hiddenIds : null}
+        isArranged={isFree}
         label={title}
         litPath={lit?.path ?? null}
+        moves={
+          canMove
+            ? {
+                onDrop: (personId, point) =>
+                  arranging.drop(personId, placeOfPoint(point)),
+                onHold: (personId, point) =>
+                  arranging.hold(personId, placeOfPoint(point))
+              }
+            : null
+        }
         onPressPerson={isChoosing ? choice.toggle : openSheetOf}
         onPressUnknownParent={
           edit.canEdit ? (childId) => startAdding('parent', childId) : undefined
@@ -400,7 +457,9 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
         // A phone's canvas opens on the focus person at the stickers' own size: the whole tree fitted on its screen would be too small to read.
         wholeTreeView={
           !isPhone && (shownScope === 'whole' || shownScope === 'generations')
-            ? shownScope
+            ? isFree
+              ? 'free'
+              : shownScope
             : null
         }
       />
@@ -464,6 +523,14 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
               )}
               <div className='family-tree-notes'>
                 <DemoNotice familyId={familyId} />
+                {canMove ? (
+                  <ArrangingNote
+                    failure={arranging.failure}
+                    isArranged={isArranged(family)}
+                    isPending={arranging.isPending}
+                    onTidy={arranging.tidy}
+                  />
+                ) : null}
                 {isChoosing || lit !== null ? null : (
                   <HiddenNote
                     count={choice.hidden.hiddenIds.size}

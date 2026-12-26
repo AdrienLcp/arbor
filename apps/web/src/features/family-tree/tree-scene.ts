@@ -65,16 +65,16 @@ const bandsOf = (
         cards.flatMap((card) => (card.kind === 'person' ? card.personId : []))
       )
     ]
-    const rowTop = Math.min(...cards.map((card) => card.y))
+    const cardTops = cards.map((card) => card.y)
 
     return {
       births: birthsOf(personIds, persons),
-      bottom: rowTop + layout.cardHeight + BAND_BELOW_CARDS,
+      bottom: Math.max(...cardTops) + layout.cardHeight + BAND_BELOW_CARDS,
       generation,
       missingCount: cards.filter((card) => card.kind === 'unknown-parent')
         .length,
       personCount: personIds.length,
-      top: rowTop - BAND_ABOVE_CARDS
+      top: Math.min(...cardTops) - BAND_ABOVE_CARDS
     }
   }).toSorted((first, second) => first.generation - second.generation)
 }

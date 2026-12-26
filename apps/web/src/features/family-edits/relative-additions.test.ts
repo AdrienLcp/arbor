@@ -35,6 +35,7 @@ const person = (id: string) => ({
     id,
     livingOverride: null,
     notes: '',
+    place: null,
     portraitPhotoId: null
   },
   type: 'person.create' as const

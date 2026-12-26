@@ -1,3 +1,4 @@
+import { COMPACT_CARD_HEIGHT } from '@arbor/core/tree-layout/compact-layout'
 import type { TreeCard } from '@arbor/core/tree-layout/tree-layout'
 
 export type ArrowDirection = 'down' | 'left' | 'right' | 'up'
@@ -16,6 +17,9 @@ const isArrowKey = (key: string): key is keyof typeof ARROW_DIRECTIONS =>
 export const arrowDirectionOf = (key: string): ArrowDirection | null =>
   isArrowKey(key) ? ARROW_DIRECTIONS[key] : null
 
+/** Cards moved by hand are rarely quite level; two generations of the tidy tree always stand further apart than this. */
+const LEVEL_REACH = COMPACT_CARD_HEIGHT
+
 type Distance = { across: number; along: number }
 
 const distanceToward = (
@@ -29,7 +33,9 @@ const distanceToward = (
     case 'left':
     case 'right': {
       const along = direction === 'right' ? dx : -dx
-      return dy === 0 && along > 0 ? { across: 0, along } : null
+      return Math.abs(dy) < LEVEL_REACH && along > 0
+        ? { across: 0, along }
+        : null
     }
     case 'up':
     case 'down': {

@@ -18,7 +18,7 @@ export type RestorePreview = {
   changed: readonly ChangedPerson[]
   /** In the tree now, not then: they leave it, still kept in the history. */
   gone: readonly Person[]
-  /** Unions, filiations, events or photos differ too: told in one sentence, not listed. */
+  /** Unions, filiations, events, photos or places in the tree differ too: told in one sentence, not listed. */
   hasOtherChanges: boolean
 }
 
@@ -27,7 +27,11 @@ const shown = (family: FamilyState): Map<EntityId, Person> =>
 
 /** Every person is built in the schema's field order, so their JSON compares field by field. */
 const sameDetails = (first: Person, second: Person): boolean =>
-  JSON.stringify(first) === JSON.stringify(second)
+  JSON.stringify({ ...first, place: null }) ===
+  JSON.stringify({ ...second, place: null })
+
+const samePlace = (first: Person, second: Person): boolean =>
+  JSON.stringify(first.place) === JSON.stringify(second.place)
 
 const sameEntities = <T>(
   first: ReadonlyMap<EntityId, T>,
@@ -66,10 +70,14 @@ export const restorePreview = ({
   const before = shown(past.data)
   const now = shown(today.data)
   const changed: ChangedPerson[] = []
+  let hasMovedPeople = false
   for (const [id, person] of now) {
     const earlier = before.get(id)
     if (earlier !== undefined && !sameDetails(earlier, person)) {
       changed.push({ now: person, past: earlier })
+    }
+    if (earlier !== undefined && !samePlace(earlier, person)) {
+      hasMovedPeople = true
     }
   }
 
@@ -77,11 +85,13 @@ export const restorePreview = ({
     back: [...before.values()].filter(({ id }) => !now.has(id)),
     changed,
     gone: [...now.values()].filter(({ id }) => !before.has(id)),
-    hasOtherChanges: !(
-      sameEntities(past.data.unions, today.data.unions) &&
-      sameEntities(past.data.filiations, today.data.filiations) &&
-      sameEntities(past.data.events, today.data.events) &&
-      sameEntities(past.data.photos, today.data.photos)
-    )
+    hasOtherChanges:
+      hasMovedPeople ||
+      !(
+        sameEntities(past.data.unions, today.data.unions) &&
+        sameEntities(past.data.filiations, today.data.filiations) &&
+        sameEntities(past.data.events, today.data.events) &&
+        sameEntities(past.data.photos, today.data.photos)
+      )
   })
 }

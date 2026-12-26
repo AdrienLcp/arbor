@@ -1,10 +1,10 @@
 import type { TreePoint } from './tree-layout'
 import { CARD_HEIGHT, CARD_WIDTH } from './tree-metrics'
 
-const BRACKET_RISE = 24
+export const BRACKET_RISE = 24
 const BRACKET_STAGGER = 6
-const BAR_DROP = 24
-const BAR_STAGGER = 10
+export const BAR_DROP = 24
+export const BAR_STAGGER = 10
 
 /**
  * The line joining two partners in a row, and the point their children hang

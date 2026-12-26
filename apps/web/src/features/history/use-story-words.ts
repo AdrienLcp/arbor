@@ -115,6 +115,11 @@ export const useStoryWords = (
           : translate(`history.line.photo.${line.change}`, {
               ofName: of([line.name])
             })
+      case 'moved':
+        return translate('history.line.moved', { name: named(line.name) })
+      case 'rearranged':
+      case 'tidied':
+        return translate(`history.line.${line.kind}`)
       case 'undo': {
         const authors = new Map(
           line.revisions

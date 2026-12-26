@@ -170,6 +170,7 @@ describe('[history] later entries that depend on an earlier one', () => {
           id: 'leo-morel',
           livingOverride: null,
           notes: '',
+          place: null,
           portraitPhotoId: null,
           sex: 'male',
           surname: 'Morel'

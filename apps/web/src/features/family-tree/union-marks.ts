@@ -12,6 +12,6 @@ export const unionMiddle = (points: readonly TreePoint[]): TreePoint => {
   return third === undefined ? middleOf(first, second) : middleOf(second, third)
 }
 
-/** Partners side by side are joined straight across the gap; partners further apart, by a bracket over the row. */
-export const isBetweenNeighbours = (points: readonly TreePoint[]) =>
-  points.length === 2
+/** Whether the words sit in the gap between two cards, where only a narrow pill fits: on a line straight across it, or on the upright of a line between partners who are not level. A bracket over the row leaves them its whole width. */
+export const isBetweenCards = ([, second, third]: readonly TreePoint[]) =>
+  third === undefined || second?.x === third.x

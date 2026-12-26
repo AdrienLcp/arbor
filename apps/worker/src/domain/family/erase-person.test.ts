@@ -40,6 +40,7 @@ const person = (id: string, givenNames: string): Person => ({
   id,
   livingOverride: null,
   notes: '',
+  place: null,
   portraitPhotoId: null,
   sex: 'female',
   surname: 'Morel'

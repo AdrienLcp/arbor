@@ -1,0 +1,260 @@
+import type { EntityId } from '@arbor/protocol/entity-id'
+
+import { type Couple, couplesOf } from '../relatives/couples'
+import { BAR_DROP, BAR_STAGGER, BRACKET_RISE } from './connector-paths'
+import type { FamilyLineage } from './family-lineage'
+import type { TreeCard, TreeConnector, TreePoint } from './tree-layout'
+import { CARD_WIDTH } from './tree-metrics'
+
+type PersonCard = Extract<TreeCard, { kind: 'person' }>
+
+/** Between the places two lines enter the top of one card: a child raised by two couples. */
+const ENTRY_STEP = 20
+
+const centerX = ({ x }: TreePoint) => x + CARD_WIDTH / 2
+
+/** Whether another card stands on the straight line between two partners of one row. */
+const isSomeoneBetween = ({
+  cardHeight,
+  cards,
+  from,
+  to
+}: {
+  cardHeight: number
+  cards: readonly TreeCard[]
+  from: TreePoint
+  to: TreePoint
+}) =>
+  cards.some(
+    ({ x, y }) =>
+      x < to.x &&
+      x + CARD_WIDTH > from.x &&
+      y < from.y &&
+      y + cardHeight > from.y
+  )
+
+/** The line between two partners wherever they stand, and the point their children hang from. */
+const tieBetween = ({
+  cardHeight,
+  cards,
+  first,
+  second
+}: {
+  cardHeight: number
+  cards: readonly TreeCard[]
+  first: TreeCard
+  second: TreeCard
+}): { anchor: TreePoint; points: TreePoint[] } => {
+  const [left, right] = first.x <= second.x ? [first, second] : [second, first]
+  if (left.x + CARD_WIDTH < right.x) {
+    const from = { x: left.x + CARD_WIDTH, y: left.y + cardHeight / 2 }
+    const to = { x: right.x, y: right.y + cardHeight / 2 }
+    const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
+    if (left.y !== right.y) {
+      return {
+        anchor: middle,
+        points: [from, { x: middle.x, y: from.y }, { x: middle.x, y: to.y }, to]
+      }
+    }
+    if (!isSomeoneBetween({ cardHeight, cards, from, to })) {
+      return { anchor: middle, points: [from, to] }
+    }
+    const top = left.y - BRACKET_RISE
+    return {
+      anchor: { x: centerX(second), y: second.y + cardHeight },
+      points: [
+        { x: centerX(left), y: left.y },
+        { x: centerX(left), y: top },
+        { x: centerX(right), y: top },
+        { x: centerX(right), y: right.y }
+      ]
+    }
+  }
+
+  const [upper, lower] = first.y <= second.y ? [first, second] : [second, first]
+  const from = { x: centerX(upper), y: upper.y + cardHeight }
+  const to = { x: centerX(lower), y: lower.y }
+  const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 }
+  return {
+    anchor: middle,
+    points:
+      from.x === to.x
+        ? [from, to]
+        : [from, { x: from.x, y: middle.y }, { x: to.x, y: middle.y }, to]
+  }
+}
+
+/** The height of a family's bar: at its usual drop under the parents, or halfway to a child who stands closer than that. */
+const barUnder = ({
+  childTops,
+  parentsBottom,
+  stagger
+}: {
+  childTops: readonly number[]
+  parentsBottom: number
+  stagger: number
+}) => {
+  const usual = parentsBottom + BAR_DROP + stagger * BAR_STAGGER
+  const topsBelow = childTops.filter((top) => top > parentsBottom)
+  return Math.min(usual, (parentsBottom + Math.min(...topsBelow)) / 2)
+}
+
+/** Where a child's line leaves the family's bar and enters their card: by the top under it, by the bottom above it, by the near side when the bar runs into the card. */
+const descentPoints = ({
+  barY,
+  cardHeight,
+  child,
+  entry,
+  stemX
+}: {
+  barY: number
+  cardHeight: number
+  child: TreeCard
+  entry: number
+  stemX: number
+}): TreePoint[] => {
+  const x = centerX(child) + entry * ENTRY_STEP
+  if (child.y >= barY) {
+    return [
+      { x, y: barY },
+      { x, y: child.y }
+    ]
+  }
+  if (child.y + cardHeight <= barY) {
+    return [
+      { x, y: barY },
+      { x, y: child.y + cardHeight }
+    ]
+  }
+  return [
+    { x: stemX, y: barY },
+    { x: stemX < centerX(child) ? child.x : child.x + CARD_WIDTH, y: barY }
+  ]
+}
+
+/** The empty slot of the partner a couple does not know, when the drawing holds one. */
+const unknownPartnerOf = (
+  couple: Couple,
+  cards: readonly TreeCard[]
+): TreeCard | undefined =>
+  cards.find(
+    (card) =>
+      card.kind === 'unknown-parent' &&
+      couple.children.some(({ childId }) => card.childIds.includes(childId))
+  )
+
+/**
+ * Every union and every filiation drawn once between cards standing
+ * anywhere, so the lines follow whoever is moved. A child of two couples, a
+ * step-child for one, hangs from both.
+ */
+export const arrangedConnectors = ({
+  cardHeight,
+  cards,
+  lineage
+}: {
+  cardHeight: number
+  cards: readonly TreeCard[]
+  lineage: FamilyLineage
+}): TreeConnector[] => {
+  const personCards = new Map<EntityId, PersonCard>(
+    cards.flatMap((card) =>
+      card.kind === 'person' ? [[card.personId, card] as const] : []
+    )
+  )
+  const drawnUnionIds = new Set<EntityId>()
+  const drawnFiliationIds = new Set<EntityId>()
+  const entriesOf = new Map<EntityId, number>()
+
+  const connectorsOf = (
+    parent: PersonCard,
+    couple: Couple,
+    stagger: number
+  ): TreeConnector[] => {
+    const hanging = couple.children
+      .map(({ childId, filiation, otherParentFiliations }) => ({
+        childId,
+        filiations: [
+          filiation,
+          ...otherParentFiliations.filter(
+            ({ parentId }) => parentId === couple.partnerId
+          )
+        ]
+      }))
+      .filter(({ filiations }) =>
+        filiations.some(({ id }) => !drawnFiliationIds.has(id))
+      )
+    const isDrawnUnion =
+      couple.union === null
+        ? hanging.length === 0
+        : drawnUnionIds.has(couple.union.id)
+    if (couple.union !== null) drawnUnionIds.add(couple.union.id)
+
+    const partner =
+      couple.partnerId === null
+        ? unknownPartnerOf(couple, cards)
+        : personCards.get(couple.partnerId)
+    const tie =
+      partner === undefined
+        ? null
+        : tieBetween({ cardHeight, cards, first: parent, second: partner })
+    const union: TreeConnector[] =
+      tie === null || isDrawnUnion
+        ? []
+        : [{ kind: 'union', points: tie.points, union: couple.union }]
+    if (hanging.length === 0) return union
+
+    const anchor = tie?.anchor ?? {
+      x: centerX(parent),
+      y: parent.y + cardHeight
+    }
+    const barY = barUnder({
+      childTops: hanging.flatMap(
+        ({ childId }) => personCards.get(childId)?.y ?? []
+      ),
+      parentsBottom: Math.max(parent.y, partner?.y ?? parent.y) + cardHeight,
+      stagger
+    })
+    const descents = hanging.flatMap(({ childId, filiations }) => {
+      const child = personCards.get(childId)
+      if (child === undefined) return []
+      const entry = entriesOf.get(childId) ?? 0
+      entriesOf.set(childId, entry + 1)
+      for (const { id } of filiations) drawnFiliationIds.add(id)
+      return {
+        childId,
+        filiations,
+        kind: 'descent' as const,
+        points: descentPoints({
+          barY,
+          cardHeight,
+          child,
+          entry,
+          stemX: anchor.x
+        })
+      }
+    })
+    const barXs = [
+      anchor.x,
+      ...descents.flatMap(({ points: [start] }) => start?.x ?? [])
+    ]
+    return [
+      ...union,
+      { kind: 'siblings', points: [anchor, { x: anchor.x, y: barY }] },
+      {
+        kind: 'siblings',
+        points: [
+          { x: Math.min(...barXs), y: barY },
+          { x: Math.max(...barXs), y: barY }
+        ]
+      },
+      ...descents
+    ]
+  }
+
+  return [...personCards.values()].flatMap((card) =>
+    couplesOf(lineage, card.personId).flatMap((couple, index) =>
+      connectorsOf(card, couple, index)
+    )
+  )
+}

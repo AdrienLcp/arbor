@@ -29,6 +29,7 @@ const founderPerson = ({ givenNames, surname }: Founder): Person => ({
   id: newEntityId(),
   livingOverride: null,
   notes: '',
+  place: null,
   portraitPhotoId: null,
   sex: 'unknown',
   surname

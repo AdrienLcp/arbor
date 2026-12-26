@@ -122,6 +122,30 @@ describe('treeScene', () => {
     })
   })
 
+  it('[tree-scene] keeps on the plane someone moved well below their own generation', () => {
+    const cardAt = (id: string, y: number): TreeLayout['cards'][number] => ({
+      generation: 1,
+      isRepeated: false,
+      key: id,
+      kind: 'person',
+      personId: id,
+      x: 0,
+      y
+    })
+
+    const scene = treeScene({
+      hasGenerationBands: false,
+      layout: {
+        cardHeight: CARD_HEIGHT,
+        cards: [cardAt('anne', 0), cardAt('simone', 500)],
+        connectors: []
+      },
+      persons: new Map()
+    })
+
+    expect(scene.origin.y + scene.height).toBeGreaterThan(500 + CARD_HEIGHT)
+  })
+
   it('[tree-scene] reads the band years from the births of the people drawn', () => {
     const bornIn = (id: string, year: number): Person => ({
       birth: {
@@ -134,6 +158,7 @@ describe('treeScene', () => {
       id,
       livingOverride: null,
       notes: '',
+      place: null,
       portraitPhotoId: null,
       sex: 'unknown',
       surname: 'Morel'

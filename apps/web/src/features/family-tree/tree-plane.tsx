@@ -40,12 +40,16 @@ export type TreePlaneProps = {
   /** Whether the stickers carry the photos; else a camera marks who has one, shown beside their sticker under the pointer. */
   arePhotosShown: boolean
   focusId: EntityId
+  /** The card being moved, lifted over the others; `null` when none is. */
+  heldKey: string | null
   /** Children whose other parent the visitor chose to hide: the empty slot beside them says so, and offers no adding. */
   hiddenParentChildIds: ReadonlySet<EntityId>
   /** The people hidden while choosing who to show: each card carries a tick, a press toggles it, the hidden fade in place. `null` outside that mode. */
   hiddenWhileChoosing: ReadonlySet<EntityId> | null
   /** Describes how to move between the stickers, on each of them. */
   instructionsId: string
+  /** Whether people can be moved about. */
+  isMovable: boolean
   /** How two people are related, traced over the tree with everyone else faded; `null` when nothing is lit. */
   litPath: KinPath | null
   /** An arrow key pressed on a card; `true` when the key was an arrow, so its default scroll is kept from happening. */
@@ -70,9 +74,11 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
   activeKey,
   arePhotosShown,
   focusId,
+  heldKey,
   hiddenParentChildIds,
   hiddenWhileChoosing,
   instructionsId,
+  isMovable,
   litPath,
   onArrowKey,
   onFocusCard,
@@ -142,7 +148,9 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
     const cardClassName = classNames(
       'tree-card',
       isUnlit(card) && 'unlit',
-      isFaded(card) && 'is-hidden'
+      isFaded(card) && 'is-hidden',
+      isMovable && card.kind === 'person' && 'is-movable',
+      card.key === heldKey && 'is-held'
     )
 
     if (card.kind === 'unknown-parent') {

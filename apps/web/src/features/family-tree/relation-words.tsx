@@ -10,11 +10,22 @@ import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { tellingFiliationKind } from './line-style'
 import type { TreeScene } from './tree-scene'
-import { isBetweenNeighbours, unionMiddle } from './union-marks'
+import { isBetweenCards, unionMiddle } from './union-marks'
 import { useUnionMoment } from './union-words'
 
 /** Above a child's card, where the word of an adoption or a step-child hangs on the line. */
 const DESCENT_WORDS_ABOVE_CARD = 40
+
+/** On the line, at their usual distance from the child's card, or halfway along a line too short for that. */
+const wordsOnDescent = (bar: TreePoint, child: TreePoint): TreePoint => {
+  const length = Math.hypot(bar.x - child.x, bar.y - child.y)
+  const share =
+    length === 0 ? 0 : Math.min(DESCENT_WORDS_ABOVE_CARD / length, 0.5)
+  return {
+    x: child.x + (bar.x - child.x) * share,
+    y: child.y + (bar.y - child.y) * share
+  }
+}
 
 export type PlacedWords = {
   at: TreePoint
@@ -38,7 +49,7 @@ export const useRelationWords = ({
       case 'union': {
         if (connector.union === null) return null
         const { word, years } = unionMoment(connector.union)
-        const isStacked = isBetweenNeighbours(connector.points)
+        const isStacked = isBetweenCards(connector.points)
         return {
           at: unionMiddle(connector.points),
           isDashed: connector.union.kind === 'partnership',
@@ -53,15 +64,17 @@ export const useRelationWords = ({
       }
       case 'descent': {
         const kind = tellingFiliationKind(connector.filiations)
+        const [bar] = connector.points
         const child = connector.points.at(-1)
         if (
+          bar === undefined ||
           child === undefined ||
           (kind !== 'adoption' && kind !== 'step' && kind !== 'foster')
         ) {
           return null
         }
         return {
-          at: { x: child.x, y: child.y - DESCENT_WORDS_ABOVE_CARD },
+          at: wordsOnDescent(bar, child),
           isDashed: false,
           key: `descent-${connector.childId}-${child.x}-${child.y}`,
           lines: [translate(`tree.descent.${kind}`)]

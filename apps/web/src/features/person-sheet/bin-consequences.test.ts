@@ -16,6 +16,7 @@ const person = (id: string): [string, Person] => [
     id,
     livingOverride: null,
     notes: '',
+    place: null,
     portraitPhotoId: null,
     sex: 'unknown',
     surname: 'Morel'

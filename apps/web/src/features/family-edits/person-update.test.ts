@@ -15,6 +15,7 @@ const louis: Person = {
   id: 'louis',
   livingOverride: null,
   notes: '',
+  place: null,
   portraitPhotoId: null,
   sex: 'male',
   surname: 'Morel'

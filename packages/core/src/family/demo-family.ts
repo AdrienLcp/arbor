@@ -37,6 +37,7 @@ const createPerson = ({
     death,
     livingOverride: null,
     notes: '',
+    place: null,
     portraitPhotoId: null,
     ...identity
   },
