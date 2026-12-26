@@ -4,7 +4,6 @@ import { useTranslate } from '@/presentation/i18n/i18n-context'
 /** One line of the legend: a sample of what the tree draws, and the words for it. */
 export type LegendEntry =
   | { isEnded?: boolean; kind: 'line'; style: LineStyle; words: string }
-  | { kind: 'outline'; words: string }
   | { kind: 'sign'; sign: string; words: string }
 
 /** The legend every printed sheet carries, in the order a reader meets the marks. */
@@ -39,7 +38,6 @@ export const usePrintLegendEntries = (): readonly LegendEntry[] => {
       style: 'unknown',
       words: translate('print.legend.unknownLink')
     },
-    { kind: 'outline', words: translate('print.legend.unknownPerson') },
     { kind: 'sign', sign: '†', words: translate('print.legend.deceased') }
   ]
 }

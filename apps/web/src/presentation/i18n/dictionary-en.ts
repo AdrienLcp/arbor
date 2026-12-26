@@ -786,8 +786,7 @@ export const EN_DICTIONARY = defineDictionary({
       marriage: 'Marriage or civil partnership',
       step: 'Partner’s child, foster child: dotted',
       title: 'Legend',
-      unknownLink: 'Unknown link',
-      unknownPerson: 'Unknown person: a slot to fill'
+      unknownLink: 'Unknown link'
     },
     live: {
       text: 'Scan with a phone’s camera: the up-to-date tree, to look at.',
@@ -956,7 +955,6 @@ export const EN_DICTIONARY = defineDictionary({
           }
         }
       }),
-      hiddenParent: 'Hidden',
       hiddenWithMany:
         'Hidden: {name}. Leaving with them: {names}, who hold to the tree only through them.',
       hiddenWithOne:
@@ -1047,15 +1045,11 @@ export const EN_DICTIONARY = defineDictionary({
       },
       withParent: '{word}, with {name}'
     },
-    missing: defineTranslation('{count:plural}', {
-      plural: { count: { one: '{?} to complete', other: '{?} to complete' } }
-    }),
     outline: {
       children: '{name}’s children',
       label: 'The whole family, as a list',
       repeated: '{name}, named above',
-      with: 'with {name}',
-      withUnknown: 'with an unknown person'
+      with: 'with {name}'
     },
     people: defineTranslation('{count:plural}', {
       plural: { count: { one: '{?} person', other: '{?} people' } }
@@ -1088,11 +1082,7 @@ export const EN_DICTIONARY = defineDictionary({
       parents: 'Parents',
       parentsEmpty: 'Their parents are not in the tree yet.',
       previous: 'Up to {name}',
-      siblings: 'Brothers and sisters',
-      unknownPartner: {
-        hint: 'other parent',
-        title: 'Unknown'
-      }
+      siblings: 'Brothers and sisters'
     },
     titleAround: 'The tree, around {name}',
     titleWhole: 'The whole family’s tree',
@@ -1109,11 +1099,10 @@ export const EN_DICTIONARY = defineDictionary({
     unknownParent: {
       action: 'Complete',
       hint: 'unknown parent',
-      hintOf: '{name}’s parent',
-      label: 'Add {name}’s unknown parent',
       title: 'Unknown'
     },
     unplaced: 'Not placed yet',
+    wait: 'Drawing the tree…',
     years: '{first} – {last}',
     zoom: {
       fit: 'See the whole tree',

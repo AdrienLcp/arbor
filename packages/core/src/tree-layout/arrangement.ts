@@ -15,21 +15,12 @@ import {
   SIBLING_BLOCK_GAP
 } from './tree-metrics'
 
-type PersonCard = Extract<TreeCard, { kind: 'person' }>
-type UnknownParentCard = Extract<TreeCard, { kind: 'unknown-parent' }>
-
 /** The family's tree as arranged by hand, before anyone is moved again: everyone once, where they stand. */
 export type Arrangement = {
   lineage: FamilyLineage
-  people: readonly PersonCard[]
+  people: readonly TreeCard[]
   /** The people whose place is still the one worked out for them, not one the family recorded. */
   unplacedIds: ReadonlySet<EntityId>
-  /** The empty slots, each following the person it stands beside. */
-  unknownParents: readonly {
-    besideId: EntityId
-    card: UnknownParentCard
-    offset: TreePoint
-  }[]
 }
 
 /** Places are recorded with a row as tall as the tidy tree's; compact stickers bring the rows as much closer as they do there. */
@@ -40,7 +31,7 @@ const heightScale = (cardHeight: number) =>
   (COMPACT_SCALE * cardHeight) / COMPACT_CARD_HEIGHT
 
 /** How tall a card stands among the recorded places. */
-const RECORDED_CARD_HEIGHT = COMPACT_CARD_HEIGHT / COMPACT_SCALE
+export const RECORDED_CARD_HEIGHT = COMPACT_CARD_HEIGHT / COMPACT_SCALE
 
 /** How close to another card's row, column or edge a dropped card is pulled to it. */
 const ALIGNING_REACH = 10
@@ -96,10 +87,8 @@ export const arrangementOf = (
 ): Arrangement => {
   const lineage = familyLineage(family)
   const tidyCards = layoutWholeFamily(family, startingPersonIds).cards
-  const tidyPeople = tidyCards.filter(
-    (card): card is PersonCard => card.kind === 'person' && !card.isRepeated
-  )
-  const placeOf = ({ personId }: PersonCard) =>
+  const tidyPeople = tidyCards.filter((card) => !card.isRepeated)
+  const placeOf = ({ personId }: TreeCard) =>
     family.persons.get(personId)?.place ?? null
 
   const standing = new Map<EntityId, TreePoint>()
@@ -115,7 +104,7 @@ export const arrangementOf = (
     waiting.length = 0
   }
   while (waiting.length > 0) {
-    const hasStandingRelative = ({ personId }: PersonCard) =>
+    const hasStandingRelative = ({ personId }: TreeCard) =>
       [...relativesOf(lineage, personId)].some((id) => standing.has(id))
     const next = Math.max(waiting.findIndex(hasStandingRelative), 0)
     const [card] = waiting.splice(next, 1)
@@ -134,38 +123,12 @@ export const arrangementOf = (
     standing.set(card.personId, { x, y })
   }
 
-  const drawnChildIds = new Set<EntityId>()
-  const unknownParents = tidyCards.flatMap((card) => {
-    if (card.kind !== 'unknown-parent') return []
-    if (card.childIds.some((id) => drawnChildIds.has(id))) return []
-    for (const id of card.childIds) drawnChildIds.add(id)
-    const parentIds = new Set(
-      card.childIds.flatMap((id) =>
-        lineage.parentLinksOf(id).map(({ parentId }) => parentId)
-      )
-    )
-    const beside = nearestTo(
-      card,
-      tidyPeople.filter(({ personId }) => parentIds.has(personId))
-    )
-    return beside === undefined
-      ? []
-      : [
-          {
-            besideId: beside.personId,
-            card,
-            offset: { x: card.x - beside.x, y: card.y - beside.y }
-          }
-        ]
-  })
-
   return {
     lineage,
     people: tidyPeople.map((card) => ({
       ...card,
       ...(standing.get(card.personId) ?? {})
     })),
-    unknownParents,
     unplacedIds
   }
 }
@@ -181,27 +144,16 @@ export const placeAt = (
 
 /** The arranged tree drawn, its lines following whoever `moved` holds elsewhere. */
 export const layoutArrangement = (
-  { lineage, people, unknownParents }: Arrangement,
+  { lineage, people }: Arrangement,
   {
     isCompact,
     moved = new Map()
   }: { isCompact: boolean; moved?: ReadonlyMap<EntityId, PersonPlace> }
 ): TreeLayout => {
   const cardHeight = isCompact ? COMPACT_CARD_HEIGHT : CARD_HEIGHT
-  const placed = people.map((card) => ({
-    ...card,
-    ...moved.get(card.personId)
-  }))
-  const byId = new Map(placed.map((card) => [card.personId, card]))
-  const cards = [
-    ...placed,
-    ...unknownParents.flatMap(({ besideId, card, offset }) => {
-      const beside = byId.get(besideId)
-      return beside === undefined
-        ? []
-        : [{ ...card, x: beside.x + offset.x, y: beside.y + offset.y }]
-    })
-  ].map((card) => ({ ...card, y: card.y * heightScale(cardHeight) }))
+  const cards = people
+    .map((card) => ({ ...card, ...moved.get(card.personId) }))
+    .map((card) => ({ ...card, y: card.y * heightScale(cardHeight) }))
 
   return {
     cardHeight,

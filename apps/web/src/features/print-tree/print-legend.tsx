@@ -50,20 +50,6 @@ export const PrintLegend: React.FC<PrintLegendProps> = ({
           </g>
         )
       }
-      case 'outline':
-        return (
-          <rect
-            fill={PRINT_PALETTE.paper2}
-            height='5'
-            rx='1'
-            stroke={PRINT_PALETTE.ghost}
-            strokeDasharray='1.2 0.8'
-            strokeWidth='0.45'
-            width='7'
-            x={left + 3}
-            y={middle - 2.5}
-          />
-        )
       case 'sign':
         return (
           <text

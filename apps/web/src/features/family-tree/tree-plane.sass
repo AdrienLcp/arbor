@@ -56,6 +56,13 @@
         cursor: grab
         -webkit-touch-callout: none
 
+      // Making room for whoever is in the hand.
+      &.is-sliding
+        transition: left var(--transition-fast) var(--ease-out), top var(--transition-fast) var(--ease-out)
+
+        @media (prefers-reduced-motion: reduce)
+          transition: none
+
       // In the hand: over everyone else, its shadow further below.
       &.is-held
         cursor: grabbing

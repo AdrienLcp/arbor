@@ -61,9 +61,5 @@ export const firstFocusId = ({
   )
   if (arrivalId) return arrivalId
 
-  const root = layoutWholeFamily(family).cards.find(
-    (card) => card.kind === 'person'
-  )
-
-  return root?.kind === 'person' ? root.personId : null
+  return layoutWholeFamily(family).cards[0]?.personId ?? null
 }

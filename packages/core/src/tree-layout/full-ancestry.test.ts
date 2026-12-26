@@ -131,8 +131,8 @@ describe('[tree-layout] a couple whose every ancestor is known', () => {
     )
     expect(
       new Set(
-        layoutWholeFamily(family, ['his-2-father']).cards.flatMap((card) =>
-          card.kind === 'person' ? [card.personId] : []
+        layoutWholeFamily(family, ['his-2-father']).cards.map(
+          ({ personId }) => personId
         )
       )
     ).toEqual(new Set(family.persons.keys()))

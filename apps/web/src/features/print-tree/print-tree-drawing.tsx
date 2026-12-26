@@ -3,7 +3,6 @@ import type React from 'react'
 import type { EntityId } from '@arbor/protocol/entity-id'
 import { INKS } from '@arbor/protocol/ink'
 
-import { useHiddenPeople } from '@/features/family-pages/hidden-people-provider'
 import { lineStyleOf } from '@/features/family-tree/line-style'
 import type { PersonFace } from '@/features/family-tree/person-face'
 import {
@@ -12,13 +11,11 @@ import {
 } from '@/features/family-tree/relation-words'
 import { pathOf } from '@/features/family-tree/tree-lines'
 import type { TreeScene } from '@/features/family-tree/tree-scene'
-import { useUnknownParentWords } from '@/features/family-tree/use-unknown-parent-words'
-import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import type { PrintContent } from './print-content'
 import { PrintLine } from './print-line'
 import { PRINT_PALETTE } from './print-palette'
-import { Halftone, PrintGhostSlot, PrintSticker } from './print-sticker'
+import { Halftone, PrintSticker } from './print-sticker'
 import { printedWidth } from './print-text'
 import { PRINT_VOICES } from './print-voices'
 
@@ -90,14 +87,7 @@ export const PrintTreeDrawing: React.FC<PrintTreeDrawingProps> = ({
   portraits,
   scene
 }) => {
-  const translate = useTranslate()
   const wordsOf = useRelationWords({ isDated: content.hasDates })
-  const unknownParentWords = useUnknownParentWords()
-  const { hiddenParentChildIds } = useHiddenPeople()
-  const calledName = (personId: EntityId | undefined): string | null => {
-    const face = personId === undefined ? undefined : faces.get(personId)
-    return face === undefined ? null : face.givenNames || face.name
-  }
 
   return (
     <g>
@@ -114,26 +104,10 @@ export const PrintTreeDrawing: React.FC<PrintTreeDrawingProps> = ({
         />
       ))}
       {scene.layout.cards.map((card) => {
-        if (card.kind === 'unknown-parent') {
-          return (
-            <PrintGhostSlot
-              hint={unknownParentWords(calledName(card.childIds[0])).hint}
-              key={card.key}
-              title={translate(
-                card.childIds.some((childId) =>
-                  hiddenParentChildIds.has(childId)
-                )
-                  ? 'tree.choose.hiddenParent'
-                  : 'tree.unknownParent.title'
-              )}
-              x={card.x}
-              y={card.y}
-            />
-          )
-        }
         const face = faces.get(card.personId)
         return face === undefined ? null : (
           <PrintSticker
+            cardHeight={scene.layout.cardHeight}
             face={face}
             hasDates={content.hasDates}
             idPrefix={idPrefix}

@@ -64,14 +64,16 @@ const isInViewport = async (page: Page, name: string): Promise<boolean> => {
   )
 }
 
-/** A phone shows three stickers across: someone off screen is found by name, as a visitor would rather than pan. */
-const bringIntoView = async (page: Page, name: string): Promise<void> => {
+/** A phone shows three stickers across: someone off screen is found by name, which opens their sheet, as a visitor would rather than pan. */
+const reachPerson = async (page: Page, name: string): Promise<void> => {
   // A sheet on its way out still holds the focus, and swallows what is typed behind it.
   await expect(page.locator('.bottom-sheet')).toHaveCount(0)
-  if (await isInViewport(page, name)) return
+  if (await isInViewport(page, name)) {
+    await treePage(page).person(name).click()
+    return
+  }
   await treePage(page).find.fill(name)
   await page.getByRole('option', { name }).click()
-  await expect(treePage(page).person(name)).toBeInViewport()
 }
 
 /**
@@ -83,8 +85,7 @@ export const openSheetFromTree = async (
   page: Page,
   name: string
 ): Promise<void> => {
-  await bringIntoView(page, name)
-  await treePage(page).person(name).click()
+  await reachPerson(page, name)
   await expect(page.locator('.bottom-sheet-content')).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.locator('.bottom-sheet')).toHaveAttribute('data-expanded')

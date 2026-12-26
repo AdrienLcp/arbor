@@ -182,27 +182,24 @@ export const useGoBack = (fallback: string): (() => void) => {
 export const useNavigateTo = (): ((
   path: string,
   options?: NavigateToOptions
-) => void) => {
+) => Promise<void>) => {
   const navigate = useNavigate()
 
-  return (path, options) => {
-    void Promise.resolve(navigate(path, options)).catch(
-      ignoreSupersededNavigation
-    )
-  }
+  return (path, options) =>
+    Promise.resolve(navigate(path, options)).catch(ignoreSupersededNavigation)
 }
 
 /** Opens a person's sheet over the tree. From an open sheet it takes that one's place in the history: Back closes the sheet rather than walking back through everyone visited. */
 export const useOpenPersonSheet = (
   familyId: FamilyId
-): ((personId: EntityId) => void) => {
+): ((personId: EntityId) => Promise<void>) => {
   const navigateTo = useNavigateTo()
 
   return (personId) => {
     // Read at the press: the address moves on before React has drawn the sheet it opens.
     const isSheetOpen =
       matchPath(paths.personSheet, window.location.pathname) !== null
-    navigateTo(personSheetPathFor({ familyId, personId }), {
+    return navigateTo(personSheetPathFor({ familyId, personId }), {
       replace: isSheetOpen
     })
   }

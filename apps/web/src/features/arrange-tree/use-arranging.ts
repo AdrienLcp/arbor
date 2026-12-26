@@ -9,6 +9,7 @@ import {
   arrangingOperation,
   tidyingOperation
 } from '@arbor/core/tree-layout/arrangement'
+import { makingRoomFor } from '@arbor/core/tree-layout/make-room'
 
 import {
   type EditFailure,
@@ -90,15 +91,21 @@ export const useArranging = ({
     if (edit.failure !== null) answerFailure(edit.failure)
   }, [edit.failure])
 
+  /** Whoever stands in the way slides aside, already while the card is in the hand. */
+  const withRoomMade = (personId: EntityId, place: PersonPlace): Places =>
+    arrangement === null
+      ? NOBODY
+      : makingRoomFor(arrangement, { moved: unsaved, personId, place })
+
   return {
     drop: (personId: EntityId, place: PersonPlace) => {
       setHeld(NOBODY)
-      setUnsaved((current) => new Map([...current, [personId, place]]))
+      setUnsaved(new Map([...unsaved, ...withRoomMade(personId, place)]))
     },
     failure: edit.failure?.kind === 'family_moved' ? null : edit.failure,
     hold: (personId: EntityId, place: PersonPlace) => {
       if (edit.failure !== null) edit.dismissFailure()
-      setHeld(new Map([[personId, place]]))
+      setHeld(withRoomMade(personId, place))
     },
     isPending: edit.isPending || isTidying,
     moved: new Map([...unsaved, ...held]),

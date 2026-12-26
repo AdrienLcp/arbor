@@ -6,6 +6,7 @@ import {
   useEffectEvent,
   useLayoutEffect,
   useState,
+  useTransition,
   ViewTransition
 } from 'react'
 
@@ -119,8 +120,6 @@ type FamilyTreeProps = {
   fallbackFocusId: EntityId | null
   /** The family as drawn: without the people this device hides, unless a kinship path or the choice of who to show needs everyone. */
   family: FamilyState
-  /** Children whose other parent is hidden on this device. */
-  hiddenParentChildIds: ReadonlySet<EntityId>
   initialFocusId: EntityId
   /** How two people are related, traced over the whole tree. */
   litKinship: LitKinship | null
@@ -189,7 +188,6 @@ const useLitKinship = (
 const FamilyTree: React.FC<FamilyTreeProps> = ({
   fallbackFocusId,
   family,
-  hiddenParentChildIds,
   initialFocusId,
   litKinship,
   myPersonId
@@ -201,12 +199,14 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
   const day = today()
   const isPhone = useMediaQuery(PHONE_SCREEN)
   const isFolded = useMediaQuery(FOLDED_BAR_SCREEN)
+  /** A large family takes a moment to draw: the page says so while it does. */
+  const [isChanging, startChange] = useTransition()
   const [arePhotosShown, setPhotosShown] = useState(arePhotosShownOnDevice)
   // With the commit rather than the press, so the stickers change along with the drawing and slide to their new places.
   useLayoutEffect(() => applyPhotosShown(arePhotosShown), [arePhotosShown])
   const showPhotos = (areShown: boolean) => {
     rememberPhotosShown(areShown)
-    startTransition(() => setPhotosShown(areShown))
+    startChange(() => setPhotosShown(areShown))
   }
   const sheet = useChildPage()
   const sheetPersonId = useSheetPersonId()
@@ -242,6 +242,7 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
     myPersonId,
     // A computer's side sheet lies over the tree, which stays still beneath it; a phone's bottom sheet would hide the person touched, so the tree turns to them.
     shownPersonId: isPhone ? openPersonId : null,
+    startChange,
     turnsToMe: openPersonId === null
   })
   const faces = usePersonFaces()
@@ -252,13 +253,17 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
   /** Opens "Add someone" next to a person, the one in the middle of the tree by default. */
   const startAdding = (tie: Tie | null, personId: EntityId | null) =>
     setAdding({ anchorId: personId ?? view.focusId, tie })
+  /** Who the search last found, a new object at each search so the same person can be found again; let go once the view changes. */
+  const [sought, setSought] = useState<{ personId: EntityId } | null>(null)
   const isSpread = isPhone && view.scope === 'spread'
   const lit = isSpread ? null : litKinship
   const isChoosing = choice.isChoosing && lit === null
   const focusId = lit?.relativeId ?? view.focusId
   const focusSheetPath = personSheetPathFor({ familyId, personId: focusId })
   /** Touching anyone on the canvas opens their sheet, every change at hand; the tree turns to them behind it. */
-  const openSheetOf = useOpenPersonSheet(familyId)
+  const goToSheetOf = useOpenPersonSheet(familyId)
+  const openSheetOf = (personId: EntityId) =>
+    startChange(() => goToSheetOf(personId))
   /** On a spread, touching the person in the middle opens their sheet; anyone else's page turns to them. */
   const turnSpreadTo = (personId: EntityId) => {
     if (personId === view.focusId) {
@@ -326,10 +331,13 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
     if (shownScope === 'spread') setScope('list')
     choice.startChoosing()
   }
-  /** Picking someone hidden in the search shows them again, with their link to the tree. */
+  /** Picking someone in the search opens their sheet, the tree closing in on them with everyone still around. Someone hidden shows again, with their link to the tree. */
   const pickPerson = (personId: EntityId) => {
     if (choice.hidden.hiddenIds.has(personId)) choice.toggle(personId)
-    showAround(personId)
+    if (shownScope === 'list') setScope('whole')
+    setFocus(personId)
+    startChange(() => setSought({ personId }))
+    openSheetOf(personId)
   }
   const carriedLineOf = (personId: EntityId): string | null =>
     choice.hidden.carriedIds.has(personId)
@@ -357,11 +365,15 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
   const viewMenu = {
     arrangement: shownArrangement,
     onArrangementChange: (picked: TreeArrangement) => {
-      startTransition(() => setPickedArrangement(picked))
+      setSought(null)
+      startChange(() => setPickedArrangement(picked))
       setScope('whole')
     },
     onChoose: startChoosing,
-    onViewChange: setScope,
+    onViewChange: (scope: TreeScope) => {
+      setSought(null)
+      setScope(scope)
+    },
     view: shownScope,
     viewOptions: scopeOptions
   }
@@ -435,7 +447,6 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
           openSheet !== null && isPhone ? BOTTOM_SHEET_PEEK : 0
         }
         focusId={focusId}
-        hiddenParentChildIds={hiddenParentChildIds}
         hiddenWhileChoosing={isChoosing ? choice.hidden.hiddenIds : null}
         isArranged={isFree}
         label={title}
@@ -443,6 +454,7 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
         moves={
           canMove
             ? {
+                movedIds: new Set(arranging.moved.keys()),
                 onDrop: (personId, point) =>
                   arranging.drop(personId, placeOfPoint(point)),
                 onHold: (personId, point) =>
@@ -451,13 +463,12 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
             : null
         }
         onPressPerson={isChoosing ? choice.toggle : openSheetOf}
-        onPressUnknownParent={
-          edit.canEdit ? (childId) => startAdding('parent', childId) : undefined
-        }
         openPersonId={openPersonId}
         peopleToCheck={peopleToCheck(familyWarnings(family))}
         persons={family.persons}
         scene={scene}
+        sideSheetWidth={isPhone ? 0 : SIDE_SHEET_WIDTH}
+        sought={sought}
         today={day}
         // A phone's canvas opens on the focus person at the stickers' own size: the whole tree fitted on its screen would be too small to read.
         wholeTreeView={
@@ -573,6 +584,13 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
               style={{ '--side-sheet-width': `${SIDE_SHEET_WIDTH}px` }}
             >
               <div className='family-tree-drawing'>{drawing()}</div>
+              <div className='family-tree-wait' role='status'>
+                {isChanging ? (
+                  <p className='family-tree-wait-words'>
+                    {translate('tree.wait')}
+                  </p>
+                ) : null}
+              </div>
               {isPhone || openSheet === null ? null : (
                 // The sheet slides in and out as a view transition rather than a keyframe, so the sticker lifted from the tree lands where the sheet stands once in.
                 <ViewTransition
@@ -613,7 +631,7 @@ export const FamilyTreePage: React.FC = () => {
   const translate = useTranslate()
   const { family: response } = useOpenFamily()
   const { me } = useWhoAmI()
-  const { hidden, hiddenParentChildIds, isChoosing } = useHiddenPeople()
+  const { hidden, isChoosing } = useHiddenPeople()
   const myPersonId = personIdOfMe(me)
   const everyone = familyStateOfSnapshot(response.family)
   const sheetPersonId = useSheetPersonId()
@@ -648,9 +666,6 @@ export const FamilyTreePage: React.FC = () => {
         <FamilyTree
           fallbackFocusId={arrivalFocusId}
           family={family}
-          hiddenParentChildIds={
-            isEveryoneDrawn ? new Set() : hiddenParentChildIds
-          }
           initialFocusId={focusId}
           litKinship={litKinship}
           myPersonId={myPersonId}

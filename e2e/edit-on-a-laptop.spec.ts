@@ -42,8 +42,8 @@ test('[e2e] on a laptop, closing a sheet reached from another one goes back to t
 
   await treePage(page).person('Louis Morel').click()
   await expect(page).toHaveURL(/\/tree\/louis-morel$/)
-  await treePage(page).person('Jeanne Morel').click()
-  await expect(page).toHaveURL(/\/tree\/jeanne-morel$/)
+  await treePage(page).person('Pierre Morel').click()
+  await expect(page).toHaveURL(/\/tree\/pierre-morel$/)
   await personSheet(page).close.click()
 
   await expect(page).toHaveURL(new RegExp(`${DEMO_TREE_PATH}$`))

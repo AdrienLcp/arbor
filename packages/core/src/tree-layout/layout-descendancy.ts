@@ -57,12 +57,18 @@ type Spreading = {
 /**
  * The gap the union line of a group crosses, or for a partner further away,
  * the gap just before them: widening it moves this group's anchor right of
- * every group on its left.
+ * every group on its left. `null` for a parent alone, whose children hang
+ * from their own card.
  */
-const anchorGapIndex = (block: DescendancyBlock, group: PartnerGroup) =>
-  Math.abs(group.partnerSlotIndex - block.selfSlotIndex) === 1
-    ? Math.min(group.partnerSlotIndex, block.selfSlotIndex)
-    : group.partnerSlotIndex - 1
+const anchorGapIndex = (
+  { selfSlotIndex }: DescendancyBlock,
+  { partnerSlotIndex }: PartnerGroup
+): number | null => {
+  if (partnerSlotIndex === null) return null
+  return Math.abs(partnerSlotIndex - selfSlotIndex) === 1
+    ? Math.min(partnerSlotIndex, selfSlotIndex)
+    : partnerSlotIndex - 1
+}
 
 const placeBlocks = ({
   hostId,
@@ -108,7 +114,6 @@ const placeBlocks = ({
     slotCards({
       blockKey: block.personId,
       extraGaps: extraGaps(block),
-      generation: block.generation,
       left: leftOf.get(block) ?? 0,
       lineage,
       slots: block.slots,
@@ -120,20 +125,28 @@ const placeBlocks = ({
     const bars: SiblingBar[] = []
     const connectors = block.groups.flatMap(
       (group, stagger): TreeConnector[] => {
-        const { anchor, points } = unionPath({
-          areNeighbours:
-            Math.abs(group.partnerSlotIndex - block.selfSlotIndex) === 1,
-          firstLeft: slotLeftIn(block, block.selfSlotIndex),
-          secondLeft: slotLeftIn(block, group.partnerSlotIndex),
-          stagger,
-          y
-        })
-        const union: TreeConnector = {
-          kind: 'union',
-          points,
-          union: group.union
+        const { partnerSlotIndex } = group
+        const path =
+          partnerSlotIndex === null
+            ? null
+            : unionPath({
+                areNeighbours:
+                  Math.abs(partnerSlotIndex - block.selfSlotIndex) === 1,
+                firstLeft: slotLeftIn(block, block.selfSlotIndex),
+                secondLeft: slotLeftIn(block, partnerSlotIndex),
+                stagger,
+                y
+              })
+        const union: TreeConnector[] =
+          path === null
+            ? []
+            : [{ kind: 'union', points: path.points, union: group.union }]
+        if (group.children.length === 0) return union
+
+        const anchor = path?.anchor ?? {
+          x: selfCenterOf(block),
+          y: y + CARD_HEIGHT
         }
-        if (group.children.length === 0) return [union]
 
         const barY = siblingBarY({ stagger, y })
         const children = group.children.map(({ block: child, filiations }) => ({
@@ -153,7 +166,7 @@ const placeBlocks = ({
           to
         })
         return [
-          union,
+          ...union,
           { kind: 'siblings', points: [anchor, { x: anchor.x, y: barY }] },
           {
             kind: 'siblings',
@@ -257,9 +270,7 @@ const hangTrees = (
   for (const { block, outer, path, tree } of hosted) {
     const host = placed
       .get(block)
-      ?.cards.find(
-        (card) => card.kind === 'person' && card.personId === tree.hostId
-      )
+      ?.cards.find((card) => card.personId === tree.hostId)
     if (host === undefined) return { status: 'impossible' }
     const { inside = [], outside = [] } = Object.groupBy(reached, (one) =>
       outer.has(one.block) ? 'outside' : 'inside'
@@ -365,15 +376,17 @@ const spreadApart = (
   const widened = [
     anchorGapIndex(left.block, left.group),
     anchorGapIndex(right.block, right.group)
-  ].reduce(
-    (current, gapIndex) =>
-      Array.from(
-        { length: Math.max(current.length, gapIndex + 1) },
-        (_, index) =>
-          (current[index] ?? 0) + (index === gapIndex ? 2 * missing : 0)
-      ),
-    gaps
-  )
+  ]
+    .filter((gapIndex) => gapIndex !== null)
+    .reduce(
+      (current, gapIndex) =>
+        Array.from(
+          { length: Math.max(current.length, gapIndex + 1) },
+          (_, index) =>
+            (current[index] ?? 0) + (index === gapIndex ? 2 * missing : 0)
+        ),
+      gaps
+    )
   extraGapsOf.set(left.block, widened)
 }
 

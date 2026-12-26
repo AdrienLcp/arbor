@@ -7,12 +7,12 @@ import type { TreeCard, TreePoint } from '@arbor/core/tree-layout/tree-layout'
 
 import { arrowDirectionOf } from '@/features/family-tree/nearest-card'
 
-type PersonCard = Extract<TreeCard, { kind: 'person' }>
-
 /** Moving people by hand: where the held card is, then where it is let go, as points of the drawing. */
 export type CardMoves = {
   onDrop: (personId: EntityId, point: TreePoint) => void
   onHold: (personId: EntityId, point: TreePoint) => void
+  /** Everyone standing elsewhere than recorded: the one in the hand, and whoever slid aside. */
+  movedIds: ReadonlySet<EntityId>
 }
 
 /** Pixels a mouse travels before a press becomes a move. */
@@ -53,27 +53,27 @@ export const useCardDrag = ({
   /** Letting go of a card, or of a tree panned from a card, is a press to the browser: no sheet opens. */
   const hasJustMoved = useRef(false)
   const pressedAt = useRef<TreePoint | null>(null)
-  const byKeyboard = useRef<{ card: PersonCard; point: TreePoint } | null>(null)
+  const byKeyboard = useRef<{ card: TreeCard; point: TreePoint } | null>(null)
 
-  const hold = useEffectEvent((card: PersonCard, point: TreePoint) =>
+  const hold = useEffectEvent((card: TreeCard, point: TreePoint) =>
     moves?.onHold(card.personId, point)
   )
-  const drop = useEffectEvent((card: PersonCard, point: TreePoint) =>
+  const drop = useEffectEvent((card: TreeCard, point: TreePoint) =>
     moves?.onDrop(card.personId, point)
   )
-  const aligned = useEffectEvent((card: PersonCard, point: TreePoint) =>
-    alignedPoint(point, {
-      cardHeight,
-      others: cards.filter(({ key }) => key !== card.key)
-    })
+  const aligned = useEffectEvent(
+    (point: TreePoint, others: readonly TreeCard[]) =>
+      alignedPoint(point, { cardHeight, others })
   )
   const scale = useEffectEvent(scaleNow)
 
   /** The press to follow, set by the canvas and listened to on the window until it ends. */
   const [press, setPress] = useState<{
-    card: PersonCard
+    card: TreeCard
     element: Element
     isTouch: boolean
+    /** Where everyone else stood at the press: someone sliding aside would never be reached to be stuck to. */
+    others: readonly TreeCard[]
     pointerId: number
     x: number
     y: number
@@ -81,7 +81,7 @@ export const useCardDrag = ({
 
   useEffect(() => {
     if (press === null) return
-    const { card, element, isTouch, pointerId } = press
+    const { card, element, isTouch, others, pointerId } = press
     let isHeld = false
     let point: TreePoint = card
     const lift = () => {
@@ -108,10 +108,13 @@ export const useCardDrag = ({
         if (travelled < MOUSE_SLACK) return
         lift()
       }
-      point = aligned(card, {
-        x: card.x + (event.clientX - press.x) / scale(),
-        y: card.y + (event.clientY - press.y) / scale()
-      })
+      point = aligned(
+        {
+          x: card.x + (event.clientX - press.x) / scale(),
+          y: card.y + (event.clientY - press.y) / scale()
+        },
+        others
+      )
       hold(card, point)
     }
     const letGo = (event: PointerEvent) => {
@@ -148,11 +151,10 @@ export const useCardDrag = ({
     }
   }, [press])
 
-  const personCardAt = (target: EventTarget): PersonCard | null => {
+  const personCardAt = (target: EventTarget): TreeCard | null => {
     const element =
       target instanceof Element ? target.closest('.tree-card') : null
-    const card = element === null ? undefined : cardOfElement(element)
-    return card?.kind === 'person' ? card : null
+    return element === null ? null : (cardOfElement(element) ?? null)
   }
 
   const letGoOfKeyboard = () => {
@@ -199,6 +201,7 @@ export const useCardDrag = ({
           card,
           element: event.target,
           isTouch: event.pointerType === 'touch',
+          others: cards.filter(({ key }) => key !== card.key),
           pointerId: event.pointerId,
           x: event.clientX,
           y: event.clientY

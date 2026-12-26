@@ -6,10 +6,8 @@ import type { EntityId } from '@arbor/protocol/entity-id'
 import type { Union } from '@arbor/protocol/union'
 
 import { PortraitImage } from '@/features/photos/portrait-image'
-import { GhostSlot } from '@/presentation/components/ghost-slot'
 import { SlotButton } from '@/presentation/components/slot-button'
 import { Sticker } from '@/presentation/components/sticker'
-import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { useKinWords } from './kin-words'
 import { unionLineStyle } from './line-style'
@@ -25,7 +23,7 @@ import './focus-couples.sass'
 const MOST_PARTNERS_IN_A_ROW = 1
 
 export type FocusCouple = {
-  partner: PersonFace | null
+  partner: PersonFace
   union: Union | null
 }
 
@@ -67,19 +65,16 @@ export const FocusCouples: React.FC<FocusCouplesProps> = ({
   focus,
   onPressPerson
 }) => {
-  const translate = useTranslate()
   const tagIdPrefix = useId()
   const kin = useKinWords()
   const unionWords = useUnionWords()
   const wordsOf = ({ partner, union }: FocusCouple): string[] => [
-    partner === null
-      ? translate('tree.spread.unknownPartner.hint')
-      : kin.partner(partner, union),
+    kin.partner(partner, union),
     ...(union === null ? [] : [unionWords(union)])
   ]
 
   const keyOf = ({ partner, union }: FocusCouple): string =>
-    `${union?.id ?? 'no-union'}-${partner?.id ?? 'unknown'}`
+    `${union?.id ?? 'no-union'}-${partner.id}`
   const tagIdOf = (couple: FocusCouple): string =>
     `${tagIdPrefix}-${keyOf(couple)}`
 
@@ -88,21 +83,16 @@ export const FocusCouples: React.FC<FocusCouplesProps> = ({
       <div className='focus-couples alone'>
         <FocusSticker focus={focus} key={focus.id} />
         <ul className='focus-couples-list'>
-          {couples.map((couple) =>
-            couple.partner === null ? null : (
-              <li key={couple.union?.id ?? couple.partner.id}>
-                <RelativeButton
-                  face={couple.partner}
-                  lines={wordsOf(couple)}
-                  onPress={() => {
-                    if (couple.partner !== null)
-                      onPressPerson(couple.partner.id)
-                  }}
-                  swatch={unionLineStyle(couple.union)}
-                />
-              </li>
-            )
-          )}
+          {couples.map((couple) => (
+            <li key={couple.union?.id ?? couple.partner.id}>
+              <RelativeButton
+                face={couple.partner}
+                lines={wordsOf(couple)}
+                onPress={() => onPressPerson(couple.partner.id)}
+                swatch={unionLineStyle(couple.union)}
+              />
+            </li>
+          ))}
         </ul>
       </div>
     )
@@ -113,37 +103,29 @@ export const FocusCouples: React.FC<FocusCouplesProps> = ({
 
     return (
       <div className='focus-couples-partner' key={keyOf(couple)}>
-        {partner === null ? (
-          <GhostSlot
-            generation={focus.generation}
-            hint={translate('tree.spread.unknownPartner.hint')}
-            title={translate('tree.spread.unknownPartner.title')}
-          />
-        ) : (
-          <SlotButton
-            aria-describedby={tagIdOf(couple)}
-            aria-label={
-              partner.givenNames === '' && partner.surname === ''
-                ? [partner.name, partner.years]
-                    .filter((words) => words !== '')
-                    .join(', ')
-                : undefined
-            }
-            onPress={() => onPressPerson(partner.id)}
-          >
-            <PersonTravel personId={partner.id}>
-              <Sticker
-                givenNames={partner.givenNames}
-                ink={partner.ink}
-                isDeceased={partner.isDeceased}
-                lifeYears={partner.years}
-                monogram={partner.monogram}
-                portrait={<PortraitImage photoId={partner.portraitPhotoId} />}
-                surname={partner.surname}
-              />
-            </PersonTravel>
-          </SlotButton>
-        )}
+        <SlotButton
+          aria-describedby={tagIdOf(couple)}
+          aria-label={
+            partner.givenNames === '' && partner.surname === ''
+              ? [partner.name, partner.years]
+                  .filter((words) => words !== '')
+                  .join(', ')
+              : undefined
+          }
+          onPress={() => onPressPerson(partner.id)}
+        >
+          <PersonTravel personId={partner.id}>
+            <Sticker
+              givenNames={partner.givenNames}
+              ink={partner.ink}
+              isDeceased={partner.isDeceased}
+              lifeYears={partner.years}
+              monogram={partner.monogram}
+              portrait={<PortraitImage photoId={partner.portraitPhotoId} />}
+              surname={partner.surname}
+            />
+          </PersonTravel>
+        </SlotButton>
       </div>
     )
   }

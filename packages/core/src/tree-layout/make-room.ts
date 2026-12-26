@@ -1,0 +1,89 @@
+import type { EntityId } from '@arbor/protocol/entity-id'
+import type { PersonPlace } from '@arbor/protocol/person'
+
+import { type Arrangement, RECORDED_CARD_HEIGHT } from './arrangement'
+import type { TreePoint } from './tree-layout'
+import { CARD_WIDTH, PARTNER_GAP } from './tree-metrics'
+
+/** The least paper left between two people side by side, unless they are stuck together on purpose. */
+export const MIN_GAP = 16
+/** Places are recorded in whole numbers: cards this close to touching do touch. */
+const ROUNDING = 1
+
+type Direction = -1 | 1
+
+const areLevel = (first: TreePoint, second: TreePoint) =>
+  Math.abs(first.y - second.y) < RECORDED_CARD_HEIGHT - ROUNDING
+
+/** The paper from one card to the next one in a direction, negative when they overlap. */
+const gapToward = (direction: Direction, from: TreePoint, to: TreePoint) =>
+  direction * (to.x - from.x) - CARD_WIDTH
+
+/**
+ * Where everyone goes when one person is put at `place`: whoever they would
+ * cover, or come too close to, slides aside along the row and pushes the
+ * next one in turn. Partners keep their distance, people stuck together stay
+ * so, and nobody else moves.
+ */
+export const makingRoomFor = (
+  { lineage, people }: Arrangement,
+  {
+    moved = new Map(),
+    personId,
+    place
+  }: {
+    /** People already moved, whose new place the family has not recorded yet. */
+    moved?: ReadonlyMap<EntityId, PersonPlace>
+    personId: EntityId
+    place: PersonPlace
+  }
+): ReadonlyMap<EntityId, PersonPlace> => {
+  const before = new Map(
+    people.map((card) => {
+      const { x, y } = moved.get(card.personId) ?? card
+      return [card.personId, { x, y }]
+    })
+  )
+  const partnersOf = (id: EntityId) =>
+    new Set(lineage.unionsOf(id).flatMap(({ partnerIds }) => partnerIds))
+
+  const after = new Map(before).set(personId, place)
+  const pushedToward = new Map<EntityId, Direction>()
+  const pushing = [personId]
+  for (let id = pushing.shift(); id !== undefined; id = pushing.shift()) {
+    const pusher = after.get(id)
+    const pusherBefore = before.get(id)
+    if (pusher === undefined || pusherBefore === undefined) continue
+    const partners = partnersOf(id)
+
+    for (const [otherId, other] of after) {
+      if (otherId === personId || otherId === id || !areLevel(pusher, other))
+        continue
+      const direction = pushedToward.get(id) ?? (other.x < pusher.x ? -1 : 1)
+      if (pushedToward.get(otherId) === -direction) continue
+
+      const gap = gapToward(direction, pusher, other)
+      const gapBefore = gapToward(direction, pusherBefore, other)
+      if (id !== personId && gapBefore < -ROUNDING) continue
+      const kept =
+        id === personId
+          ? Math.abs(gap) <= ROUNDING
+            ? 0
+            : MIN_GAP
+          : Math.min(gapBefore, partners.has(otherId) ? PARTNER_GAP : MIN_GAP)
+      if (gap >= kept - ROUNDING) continue
+
+      after.set(otherId, {
+        x: Math.round(pusher.x + direction * (CARD_WIDTH + kept)),
+        y: other.y
+      })
+      pushedToward.set(otherId, direction)
+      pushing.push(otherId)
+    }
+  }
+  return new Map(
+    [...after]
+      .filter(([id]) => id === personId || pushedToward.has(id))
+      .map(([id, { x, y }]) => [id, { x: Math.round(x), y: Math.round(y) }])
+  )
+}

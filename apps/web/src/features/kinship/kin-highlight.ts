@@ -8,15 +8,10 @@ import type {
 } from '@arbor/core/tree-layout/tree-layout'
 import { CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
-type PersonCard = Extract<TreeCard, { kind: 'person' }>
-
 /** The card a person is drawn on: their own one, not a repeat a second link reaches. */
-const cardsByPerson = (
-  layout: TreeLayout
-): ReadonlyMap<EntityId, PersonCard> => {
-  const cards = new Map<EntityId, PersonCard>()
+const cardsByPerson = (layout: TreeLayout): ReadonlyMap<EntityId, TreeCard> => {
+  const cards = new Map<EntityId, TreeCard>()
   for (const card of layout.cards) {
-    if (card.kind !== 'person') continue
     const known = cards.get(card.personId)
     if (known === undefined || (known.isRepeated && !card.isRepeated)) {
       cards.set(card.personId, card)
@@ -25,15 +20,15 @@ const cardsByPerson = (
   return cards
 }
 
-const middleOf = ({ x, y }: PersonCard, cardHeight: number): TreePoint => ({
+const middleOf = ({ x, y }: TreeCard, cardHeight: number): TreePoint => ({
   x: x + CARD_WIDTH / 2,
   y: y + cardHeight / 2
 })
 
 /** From one card to the next: straight between partners side by side, else down to halfway, across, and down again. */
 const strokeBetween = (
-  from: PersonCard,
-  to: PersonCard,
+  from: TreeCard,
+  to: TreeCard,
   cardHeight: number
 ): TreePoint[] => {
   const start = middleOf(from, cardHeight)

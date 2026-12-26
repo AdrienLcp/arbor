@@ -48,13 +48,7 @@ const movedTo = (family: FamilyState, personId: EntityId, place: PersonPlace) =>
 
 /** Where everyone stands, as the family records it. */
 const placesIn = ({ cardHeight, cards }: TreeLayout) =>
-  new Map(
-    cards.flatMap((card) =>
-      card.kind === 'person'
-        ? [[card.personId, placeAt(card, cardHeight)] as const]
-        : []
-    )
-  )
+  new Map(cards.map((card) => [card.personId, placeAt(card, cardHeight)]))
 
 const drawn = (family: FamilyState) =>
   layoutArrangement(arrangementOf(family), { isCompact: false })
@@ -132,7 +126,6 @@ describe('[arrangement] moving people', () => {
     expect(
       cards.filter(
         (card) =>
-          card.kind === 'person' &&
           card.key !== 'zoe' &&
           Math.abs(card.x - zoe.x) < CARD_WIDTH &&
           Math.abs(card.y - zoe.y) < cardHeight
@@ -158,9 +151,7 @@ describe('[arrangement] the lines', () => {
             : []
         )
       )
-      const people = cards.flatMap((card) =>
-        card.kind === 'person' ? card.personId : []
-      )
+      const people = cards.map(({ personId }) => personId)
 
       expect(people.toSorted()).toEqual([...lineage.personIds].toSorted())
       expect(unions).toHaveLength(new Set(unions).size)

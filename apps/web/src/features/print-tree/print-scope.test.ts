@@ -13,21 +13,23 @@ const demoFamily = () => {
   return family.data
 }
 
+const WITH_PHOTOS = { isCompact: false, startingPersonIds: [] }
+
 const drawnPersonIds = (layout: TreeLayout) =>
-  new Set(
-    layout.cards.flatMap((card) =>
-      card.kind === 'person' ? card.personId : []
-    )
-  )
+  new Set(layout.cards.map(({ personId }) => personId))
 
 describe('[print] who a print carries', () => {
   it('[print] prints the ancestors of someone up to the founders, and none of their cousins', () => {
     const drawn = drawnPersonIds(
-      layoutOfPrintScope(demoFamily(), {
-        depth: 'all',
-        kind: 'ancestors',
-        personId: 'lucie-morel'
-      })
+      layoutOfPrintScope(
+        demoFamily(),
+        {
+          depth: 'all',
+          kind: 'ancestors',
+          personId: 'lucie-morel'
+        },
+        WITH_PHOTOS
+      )
     )
 
     expect(drawn).toContain('auguste-morel')
@@ -38,11 +40,15 @@ describe('[print] who a print carries', () => {
 
   it('[print] stops the ancestors at the chosen depth', () => {
     const drawn = drawnPersonIds(
-      layoutOfPrintScope(demoFamily(), {
-        depth: 2,
-        kind: 'ancestors',
-        personId: 'lucie-morel'
-      })
+      layoutOfPrintScope(
+        demoFamily(),
+        {
+          depth: 2,
+          kind: 'ancestors',
+          personId: 'lucie-morel'
+        },
+        WITH_PHOTOS
+      )
     )
 
     expect(drawn).toContain('pierre-morel')
@@ -51,11 +57,15 @@ describe('[print] who a print carries', () => {
 
   it('[print] prints the descendants of someone, and none of their parents', () => {
     const drawn = drawnPersonIds(
-      layoutOfPrintScope(demoFamily(), {
-        depth: 'all',
-        kind: 'descendants',
-        personId: 'pierre-morel'
-      })
+      layoutOfPrintScope(
+        demoFamily(),
+        {
+          depth: 'all',
+          kind: 'descendants',
+          personId: 'pierre-morel'
+        },
+        WITH_PHOTOS
+      )
     )
 
     expect(drawn).toContain('anne-morel')
@@ -74,9 +84,13 @@ describe('[print] who a print carries', () => {
       persons: new Map([...family.persons, [lucie.id, { ...lucie, place }]])
     }
 
-    const { cardHeight, cards } = layoutOfPrintScope(arranged, {
-      kind: 'whole'
-    })
+    const { cardHeight, cards } = layoutOfPrintScope(
+      arranged,
+      {
+        kind: 'whole'
+      },
+      WITH_PHOTOS
+    )
     const printed = cards.find(({ key }) => key === lucie.id)
 
     expect(printed && placeAt(printed, cardHeight)).toEqual(place)
@@ -86,11 +100,28 @@ describe('[print] who a print carries', () => {
     const family = demoFamily()
 
     expect(
-      layoutOfPrintScope(family, {
-        depth: 3,
-        kind: 'descendants',
-        personId: 'nobody'
-      })
-    ).toEqual(layoutOfPrintScope(family, { kind: 'whole' }))
+      layoutOfPrintScope(
+        family,
+        {
+          depth: 3,
+          kind: 'descendants',
+          personId: 'nobody'
+        },
+        WITH_PHOTOS
+      )
+    ).toEqual(layoutOfPrintScope(family, { kind: 'whole' }, WITH_PHOTOS))
+  })
+
+  it('[print] without photos, lowers the stickers and keeps everyone', () => {
+    const family = demoFamily()
+    const whole = { kind: 'whole' } as const
+    const full = layoutOfPrintScope(family, whole, WITH_PHOTOS)
+    const compact = layoutOfPrintScope(family, whole, {
+      ...WITH_PHOTOS,
+      isCompact: true
+    })
+
+    expect(compact.cardHeight).toBeLessThan(full.cardHeight)
+    expect(drawnPersonIds(compact)).toEqual(drawnPersonIds(full))
   })
 })

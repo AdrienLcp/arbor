@@ -8,14 +8,11 @@ import type {
 } from '@arbor/core/tree-layout/tree-layout'
 import { CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
-/** A person's card hides with them; an unknown parent's empty slot, with the children it stands beside. */
+/** A card hides with its person. */
 export const isCardHidden = (
   card: TreeCard,
   hiddenIds: ReadonlySet<EntityId>
-): boolean =>
-  card.kind === 'person'
-    ? hiddenIds.has(card.personId)
-    : card.childIds.every((childId) => hiddenIds.has(childId))
+): boolean => hiddenIds.has(card.personId)
 
 const touches = (
   card: TreeCard,

@@ -82,7 +82,6 @@ describe('treeScene', () => {
           generation: 2,
           isRepeated: false,
           key: 'anne',
-          kind: 'person',
           personId: 'anne',
           x: 0,
           y: 280
@@ -91,17 +90,8 @@ describe('treeScene', () => {
           generation: 2,
           isRepeated: true,
           key: 'anne@elsewhere',
-          kind: 'person',
           personId: 'anne',
           x: 400,
-          y: 280
-        },
-        {
-          childIds: ['anne'],
-          generation: 2,
-          key: 'unknown',
-          kind: 'unknown-parent',
-          x: 152,
           y: 280
         }
       ],
@@ -117,7 +107,6 @@ describe('treeScene', () => {
     expect(band).toMatchObject({
       births: null,
       generation: 2,
-      missingCount: 1,
       personCount: 1
     })
   })
@@ -127,7 +116,6 @@ describe('treeScene', () => {
       generation: 1,
       isRepeated: false,
       key: id,
-      kind: 'person',
       personId: id,
       x: 0,
       y
@@ -171,7 +159,6 @@ describe('treeScene', () => {
       generation: 1,
       isRepeated: false,
       key: id,
-      kind: 'person',
       personId: id,
       x,
       y: 0

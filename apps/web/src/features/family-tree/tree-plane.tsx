@@ -26,17 +26,15 @@ import { Sticker } from '@/presentation/components/sticker'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import { hiddenConnectors, isCardHidden } from './hidden-connectors'
+import { isLargeTree } from './large-tree'
 import { PersonTravel } from './person-travel'
 import { RelationWords } from './relation-words'
 import { pathOf, TreeLines } from './tree-lines'
 import type { TreeScene } from './tree-scene'
-import { useUnknownParentWords } from './use-unknown-parent-words'
 
 import './tree-plane.sass'
 
 const [FIRST_INK] = INKS
-
-type PersonCard = Extract<TreeCard, { kind: 'person' }>
 
 export type TreePlaneProps = {
   /** The card arrow keys and Tab land on: the only one in the tab order. */
@@ -46,22 +44,20 @@ export type TreePlaneProps = {
   focusId: EntityId
   /** The card being moved, lifted over the others; `null` when none is. */
   heldKey: string | null
-  /** Children whose other parent the visitor chose to hide: the empty slot beside them says so, and offers no adding. */
-  hiddenParentChildIds: ReadonlySet<EntityId>
   /** The people hidden while choosing who to show: each card carries a tick, a press toggles it, the hidden fade in place. `null` outside that mode. */
   hiddenWhileChoosing: ReadonlySet<EntityId> | null
   /** Describes how to move between the stickers, on each of them. */
   instructionsId: string
   /** Whether people can be moved about. */
   isMovable: boolean
+  /** Everyone standing elsewhere than recorded while someone is moved: they slide aside. */
+  movedIds: ReadonlySet<EntityId>
   /** How two people are related, traced over the tree with everyone else faded; `null` when nothing is lit. */
   litPath: KinPath | null
   /** An arrow key pressed on a card; `true` when the key was an arrow, so its default scroll is kept from happening. */
   onArrowKey: (card: TreeCard, key: string) => boolean
   onFocusCard: (card: TreeCard) => void
-  onPressPerson: (card: PersonCard) => void
-  /** Opens the way to add the unknown other parent of this child; left out for a visitor who may not change the tree. */
-  onPressUnknownParent?: (childId: EntityId) => void
+  onPressPerson: (card: TreeCard) => void
   /** The person whose sheet is open beside or under the tree, `null` when none is. */
   openPersonId: EntityId | null
   /** People whose sticker carries the amber tag: one of their dates looks wrong. */
@@ -79,15 +75,14 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
   arePhotosShown,
   focusId,
   heldKey,
-  hiddenParentChildIds,
   hiddenWhileChoosing,
   instructionsId,
   isMovable,
+  movedIds,
   litPath,
   onArrowKey,
   onFocusCard,
   onPressPerson,
-  onPressUnknownParent,
   openPersonId,
   peopleToCheck,
   persons,
@@ -101,7 +96,6 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
     '--slot-height': `${scene.layout.cardHeight}px`,
     '--slot-width': `${CARD_WIDTH}px`
   }
-  const unknownParentWords = useUnknownParentWords()
   const inks = useFamilyInks()
   const highlight =
     litPath === null ? null : kinHighlightOf(scene.layout, litPath)
@@ -125,14 +119,6 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
     '--y': `${y - scene.origin.y}px`
   })
 
-  const calledName = (personId: EntityId | undefined): string | null => {
-    const person = personId === undefined ? undefined : persons.get(personId)
-    if (person === undefined) return null
-    return (
-      person.givenNames ||
-      (personName(person) ?? translate('common.unnamedPerson'))
-    )
-  }
   const walkingProps = (
     card: TreeCard
   ): Pick<ButtonProps, 'excludeFromTabOrder' | 'onFocus' | 'onKeyDown'> &
@@ -154,57 +140,11 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
       'tree-card',
       isUnlit(card) && 'unlit',
       isFaded(card) && 'is-hidden',
-      isMovable && card.kind === 'person' && 'is-movable',
-      card.key === heldKey && 'is-held'
+      isMovable && 'is-movable',
+      card.key === heldKey
+        ? 'is-held'
+        : movedIds.has(card.personId) && 'is-sliding'
     )
-
-    if (card.kind === 'unknown-parent') {
-      const [childId] = card.childIds
-      const words = unknownParentWords(calledName(childId))
-      const isParentHidden = card.childIds.some((id) =>
-        hiddenParentChildIds.has(id)
-      )
-      if (
-        onPressUnknownParent === undefined ||
-        childId === undefined ||
-        isChoosing ||
-        isParentHidden
-      ) {
-        return (
-          <GhostSlot
-            className={cardClassName}
-            generation={card.generation}
-            hint={words.hint}
-            key={card.key}
-            style={{ ...slotSize, ...placeOf(card) }}
-            title={translate(
-              isParentHidden
-                ? 'tree.choose.hiddenParent'
-                : 'tree.unknownParent.title'
-            )}
-          />
-        )
-      }
-      return (
-        <SlotButton
-          aria-describedby={instructionsId}
-          aria-label={words.label}
-          className={cardClassName}
-          key={card.key}
-          onPress={() => onPressUnknownParent(childId)}
-          style={placeOf(card)}
-          {...walkingProps(card)}
-        >
-          <GhostSlot
-            action={translate('tree.unknownParent.action')}
-            generation={card.generation}
-            hint={words.hint}
-            style={slotSize}
-            title={translate('tree.unknownParent.title')}
-          />
-        </SlotButton>
-      )
-    }
 
     const person = persons.get(card.personId)
     if (person === undefined) return null
@@ -238,7 +178,7 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
           <GhostSlot
             action={translate('tree.unknownParent.action')}
             generation={card.generation}
-            hint={unknownParentWords(null).hint}
+            hint={translate('tree.unknownParent.hint')}
             style={slotSize}
             title={translate('tree.unknownParent.title')}
           />
@@ -294,7 +234,11 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
     return card.isRepeated ? (
       withPhoto
     ) : (
-      <PersonTravel key={card.key} personId={card.personId}>
+      <PersonTravel
+        isStill={isLargeTree(persons)}
+        key={card.key}
+        personId={card.personId}
+      >
         {withPhoto}
       </PersonTravel>
     )

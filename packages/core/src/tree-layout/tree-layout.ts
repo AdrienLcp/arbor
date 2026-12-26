@@ -15,28 +15,19 @@ type CardPlacement = {
   y: number
 }
 
-/** A sticker on the canvas: a person, or the empty slot of an unknown other parent. */
-export type TreeCard = CardPlacement &
-  (
-    | {
-        /** The person is drawn elsewhere already: a second link reaches them. */
-        isRepeated: boolean
-        kind: 'person'
-        personId: EntityId
-      }
-    | {
-        /** The children whose other parent is this unknown one, in the order they are drawn. */
-        childIds: readonly EntityId[]
-        kind: 'unknown-parent'
-      }
-  )
+/** A person's sticker on the canvas. */
+export type TreeCard = CardPlacement & {
+  /** The person is drawn elsewhere already: a second link reaches them. */
+  isRepeated: boolean
+  personId: EntityId
+}
 
 /** A line on the canvas, as a polyline of orthogonal segments. */
 export type TreeConnector =
   | {
       kind: 'union'
       points: readonly TreePoint[]
-      /** `null` between parents with no recorded union, or beside an unknown parent. */
+      /** `null` between parents with no recorded union. */
       union: Union | null
     }
   | { kind: 'siblings'; points: readonly TreePoint[] }

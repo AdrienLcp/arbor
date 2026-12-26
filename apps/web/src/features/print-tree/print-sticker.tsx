@@ -18,11 +18,35 @@ const CAPTION_WIDTH = CARD_WIDTH - 2 * PADDING - 2
 const CENTRE = CARD_WIDTH / 2
 /** A deceased person's art, dulled toward grey (The Matte Means Gone Rule). */
 const MATTE_SHARE = 0.58
-/** The caption's baselines from the art's bottom: three lines spread out, four drawn closer so the place fits. */
-const CAPTION_BASELINES = {
-  four: [23, 38, 54, 70],
-  three: [27, 43, 62]
-} as const
+/** The ink across the top of a sticker without art, as on screen. */
+const EDGE_HEIGHT = 5
+
+type LineSize = { size: number; smallest: number }
+type Caption = {
+  /** From the caption's top: three lines spread out, four drawn closer so the place fits. */
+  baselines: { four: readonly number[]; three: readonly number[] }
+  given: LineSize
+  place: LineSize
+  surname: LineSize
+  years: LineSize
+}
+
+/** Under a photo. */
+const CAPTION_UNDER_ART: Caption = {
+  baselines: { four: [23, 38, 54, 70], three: [27, 43, 62] },
+  given: { size: 15, smallest: 10 },
+  place: { size: 10.5, smallest: 7 },
+  surname: { size: 11.5, smallest: 8 },
+  years: { size: 13, smallest: 8.5 }
+}
+/** Alone on the sticker: as large as its width allows, to be read from a sheet on the wall. */
+const CAPTION_ALONE: Caption = {
+  baselines: { four: [21, 38, 57, 73], three: [25, 46, 69] },
+  given: { size: 22, smallest: 10 },
+  place: { size: 12, smallest: 7 },
+  surname: { size: 17, smallest: 8 },
+  years: { size: 18, smallest: 8.5 }
+}
 
 /** The halftone pattern of an ink's art, declared once per sheet. */
 export const halftoneId = (prefix: string, ink: Ink): string =>
@@ -92,9 +116,11 @@ const CaptionLine: React.FC<CentredLine & { x: number }> = ({
   </text>
 )
 
-/** A person's sticker on paper: flat, with the screen's art, monogram or photo, and caption; matte with a rule when they have died. */
+/** A person's sticker on paper: flat, with their photo when photos are printed, and caption; matte with a rule when they have died. */
 export const PrintSticker: React.FC<
   Spot & {
+    /** The height the layout gave the card: lower when no sticker carries art. */
+    cardHeight: number
     face: PersonFace
     hasDates: boolean
     /** Prefix of the sheet's pattern ids. */
@@ -103,10 +129,22 @@ export const PrintSticker: React.FC<
     isRepeated: boolean
     /** Where they were born and died, empty to print none. */
     place: string
-    /** Their photo as a data URL cropped to the art, `null` for the monogram. */
+    /** Their photo as a data URL cropped to the art, `null` when they have none. */
     portrait: string | null
   }
-> = ({ face, hasDates, idPrefix, isRepeated, place, portrait, x, y }) => {
+> = ({
+  cardHeight,
+  face,
+  hasDates,
+  idPrefix,
+  isRepeated,
+  place,
+  portrait,
+  x,
+  y
+}) => {
+  const hasArt = cardHeight === CARD_HEIGHT
+  const caption = hasArt ? CAPTION_UNDER_ART : CAPTION_ALONE
   const inks = PRINT_INKS[face.ink]
   const art = face.isDeceased
     ? mixColors(inks.fill, PRINT_PALETTE.matte, MATTE_SHARE)
@@ -114,17 +152,17 @@ export const PrintSticker: React.FC<
   const years = hasDates ? face.years : ''
   const baselines =
     years !== '' && place !== ''
-      ? CAPTION_BASELINES.four
-      : CAPTION_BASELINES.three
-  const [givenY, surnameY, yearsY, placeY] = baselines
-  const captionTop = y + PADDING + ART_HEIGHT
+      ? caption.baselines.four
+      : caption.baselines.three
+  const [givenY = 0, surnameY = 0, yearsY = 0, placeY] = baselines
+  const captionTop = y + (hasArt ? PADDING + ART_HEIGHT : EDGE_HEIGHT)
   const artClipId = `${idPrefix}-art-${Math.round(x)}-${Math.round(y)}`
 
   return (
     <g>
       <rect
         fill={PRINT_PALETTE.sticker}
-        height={CARD_HEIGHT}
+        height={cardHeight}
         rx='7'
         stroke={isRepeated ? PRINT_PALETTE.ghost : PRINT_PALETTE.stickerEdge}
         strokeDasharray={isRepeated ? '5 4' : undefined}
@@ -133,80 +171,76 @@ export const PrintSticker: React.FC<
         x={x}
         y={y}
       />
-      <rect
-        fill={art}
-        height={ART_HEIGHT}
-        rx='4'
-        width={CARD_WIDTH - 2 * PADDING}
-        x={x + PADDING}
-        y={y + PADDING}
-      />
-      {portrait === null ? (
+      {hasArt ? (
         <>
-          {face.isDeceased ? null : (
-            <rect
-              fill={`url(#${halftoneId(idPrefix, face.ink)})`}
-              height={ART_HEIGHT}
-              rx='4'
-              width={CARD_WIDTH - 2 * PADDING}
-              x={x + PADDING}
-              y={y + PADDING}
-            />
-          )}
-          <text
-            fill={inks.on}
-            fontFamily={PRINT_VOICES.heading.family}
-            fontSize='32'
-            textAnchor='middle'
-            x={x + CENTRE}
-            y={y + PADDING + ART_HEIGHT / 2 + 11}
-          >
-            {face.monogram}
-          </text>
-        </>
-      ) : (
-        <>
-          <clipPath id={artClipId}>
-            <rect
-              height={ART_HEIGHT}
-              rx='4'
-              width={STICKER_ART.width}
-              x={x + PADDING}
-              y={y + PADDING}
-            />
-          </clipPath>
-          <image
-            clipPath={`url(#${artClipId})`}
+          <rect
+            fill={art}
             height={ART_HEIGHT}
-            href={portrait}
-            width={STICKER_ART.width}
+            rx='4'
+            width={CARD_WIDTH - 2 * PADDING}
             x={x + PADDING}
             y={y + PADDING}
           />
+          {portrait === null ? (
+            face.isDeceased ? null : (
+              <rect
+                fill={`url(#${halftoneId(idPrefix, face.ink)})`}
+                height={ART_HEIGHT}
+                rx='4'
+                width={CARD_WIDTH - 2 * PADDING}
+                x={x + PADDING}
+                y={y + PADDING}
+              />
+            )
+          ) : (
+            <>
+              <clipPath id={artClipId}>
+                <rect
+                  height={ART_HEIGHT}
+                  rx='4'
+                  width={STICKER_ART.width}
+                  x={x + PADDING}
+                  y={y + PADDING}
+                />
+              </clipPath>
+              <image
+                clipPath={`url(#${artClipId})`}
+                height={ART_HEIGHT}
+                href={portrait}
+                width={STICKER_ART.width}
+                x={x + PADDING}
+                y={y + PADDING}
+              />
+              {face.isDeceased ? (
+                <rect
+                  fill={PRINT_PALETTE.matte}
+                  fillOpacity={MATTE_SHARE}
+                  height={ART_HEIGHT}
+                  rx='4'
+                  width={STICKER_ART.width}
+                  x={x + PADDING}
+                  y={y + PADDING}
+                />
+              ) : null}
+            </>
+          )}
           {face.isDeceased ? (
-            <rect
-              fill={PRINT_PALETTE.matte}
-              fillOpacity={MATTE_SHARE}
-              height={ART_HEIGHT}
-              rx='4'
-              width={STICKER_ART.width}
-              x={x + PADDING}
-              y={y + PADDING}
+            <path
+              d={`M${x + 16} ${y + 80}H${x + CARD_WIDTH - 16}`}
+              stroke={PRINT_PALETTE.ink}
+              strokeWidth='1'
             />
           ) : null}
         </>
-      )}
-      {face.isDeceased ? (
+      ) : (
         <path
-          d={`M${x + 16} ${y + 80}H${x + CARD_WIDTH - 16}`}
-          stroke={PRINT_PALETTE.ink}
-          strokeWidth='1'
+          d={`M${x} ${y + 7}a7 7 0 0 1 7 -7h${CARD_WIDTH - 14}a7 7 0 0 1 7 7z`}
+          fill={art}
         />
-      ) : null}
+      )}
       <CaptionLine
         fill={PRINT_PALETTE.ink}
-        size={15}
-        smallest={10}
+        {...caption.given}
         text={face.givenNames}
         voice='name'
         x={x}
@@ -214,8 +248,7 @@ export const PrintSticker: React.FC<
       />
       <CaptionLine
         fill={PRINT_PALETTE.inkSoft}
-        size={11.5}
-        smallest={8}
+        {...caption.surname}
         text={face.surname.toLocaleUpperCase()}
         tracking={0.9}
         voice='label'
@@ -225,8 +258,7 @@ export const PrintSticker: React.FC<
       {years === '' ? null : (
         <CaptionLine
           fill={PRINT_PALETTE.ink}
-          size={13}
-          smallest={8.5}
+          {...caption.years}
           text={years}
           voice='label'
           x={x}
@@ -236,8 +268,7 @@ export const PrintSticker: React.FC<
       {place === '' ? null : (
         <CaptionLine
           fill={PRINT_PALETTE.inkSoft}
-          size={10.5}
-          smallest={7}
+          {...caption.place}
           text={place}
           voice='text'
           x={x}
@@ -247,40 +278,3 @@ export const PrintSticker: React.FC<
     </g>
   )
 }
-
-/** An unknown parent's empty slot on paper: a dashed outline and who belongs there. */
-export const PrintGhostSlot: React.FC<
-  Spot & { hint: string; title: string }
-> = ({ hint, title, x, y }) => (
-  <g>
-    <rect
-      fill={PRINT_PALETTE.paper2}
-      height={CARD_HEIGHT}
-      rx='7'
-      stroke={PRINT_PALETTE.ghost}
-      strokeDasharray='6 4'
-      strokeWidth='2'
-      width={CARD_WIDTH}
-      x={x}
-      y={y}
-    />
-    <CaptionLine
-      fill={PRINT_PALETTE.inkSoft}
-      size={19}
-      smallest={12}
-      text={title.toLocaleUpperCase()}
-      voice='heading'
-      x={x}
-      y={y + 68}
-    />
-    <CaptionLine
-      fill={PRINT_PALETTE.inkSoft}
-      size={13}
-      smallest={9}
-      text={hint}
-      voice='text'
-      x={x}
-      y={y + 88}
-    />
-  </g>
-)

@@ -109,7 +109,7 @@ const missingRoom = ({
   )
 
 const isPerson = (card: TreeCard, personId: EntityId) =>
-  card.kind === 'person' && card.personId === personId
+  card.personId === personId
 
 /**
  * The tree over its host's card in the tree below, clear of `inner`, what

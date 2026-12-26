@@ -28,7 +28,7 @@ export const DeleteFamilySettings: React.FC = () => {
       () => deleteFamily({ confirmedName, familyId, key }),
       () => {
         forgetFamily(familyId)
-        navigateTo(paths.home, {
+        void navigateTo(paths.home, {
           replace: true,
           state: { deletedFamilyName: familyName } satisfies DeletedFamilyState
         })

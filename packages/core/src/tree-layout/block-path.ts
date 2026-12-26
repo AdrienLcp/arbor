@@ -22,7 +22,6 @@ export const drawsPartner =
     slots.some(
       (slot, index) =>
         index !== selfSlotIndex &&
-        slot.kind === 'person' &&
         !slot.isRepeated &&
         slot.personId === personId
     )

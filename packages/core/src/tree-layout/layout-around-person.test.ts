@@ -7,6 +7,7 @@ import { generatedFamily } from './generated-family'
 import { layoutAroundPerson } from './layout-around-person'
 import { layoutDefects } from './layout-defects'
 import type { TreeLayout } from './tree-layout'
+import { CARD_HEIGHT, CARD_WIDTH } from './tree-metrics'
 
 const demoFamily = () => {
   const family = replayOperations(DEMO_FAMILY_OPERATIONS)
@@ -26,9 +27,7 @@ const around = (
 }
 
 const drawnPersonIds = (layout: TreeLayout) =>
-  layout.cards
-    .flatMap((card) => (card.kind === 'person' ? card.personId : []))
-    .toSorted()
+  layout.cards.map(({ personId }) => personId).toSorted()
 
 const NO_DEFECT = {
   crossingLines: [],
@@ -73,12 +72,20 @@ describe('[tree-layout] around a person', () => {
     )
   })
 
-  it('[tree-layout] names the child whose other parent is unknown', () => {
-    const unknown = around(demoFamily(), 'rene-morel').cards.filter(
-      (card) => card.kind === 'unknown-parent'
+  it('[tree-layout] hangs a child with one known parent from that parent alone', () => {
+    const layout = around(demoFamily(), 'rene-morel')
+    const parent = layout.cards.find(
+      ({ personId }) => personId === 'jeanne-morel'
+    )
+    const descent = layout.connectors.find(
+      (connector) =>
+        connector.kind === 'descent' && connector.childId === 'rene-morel'
     )
 
-    expect(unknown).toMatchObject([{ childIds: ['rene-morel'] }])
+    expect(descent?.points[0]).toEqual({
+      x: (parent?.x ?? 0) + CARD_WIDTH / 2,
+      y: (parent?.y ?? 0) + CARD_HEIGHT
+    })
   })
 
   it('[tree-layout] centres a person’s parents above them', () => {

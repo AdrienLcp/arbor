@@ -29,7 +29,7 @@ export const useCreateFamily = () => {
         }
 
         scrollPageToTop()
-        navigateTo(familyTreePathFor(created.data), { replace: true })
+        void navigateTo(familyTreePathFor(created.data), { replace: true })
       })
     })
   }

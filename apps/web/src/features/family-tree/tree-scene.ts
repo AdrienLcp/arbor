@@ -23,8 +23,6 @@ export type GenerationBand = {
   /** The earliest and latest birth years known in the band; `null` when none is. */
   births: { first: number; last: number } | null
   generation: number
-  /** Outlines of unknown parents: slots still to complete. */
-  missingCount: number
   personCount: number
   top: number
 }
@@ -60,19 +58,13 @@ const bandsOf = (
   const rows = Map.groupBy(layout.cards, (card) => card.generation)
 
   return Array.from(rows, ([generation, cards]): GenerationBand => {
-    const personIds = [
-      ...new Set(
-        cards.flatMap((card) => (card.kind === 'person' ? card.personId : []))
-      )
-    ]
+    const personIds = [...new Set(cards.map(({ personId }) => personId))]
     const cardTops = cards.map((card) => card.y)
 
     return {
       births: birthsOf(personIds, persons),
       bottom: Math.max(...cardTops) + layout.cardHeight + BAND_BELOW_CARDS,
       generation,
-      missingCount: cards.filter((card) => card.kind === 'unknown-parent')
-        .length,
       personCount: personIds.length,
       top: Math.min(...cardTops) - BAND_ABOVE_CARDS
     }

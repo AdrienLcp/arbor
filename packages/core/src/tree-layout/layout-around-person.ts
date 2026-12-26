@@ -47,19 +47,14 @@ const parentCouple = ({
   const slots = parentIds.map((personId): BlockSlot => {
     const isRepeated = drawn.has(personId)
     drawn.add(personId)
-    return { isRepeated, kind: 'person', personId }
+    return { isRepeated, personId }
   })
-  const withUnknownParent: readonly BlockSlot[] =
-    slots.length === 1
-      ? [...slots, { childIds: [childId], kind: 'unknown-parent' }]
-      : slots
-
   return {
     childId,
     filiations,
     generation: Math.max(...parentIds.map(lineage.generationOf)),
     parents: slots.flatMap((slot) =>
-      slot.kind === 'person' && !slot.isRepeated
+      !slot.isRepeated
         ? (parentCouple({
             childId: slot.personId,
             drawn,
@@ -68,26 +63,17 @@ const parentCouple = ({
           }) ?? [])
         : []
     ),
-    slots: withUnknownParent
+    slots
   }
 }
 
 const unionBetween = (
   lineage: FamilyLineage,
   [first, second]: readonly [BlockSlot, BlockSlot]
-) => {
-  if (first.kind !== 'person') return null
-  const secondId = second.kind === 'person' ? second.personId : null
-  return (
-    lineage
-      .unionsOf(first.personId)
-      .find(({ partnerIds }) =>
-        secondId === null
-          ? partnerIds[1] === null
-          : partnerIds.includes(secondId)
-      ) ?? null
-  )
-}
+) =>
+  lineage
+    .unionsOf(first.personId)
+    .find(({ partnerIds }) => partnerIds.includes(second.personId)) ?? null
 
 const layoutAncestors = ({
   focusCenter,
@@ -107,7 +93,6 @@ const layoutAncestors = ({
   const cards = nodes.flatMap((node) =>
     slotCards({
       blockKey: `parents-of:${node.data.childId}`,
-      generation: node.data.generation,
       left: leftOf(node),
       lineage,
       slots: node.data.slots,
@@ -118,7 +103,7 @@ const layoutAncestors = ({
   const childTopCenter = (node: typeof tree): TreePoint => {
     if (node.parent === null) return focusCenter
     const index = node.parent.data.slots.findIndex(
-      (slot) => slot.kind === 'person' && slot.personId === node.data.childId
+      (slot) => slot.personId === node.data.childId
     )
     return {
       x: slotLeft({ index, left: leftOf(node.parent) }) + CARD_WIDTH / 2,
@@ -143,8 +128,11 @@ const layoutAncestors = ({
       }),
       union: unionBetween(lineage, slots)
     }))
-    const [first] = unions
-    if (first === undefined) return []
+    // A parent alone: the line leaves from their own card.
+    const anchor = unions[0]?.path.anchor ?? {
+      x: slotLeft({ index: 0, left }) + CARD_WIDTH / 2,
+      y: y + CARD_HEIGHT
+    }
 
     return [
       ...unions.map(
@@ -159,7 +147,7 @@ const layoutAncestors = ({
         filiations: node.data.filiations,
         kind: 'descent',
         points: descentPath({
-          anchor: first.path.anchor,
+          anchor,
           barY: siblingBarY({ stagger: 0, y }),
           child: childTopCenter(node)
         })
@@ -192,12 +180,8 @@ export const layoutAroundPerson = (
     lineage,
     rootId: focusId
   })
-  const focusCard = below.cards.find(
-    (card) => card.kind === 'person' && card.personId === focusId
-  )
-  const drawn = new Set(
-    below.cards.flatMap((card) => (card.kind === 'person' ? card.personId : []))
-  )
+  const focusCard = below.cards.find((card) => card.personId === focusId)
+  const drawn = new Set(below.cards.map(({ personId }) => personId))
   const parents = parentCouple({
     childId: focusId,
     drawn,

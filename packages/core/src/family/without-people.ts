@@ -29,17 +29,3 @@ export const withoutPeople = (
     )
   }
 }
-
-/** The children who lose a parent when `personIds` leave the drawing: the slot beside them stands for someone hidden, not someone unknown. */
-export const childrenLosingAParent = (
-  family: FamilyState,
-  personIds: ReadonlySet<EntityId>
-): ReadonlySet<EntityId> =>
-  new Set(
-    [...family.filiations.values()]
-      .filter(
-        ({ childId, parentId }) =>
-          personIds.has(parentId) && !personIds.has(childId)
-      )
-      .map(({ childId }) => childId)
-  )

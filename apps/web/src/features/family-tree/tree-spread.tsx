@@ -99,10 +99,10 @@ export const TreeSpread: React.FC<TreeSpreadProps> = ({
     const face = faces.get(filiation.parentId)
     return face === undefined ? [] : [{ face, filiation }]
   })
-  const couples = close.couples.map(({ partnerId, union }) => ({
-    partner: partnerId === null ? null : (faces.get(partnerId) ?? null),
-    union
-  }))
+  const couples = close.couples.flatMap(({ partnerId, union }) => {
+    const partner = partnerId === null ? undefined : faces.get(partnerId)
+    return partner === undefined ? [] : [{ partner, union }]
+  })
   const children = close.couples.flatMap(({ children: coupleChildren }) =>
     coupleChildren.flatMap(({ childId, filiation, otherParentFiliations }) => {
       const face = faces.get(childId)

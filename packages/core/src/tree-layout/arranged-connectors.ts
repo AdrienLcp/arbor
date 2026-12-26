@@ -6,8 +6,6 @@ import type { FamilyLineage } from './family-lineage'
 import type { TreeCard, TreeConnector, TreePoint } from './tree-layout'
 import { CARD_WIDTH } from './tree-metrics'
 
-type PersonCard = Extract<TreeCard, { kind: 'person' }>
-
 /** Between the places two lines enter the top of one card: a child raised by two couples. */
 const ENTRY_STEP = 20
 
@@ -135,17 +133,6 @@ const descentPoints = ({
   ]
 }
 
-/** The empty slot of the partner a couple does not know, when the drawing holds one. */
-const unknownPartnerOf = (
-  couple: Couple,
-  cards: readonly TreeCard[]
-): TreeCard | undefined =>
-  cards.find(
-    (card) =>
-      card.kind === 'unknown-parent' &&
-      couple.children.some(({ childId }) => card.childIds.includes(childId))
-  )
-
 /**
  * Every union and every filiation drawn once between cards standing
  * anywhere, so the lines follow whoever is moved. A child of two couples, a
@@ -160,17 +147,15 @@ export const arrangedConnectors = ({
   cards: readonly TreeCard[]
   lineage: FamilyLineage
 }): TreeConnector[] => {
-  const personCards = new Map<EntityId, PersonCard>(
-    cards.flatMap((card) =>
-      card.kind === 'person' ? [[card.personId, card] as const] : []
-    )
+  const personCards = new Map<EntityId, TreeCard>(
+    cards.map((card) => [card.personId, card])
   )
   const drawnUnionIds = new Set<EntityId>()
   const drawnFiliationIds = new Set<EntityId>()
   const entriesOf = new Map<EntityId, number>()
 
   const connectorsOf = (
-    parent: PersonCard,
+    parent: TreeCard,
     couple: Couple,
     stagger: number
   ): TreeConnector[] => {
@@ -194,9 +179,7 @@ export const arrangedConnectors = ({
     if (couple.union !== null) drawnUnionIds.add(couple.union.id)
 
     const partner =
-      couple.partnerId === null
-        ? unknownPartnerOf(couple, cards)
-        : personCards.get(couple.partnerId)
+      couple.partnerId === null ? undefined : personCards.get(couple.partnerId)
     const tie =
       partner === undefined
         ? null

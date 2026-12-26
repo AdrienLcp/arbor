@@ -793,8 +793,7 @@ export const FR_DICTIONARY = defineDictionary({
       marriage: 'Mariage ou PACS',
       step: 'Enfant du conjoint, enfant accueilli : pointillés',
       title: 'Légende',
-      unknownLink: 'Lien inconnu',
-      unknownPerson: 'Personne inconnue : case à compléter'
+      unknownLink: 'Lien inconnu'
     },
     live: {
       text: 'Scannez avec l’appareil photo d’un téléphone : l’arbre à jour, à consulter.',
@@ -965,7 +964,6 @@ export const FR_DICTIONARY = defineDictionary({
           }
         }
       }),
-      hiddenParent: 'Caché',
       hiddenWithMany:
         'Caché : {name}. Partent avec : {names}, qui ne tiennent à l’arbre que par là.',
       hiddenWithOne:
@@ -1072,15 +1070,11 @@ export const FR_DICTIONARY = defineDictionary({
       },
       withParent: '{word}, avec {name}'
     },
-    missing: defineTranslation('{count:plural}', {
-      plural: { count: { one: '{?} à compléter', other: '{?} à compléter' } }
-    }),
     outline: {
       children: 'Les enfants de {name}',
       label: 'Toute la famille, en liste',
       repeated: '{name}, déjà nommé plus haut',
-      with: 'avec {name}',
-      withUnknown: 'avec une personne inconnue'
+      with: 'avec {name}'
     },
     people: defineTranslation('{count:plural}', {
       plural: { count: { one: '{?} personne', other: '{?} personnes' } }
@@ -1113,11 +1107,7 @@ export const FR_DICTIONARY = defineDictionary({
       parents: 'Ses parents',
       parentsEmpty: 'Ses parents ne sont pas encore dans l’arbre.',
       previous: 'Monter vers {name}',
-      siblings: 'Ses frères et sœurs',
-      unknownPartner: {
-        hint: 'l’autre parent',
-        title: 'Inconnu'
-      }
+      siblings: 'Ses frères et sœurs'
     },
     titleAround: 'L’arbre, autour de {name}',
     titleWhole: 'L’arbre de toute la famille',
@@ -1134,11 +1124,10 @@ export const FR_DICTIONARY = defineDictionary({
     unknownParent: {
       action: 'Compléter',
       hint: 'parent inconnu',
-      hintOf: 'parent de {name}',
-      label: 'Ajouter le parent inconnu de {name}',
       title: 'Inconnu'
     },
     unplaced: 'Pas encore placés',
+    wait: 'L’arbre se dessine…',
     years: '{first} – {last}',
     zoom: {
       fit: 'Voir tout l’arbre',

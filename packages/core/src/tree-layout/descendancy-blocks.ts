@@ -15,18 +15,20 @@ export type ChildBranch = {
   filiations: readonly Filiation[]
 }
 
-/** The children a person had with one partner, or with no known one. */
+/** The children a person had with one partner, or raised with no other parent recorded. */
 export type PartnerGroup = {
   children: readonly ChildBranch[]
-  partnerSlotIndex: number
+  /** `null` when no other parent is recorded: the children hang from the person alone. */
+  partnerSlotIndex: number | null
   /** `null` when the parents never formed a recorded union. */
   union: Union | null
 }
 
 /**
  * A relative by descent and their partners side by side — the first partner
- * on the left, later ones and an unknown one on the right — with each child
- * under the couple it came from. Groups follow the slots, left to right.
+ * on the left, later ones on the right — with each child under the
+ * couple it came from, or under the only parent it has. Groups follow the
+ * slots, left to right.
  */
 export type DescendancyBlock = {
   /** Every group's children, left to right. */
@@ -151,12 +153,12 @@ export const descendancyBlocks = ({
         partnerId !== null && rowEnds.get(partnerId) === 'right'
     )
     const others = known.filter((group) => !atRightEnd.includes(group))
-    const unknown = groups.filter((group) => group.partnerId === null)
+    const alone = groups.filter((group) => group.partnerId === null)
     const ordered = [
       ...others.slice(0, 1),
       null,
+      ...alone,
       ...others.slice(1),
-      ...unknown,
       ...atRightEnd
     ]
 
@@ -167,7 +169,6 @@ export const descendancyBlocks = ({
       drawn.add(group.partnerId)
       return {
         isRepeated: isPartnerRepeated,
-        kind: 'person',
         personId: group.partnerId
       }
     })
@@ -186,35 +187,33 @@ export const descendancyBlocks = ({
         .filter(({ built }) => !isRepeated || built.bringsSomeoneNew)
       const partnerSlot = partnerSlots[slotIndex] ?? null
       const isKept =
-        !isRepeated ||
+        (!isRepeated && partnerSlot !== null) ||
         children.length > 0 ||
-        (partnerSlot?.kind === 'person' && !partnerSlot.isRepeated)
+        (partnerSlot !== null && !partnerSlot.isRepeated)
       return isKept ? { children, partnerSlot, union: group.union } : undefined
     })
     const kept = columns.filter((column) => column !== undefined)
 
-    const slots = kept.map((column): BlockSlot => {
-      if (column === null) return { isRepeated, kind: 'person', personId }
-      return (
-        column.partnerSlot ?? {
-          childIds: column.children.map(({ built }) => built.block.personId),
-          kind: 'unknown-parent'
+    const slots: BlockSlot[] = []
+    let selfSlotIndex = 0
+    const keptGroups = kept.flatMap((column): PartnerGroup[] => {
+      if (column === null) {
+        selfSlotIndex = slots.push({ isRepeated, personId }) - 1
+        return []
+      }
+      const { children, partnerSlot, union } = column
+      return [
+        {
+          children: children.map(({ built, filiations }) => ({
+            block: built.block,
+            filiations
+          })),
+          partnerSlotIndex:
+            partnerSlot === null ? null : slots.push(partnerSlot) - 1,
+          union
         }
-      )
+      ]
     })
-
-    const keptGroups = kept.flatMap((column, slotIndex) =>
-      column === null
-        ? []
-        : {
-            children: column.children.map(({ built, filiations }) => ({
-              block: built.block,
-              filiations
-            })),
-            partnerSlotIndex: slotIndex,
-            union: column.union
-          }
-    )
 
     return {
       block: {
@@ -224,7 +223,7 @@ export const descendancyBlocks = ({
         generation: lineage.generationOf(personId),
         groups: keptGroups,
         personId,
-        selfSlotIndex: kept.indexOf(null),
+        selfSlotIndex,
         slots
       },
       bringsSomeoneNew: !isRepeated || kept.length > 1

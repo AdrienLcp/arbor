@@ -13,6 +13,8 @@ export const LiftedPersonContext = createContext<EntityId | null>(null)
 
 type PersonTravelProps = {
   children: React.ReactNode
+  /** Keeps still between its places in a large tree: the browser would photograph every sticker one by one, seconds long. */
+  isStill?: boolean
   /** Draws the sheet's own sticker, which holds the name only while the tree has lifted it. */
   isSheet?: boolean
   personId: EntityId
@@ -22,6 +24,7 @@ type PersonTravelProps = {
 export const PersonTravel: React.FC<PersonTravelProps> = ({
   children,
   isSheet = false,
+  isStill = false,
   personId
 }) => {
   const isLifted = use(LiftedPersonContext) === personId
@@ -30,7 +33,7 @@ export const PersonTravel: React.FC<PersonTravelProps> = ({
     children
   ) : (
     <ViewTransition
-      default={isSheet ? 'none' : 'auto'}
+      default={isSheet || isStill ? 'none' : 'auto'}
       name={`person-${personId}`}
       share='person-lift'
     >

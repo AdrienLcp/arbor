@@ -41,7 +41,7 @@ export const OpenLinkPage: React.FC = () => {
     }
 
     receiveFamilyLink(link)
-    navigateTo(familyPathFor(link.familyId))
+    void navigateTo(familyPathFor(link.familyId))
   }
 
   return (

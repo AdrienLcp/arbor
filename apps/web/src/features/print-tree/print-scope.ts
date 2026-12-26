@@ -6,6 +6,7 @@ import {
   isArranged,
   layoutArrangement
 } from '@arbor/core/tree-layout/arrangement'
+import { compactLayout } from '@arbor/core/tree-layout/compact-layout'
 import { layoutAroundPerson } from '@arbor/core/tree-layout/layout-around-person'
 import { layoutWholeFamily } from '@arbor/core/tree-layout/layout-whole-family'
 import type { TreeLayout } from '@arbor/core/tree-layout/tree-layout'
@@ -29,26 +30,33 @@ export type PrintScope =
 const generationsOf = (depth: PrintDepth): number =>
   depth === 'all' ? Number.POSITIVE_INFINITY : depth
 
+type PrintLayoutOptions = {
+  /** Without photos: stickers carry no art, only their words. */
+  isCompact: boolean
+  startingPersonIds: readonly EntityId[]
+}
+
 /** The whole family as everyone sees it: where people were moved by hand, else the tidy tree. */
 const layoutOfEveryone = (
   family: FamilyState,
-  startingPersonIds: readonly EntityId[]
-): TreeLayout =>
-  isArranged(family)
-    ? layoutArrangement(arrangementOf(family, startingPersonIds), {
-        isCompact: false
-      })
-    : layoutWholeFamily(family, startingPersonIds)
+  { isCompact, startingPersonIds }: PrintLayoutOptions
+): TreeLayout => {
+  if (isArranged(family)) {
+    return layoutArrangement(arrangementOf(family, startingPersonIds), {
+      isCompact
+    })
+  }
+  const layout = layoutWholeFamily(family, startingPersonIds)
+  return isCompact ? compactLayout(layout) : layout
+}
 
 /** The layout a scope prints; a person since binned falls back to the whole family. */
 export const layoutOfPrintScope = (
   family: FamilyState,
   scope: PrintScope,
-  startingPersonIds: readonly EntityId[] = []
+  options: PrintLayoutOptions
 ): TreeLayout => {
-  if (scope.kind === 'whole') {
-    return layoutOfEveryone(family, startingPersonIds)
-  }
+  if (scope.kind === 'whole') return layoutOfEveryone(family, options)
 
   const generations = generationsOf(scope.depth)
   const line = layoutAroundPerson(family, {
@@ -57,7 +65,6 @@ export const layoutOfPrintScope = (
     generationsUp: scope.kind === 'ancestors' ? generations : 0
   })
 
-  return line.status === 'success'
-    ? line.data
-    : layoutOfEveryone(family, startingPersonIds)
+  if (line.status !== 'success') return layoutOfEveryone(family, options)
+  return options.isCompact ? compactLayout(line.data) : line.data
 }

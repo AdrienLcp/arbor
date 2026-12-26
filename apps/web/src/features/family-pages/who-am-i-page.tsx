@@ -39,7 +39,7 @@ export const WhoAmIPage: React.FC = () => {
 
   const choose = (chosen: NonNullable<FamilyAccess['me']>): void => {
     remember(chosen)
-    navigateTo(familyTreePathFor(familyId), { replace: true })
+    void navigateTo(familyTreePathFor(familyId), { replace: true })
   }
 
   const lookOnly = (): void => choose(ONLOOKER)

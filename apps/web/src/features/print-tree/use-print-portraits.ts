@@ -12,7 +12,7 @@ import { STICKER_ART } from './sticker-art'
 /**
  * The portraits a printed sheet embeds, as data URLs cropped to the sticker's
  * art, by photo id. Filled as they arrive; a portrait that fails to load is
- * left out and its sticker keeps its monogram.
+ * left out and its sticker keeps its plain art.
  */
 export const usePrintPortraits = (
   photoIds: readonly EntityId[]

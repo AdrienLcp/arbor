@@ -31,7 +31,7 @@ type PersonSearchProps = {
   people: readonly SearchablePerson[]
 }
 
-/** Finds someone by name, accents or not, and turns the tree around them. */
+/** Finds someone by name, accents or not. */
 export const PersonSearch: React.FC<PersonSearchProps> = ({
   autoFocus,
   label,

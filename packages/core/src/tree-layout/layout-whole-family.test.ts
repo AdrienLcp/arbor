@@ -140,10 +140,7 @@ const NO_DEFECT = {
 }
 
 const personCard = (layout: TreeLayout, personId: string): TreeCard => {
-  const card = layout.cards.find(
-    (candidate) =>
-      candidate.kind === 'person' && candidate.personId === personId
-  )
+  const card = layout.cards.find((candidate) => candidate.personId === personId)
   if (card === undefined) throw new Error(`${personId} is not drawn`)
   return card
 }
@@ -158,12 +155,10 @@ const descentTo = (layout: TreeLayout, childId: string) =>
   )
 
 const drawnPersonIds = (layout: TreeLayout) =>
-  layout.cards.flatMap((card) => (card.kind === 'person' ? card.personId : []))
+  layout.cards.map(({ personId }) => personId)
 
 const firstDrawnPersonIds = (layout: TreeLayout) =>
-  layout.cards.flatMap((card) =>
-    card.kind === 'person' && !card.isRepeated ? card.personId : []
-  )
+  layout.cards.flatMap((card) => (!card.isRepeated ? card.personId : []))
 
 describe('[tree-layout] the whole family', () => {
   it('[tree-layout] draws every person of the demo family once, leaving the bin out', () => {
@@ -181,7 +176,7 @@ describe('[tree-layout] the whole family', () => {
 
     const topRow = layout.cards
       .filter((card) => card.y === rowY(1))
-      .flatMap((card) => (card.kind === 'person' ? card.personId : []))
+      .map(({ personId }) => personId)
     expect(topRow).toEqual(['marie-le-goff', 'auguste-morel'])
   })
 
@@ -288,9 +283,7 @@ describe('[tree-layout] the whole family', () => {
     )
 
     expect(layoutDefects(layout)).toEqual(NO_DEFECT)
-    expect(
-      layout.cards.filter((card) => card.kind === 'person' && card.isRepeated)
-    ).toHaveLength(1)
+    expect(layout.cards.filter((card) => card.isRepeated)).toHaveLength(1)
   })
 
   it('[tree-layout] leaves someone tied to no one off the canvas', () => {
@@ -325,23 +318,11 @@ describe('[tree-layout] the whole family', () => {
     )
   })
 
-  it('[tree-layout] puts an unknown other parent on the right', () => {
+  it('[tree-layout] hangs a child with one known parent straight under that parent', () => {
     const layout = layoutWholeFamily(demoFamily())
     const jeanne = personCard(layout, 'jeanne-morel')
 
-    const unknownBeside = layout.cards.filter(
-      (card) => card.kind === 'unknown-parent' && card.y === jeanne.y
-    )
-    expect(unknownBeside).toHaveLength(1)
-    expect(unknownBeside[0]?.x).toBeGreaterThan(jeanne.x)
-  })
-
-  it('[tree-layout] names the children an unknown other parent is missing for', () => {
-    const unknown = layoutWholeFamily(demoFamily()).cards.find(
-      (card) => card.kind === 'unknown-parent'
-    )
-
-    expect(unknown).toMatchObject({ childIds: ['rene-morel'] })
+    expect(personCard(layout, 'rene-morel').x).toBe(jeanne.x)
   })
 
   it('[tree-layout] tells both filiations of a child adopted by a parent’s partner', () => {

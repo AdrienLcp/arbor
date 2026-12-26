@@ -213,4 +213,23 @@ test('[e2e] people moved by hand stay where they were put, for the whole family,
     computer.getByRole('button', { name: 'Tidy everything' }),
     'the undo brings the arrangement back'
   ).toBeEnabled()
+
+  const covered = await middleOf(computer, PARTNER_NAME)
+  const held = await middleOf(computer, CHILD_NAME)
+  const stepAside = computer.waitForResponse(
+    (response) => response.request().method() === 'POST' && response.ok()
+  )
+  await computer.mouse.move(held.x, held.y)
+  await computer.mouse.down()
+  await computer.mouse.move(covered.x - 20, covered.y, { steps: 12 })
+  await computer.mouse.up()
+  await stepAside
+  await expect(async () => {
+    const child = await boxOf(computer, CHILD_NAME)
+    const partner = await boxOf(computer, PARTNER_NAME)
+    expect(
+      Math.abs(partner.x - child.x),
+      'whoever is covered steps aside'
+    ).toBeGreaterThan(child.width)
+  }).toPass()
 })

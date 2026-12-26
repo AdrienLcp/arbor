@@ -146,15 +146,21 @@ export const PrintTreePage: React.FC = () => {
   const [making, setMaking] = useState<Making>(null)
   const sheet = useRef<SVGSVGElement>(null)
   const familyName = response.settings.name
+  // A family with no photo yet prints as if they were turned off: a square with nothing in it would only shrink the names.
+  const hasArt =
+    choices.content.hasPhotos &&
+    [...faces.values()].some(({ portraitPhotoId }) => portraitPhotoId !== null)
   const scene = treeScene({
     hasGenerationBands: false,
-    layout: layoutOfPrintScope(family, scopeOf(choices), startingPersonIds),
+    layout: layoutOfPrintScope(family, scopeOf(choices), {
+      isCompact: !hasArt,
+      startingPersonIds
+    }),
     persons: family.persons
   })
   const portraits = usePrintPortraits(
     choices.content.hasPhotos
       ? scene.layout.cards.flatMap((card) => {
-          if (card.kind !== 'person') return []
           const photoId = faces.get(card.personId)?.portraitPhotoId ?? null
           return photoId === null ? [] : [photoId]
         })
@@ -172,13 +178,8 @@ export const PrintTreePage: React.FC = () => {
     readerKey === undefined
       ? null
       : familyLinkFor({ familyId, key: readerKey, origin: pageOrigin() })
-  const missingCount = scene.layout.cards.filter(
-    (card) => card.kind === 'unknown-parent'
-  ).length
   const personCount = new Set(
-    scene.layout.cards.flatMap((card) =>
-      card.kind === 'person' ? card.personId : []
-    )
+    scene.layout.cards.map(({ personId }) => personId)
   ).size
   const scopePerson = faces.get(choices.personId)?.name ?? ''
   const summary = [
@@ -193,10 +194,7 @@ export const PrintTreePage: React.FC = () => {
           )
         ]),
     translate('print.generations', { count: scene.bands.length }),
-    translate('tree.people', { count: personCount }),
-    ...(missingCount === 0
-      ? []
-      : [translate('tree.missing', { count: missingCount })])
+    translate('tree.people', { count: personCount })
   ].join(' · ')
 
   const downloadPdf = async (loaded: readonly LoadedPrintFont[]) => {

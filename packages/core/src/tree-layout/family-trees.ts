@@ -105,9 +105,7 @@ const sidesToTry = (path: readonly DescendancyBlock[], hostId: EntityId) => {
   const parent = path.at(-2)
   const siblings = parent?.childBlocks ?? []
   const hostIndex =
-    block?.slots.findIndex(
-      (slot) => slot.kind === 'person' && slot.personId === hostId
-    ) ?? 0
+    block?.slots.findIndex((slot) => slot.personId === hostId) ?? 0
   const isAlreadyLast =
     siblings.length > 1
       ? siblings.at(-1) === block

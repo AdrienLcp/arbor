@@ -6,16 +6,12 @@ const translate = i18n.translator('fr')
 
 describe('French names in the interface’s sentences', () => {
   it.each([
-    ['Emma', 'parent d’Emma'],
-    ['Inès', 'parent d’Inès'],
-    ['Hélène', 'parent d’Hélène'],
-    ['René', 'parent de René']
-  ])('names the child of an unknown parent: %s', (name, hint) => {
-    expect(translate('tree.unknownParent.hintOf', { name })).toBe(hint)
-  })
-
-  it('titles a sheet', () => {
-    expect(translate('sheet.title', { name: 'Anne' })).toBe('Fiche d’Anne')
+    ['Emma', 'Fiche d’Emma'],
+    ['Inès', 'Fiche d’Inès'],
+    ['Hélène', 'Fiche d’Hélène'],
+    ['René', 'Fiche de René']
+  ])('titles the sheet of %s', (name, title) => {
+    expect(translate('sheet.title', { name })).toBe(title)
   })
 
   it('names both ends of a kinship path', () => {

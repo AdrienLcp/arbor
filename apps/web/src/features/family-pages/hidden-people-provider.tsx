@@ -5,7 +5,6 @@ import { useState } from 'react'
 import type { EntityId } from '@arbor/protocol/entity-id'
 
 import { familyStateOfSnapshot } from '@arbor/core/family/family-state-of-snapshot'
-import { childrenLosingAParent } from '@arbor/core/family/without-people'
 import {
   type HiddenPeople,
   hiddenPeople,
@@ -26,8 +25,6 @@ export type LastChange = ShownChange | { kind: 'everyone' } | null
 
 type HiddenPeopleState = {
   hidden: HiddenPeople
-  /** Children whose other parent is hidden: the empty slot beside them stands for someone hidden, not someone unknown. */
-  hiddenParentChildIds: ReadonlySet<EntityId>
   /** In "Choose who to show": a press ticks or unticks instead of opening a sheet, and nothing moves until it ends. */
   isChoosing: boolean
   lastChange: LastChange
@@ -72,7 +69,6 @@ export const HiddenPeopleProvider: React.FC<HiddenPeopleProviderProps> = ({
     <HiddenPeopleContext
       value={{
         hidden,
-        hiddenParentChildIds: childrenLosingAParent(family, hidden.hiddenIds),
         isChoosing,
         lastChange,
         showEveryone: () => remember([], { kind: 'everyone' }),

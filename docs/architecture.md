@@ -138,9 +138,9 @@ survives the fixture:
 
 So the genealogy part is ours and the tree geometry is not: `packages/core`
 builds **blocks** — a blood relative with their successive partners, first
-partner on the left, later ones on the right, an unknown other parent as a
-ghost slot — with each child under the union it came from (a step-child under
-the union with their parent), and `d3-hierarchy`'s `tree()` (tidy tree,
+partner on the left, later ones on the right — with each child under the union
+it came from (a step-child under the union with their parent), or under its
+only recorded parent, and `d3-hierarchy`'s `tree()` (tidy tree,
 1.8 kB gzip, ISC) places the blocks, its `separation` sized to each block's
 width. Rows are `generationNumbers`; connectors are orthogonal and computed
 beside the layout. The prototype passed every fixture case and the 300-person

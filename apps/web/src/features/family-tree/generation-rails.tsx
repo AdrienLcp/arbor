@@ -29,11 +29,6 @@ const GenerationRail: React.FC<{ band: GenerationBand }> = ({ band }) => {
       <span className='generation-rail-count'>
         {translate('tree.people', { count: band.personCount })}
       </span>
-      {band.missingCount === 0 ? null : (
-        <span className='generation-rail-count'>
-          {translate('tree.missing', { count: band.missingCount })}
-        </span>
-      )}
     </>
   )
 }

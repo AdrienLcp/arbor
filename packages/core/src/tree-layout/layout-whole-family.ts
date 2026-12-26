@@ -115,11 +115,7 @@ const personIdsDrawnIn = (
   { cards }: TreeDrawing,
   { isRepeated }: { isRepeated: boolean }
 ) =>
-  cards.flatMap((card) =>
-    card.kind === 'person' && card.isRepeated === isRepeated
-      ? card.personId
-      : []
-  )
+  cards.flatMap((card) => (card.isRepeated === isRepeated ? card.personId : []))
 
 const leftEdge = ({ cards }: TreeDrawing) =>
   Math.min(...cards.map(({ x }) => x))

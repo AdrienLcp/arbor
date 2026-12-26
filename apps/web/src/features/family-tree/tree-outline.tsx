@@ -99,11 +99,7 @@ const CoupleItem: React.FC<
 
   return (
     <li className='outline-couple'>
-      {partner === undefined ? (
-        <p className='outline-unknown'>
-          {translate('tree.outline.withUnknown')}
-        </p>
-      ) : (
+      {partner === undefined ? null : (
         <OutlinePerson
           choosing={choosing}
           face={partner}
