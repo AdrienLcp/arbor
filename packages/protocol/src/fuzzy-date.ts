@@ -32,8 +32,7 @@ export type PointQualifier = (typeof POINT_QUALIFIERS)[number]
 
 /**
  * A date as old records give it: exact, approximate ("vers 1880"), bounded
- * ("avant 1902") or a range ("entre 1930 et 1935") — GEDCOM's `ABT`, `BEF`,
- * `AFT` and `BET … AND …`.
+ * ("avant 1902") or a range ("entre 1930 et 1935").
  */
 export const fuzzyDateSchema = z.discriminatedUnion('qualifier', [
   z.object({

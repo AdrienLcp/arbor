@@ -14,7 +14,7 @@ const fuzzy = (text: string): FuzzyDate => {
 }
 
 describe('[fuzzy-date] parsing', () => {
-  it('[fuzzy-date] reads GEDCOM and ISO forms into the same date', () => {
+  it('[fuzzy-date] reads written and ISO forms into the same date', () => {
     expect(fuzzy('2 MAR 1881')).toEqual(fuzzy('1881-03-02'))
     expect(fuzzy('abt  1880')).toEqual({
       point: { precision: 'year', year: 1880 },

@@ -67,7 +67,7 @@ apps/web/             → Vite + React + react-router (data mode) + indented Sas
 apps/worker/          → Worker: routing, auth, the FamilyRoom Durable Object
 packages/protocol/    → zod schemas: entities, operations, API routes, errors
 packages/core/        → pure rules: validation, log projection, fuzzy dates,
-                        kinship, GEDCOM mapping, layout input
+                        kinship, layout input
 e2e/                  → Playwright against `wrangler dev` with the fixture family
 ```
 

@@ -12,7 +12,7 @@ import { firstDayOf } from './calendar-point'
 export type FuzzyDateParseFailure =
   'impossible_date' | 'reversed_range' | 'unreadable'
 
-const GEDCOM_MONTHS: readonly string[] = [
+const MONTHS: readonly string[] = [
   'JAN',
   'FEB',
   'MAR',
@@ -27,23 +27,21 @@ const GEDCOM_MONTHS: readonly string[] = [
   'DEC'
 ]
 
-const QUALIFIER_BY_GEDCOM_KEYWORD = {
+const QUALIFIER_BY_KEYWORD = {
   ABT: 'about',
   AFT: 'after',
-  BEF: 'before',
-  CAL: 'about',
-  EST: 'about'
+  BEF: 'before'
 } satisfies Record<string, PointQualifier>
 
 const RANGE_PATTERN = /^BET (.+) AND (.+)$/
 const QUALIFIED_PATTERN = /^([A-Z]{3}) (.+)$/
 const ISO_POINT_PATTERN = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/
-const GEDCOM_POINT_PATTERN = /^(?:(?:(\d{1,2}) )?([A-Z]{3}) )?(\d{1,4})$/
+const WRITTEN_POINT_PATTERN = /^(?:(?:(\d{1,2}) )?([A-Z]{3}) )?(\d{1,4})$/
 
-const isGedcomKeyword = (
+const isQualifierKeyword = (
   word: string
-): word is keyof typeof QUALIFIER_BY_GEDCOM_KEYWORD =>
-  Object.hasOwn(QUALIFIER_BY_GEDCOM_KEYWORD, word)
+): word is keyof typeof QUALIFIER_BY_KEYWORD =>
+  Object.hasOwn(QUALIFIER_BY_KEYWORD, word)
 
 const pointFrom = ({
   day,
@@ -71,15 +69,14 @@ const readPointNumbers = (text: string) => {
       year: Number(iso[1])
     }
   }
-  const gedcom = GEDCOM_POINT_PATTERN.exec(text)
-  if (!gedcom) return null
-  const monthIndex =
-    gedcom[2] === undefined ? -1 : GEDCOM_MONTHS.indexOf(gedcom[2])
-  if (gedcom[2] !== undefined && monthIndex === -1) return null
+  const written = WRITTEN_POINT_PATTERN.exec(text)
+  if (!written) return null
+  const monthIndex = written[2] === undefined ? -1 : MONTHS.indexOf(written[2])
+  if (written[2] !== undefined && monthIndex === -1) return null
   return {
-    day: optionalNumber(gedcom[1]),
-    month: gedcom[2] === undefined ? undefined : monthIndex + 1,
-    year: Number(gedcom[3])
+    day: optionalNumber(written[1]),
+    month: written[2] === undefined ? undefined : monthIndex + 1,
+    year: Number(written[3])
   }
 }
 
@@ -113,7 +110,7 @@ const parseRange = ({
 }
 
 /**
- * Reads a date as a GEDCOM file or a hand-typed ISO date gives it:
+ * Reads the short notation the demo family and the tests write dates in:
  * `1881-03-02`, `2 MAR 1881`, `ABT 1880`, `BEF 1902`, `BET 1930 AND 1935`.
  */
 export const parseFuzzyDate = (
@@ -129,8 +126,8 @@ export const parseFuzzyDate = (
   const qualified = QUALIFIED_PATTERN.exec(normalized)
   const keyword = qualified?.[1]
   const qualifier =
-    keyword !== undefined && isGedcomKeyword(keyword)
-      ? QUALIFIER_BY_GEDCOM_KEYWORD[keyword]
+    keyword !== undefined && isQualifierKeyword(keyword)
+      ? QUALIFIER_BY_KEYWORD[keyword]
       : 'exact'
   const pointText =
     qualifier === 'exact' ? normalized : (qualified?.[2] ?? normalized)

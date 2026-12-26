@@ -4,8 +4,7 @@
 
 - **The keeper** — the relative who started the tree and cares most about it
   (first: Adrien's father, retired, used to a desktop genealogy program and to
-  printing). Creates the family, imports the existing tree, shares the link,
-  and can repair anything.
+  printing). Creates the family, shares the link, and can repair anything.
 - **Contributors** — any relative with the link, on a phone more often than
   not: adds their newborn, fixes their own birth date, uploads a wedding photo.
   Comes back a few times a year, so must never have to relearn anything.
@@ -19,9 +18,7 @@
    in a few taps.
 3. Replace the reprint cycle: the paper tree carries a QR code to the live one,
    and is reprinted only when someone wants paper.
-4. Bring in the keeper's existing tree (GEDCOM import) and let it go back out
-   (GEDCOM export): never a dead end for the family's data.
-5. Answer "how are we related?" between any two people, in plain French
+4. Answer "how are we related?" between any two people, in plain French
    ("cousin issu de germain", "grand-oncle par alliance").
 
 ## What a family tree has to say
@@ -70,7 +67,6 @@ not that strangers are kept out by a login.
 - Any change can be undone from the history; a deleted person goes to a bin,
   restorable by anyone.
 - The keeper can roll the whole family back to any past moment.
-- GEDCOM export and a full backup download (data + photos, zip) at any time.
 
 ## Privacy
 
@@ -95,5 +91,5 @@ not that strangers are kept out by a login.
 
 ## Out of scope
 
-Accounts and passwords, DNA, record search in public archives, a social feed,
-comments, notifications by email, a native app.
+Accounts and passwords, importing or exporting a tree file, DNA, record search
+in public archives, a social feed, comments, notifications by email, a native app.

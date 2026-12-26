@@ -1,9 +1,8 @@
 # Data model
 
-The model follows GEDCOM's shape (person / family-union / filiation) so the
-import and export map one-to-one, without inheriting GEDCOM's syntax. Schemas
-live in `packages/protocol` (zod); the rules over them (validation, kinship,
-layout input) in `packages/core`.
+The model is made of people, unions and filiations. Schemas live in
+`packages/protocol` (zod); the rules over them (validation, kinship, layout
+input) in `packages/core`.
 
 ## Entities
 
@@ -30,11 +29,10 @@ divorce on the union.
 
 **Fuzzy date** — a calendar point (`{ precision: 'year' | 'month' | 'day',
 year, month?, day? }`) with a qualifier `exact | about | before | after`, or
-`between` two points. GEDCOM's `ABT`/`CAL`/`EST`, `BEF`, `AFT`, `BET … AND …`
-map onto it. Sorting and age computation use the earliest plausible day (the
-day before a "before", the day after an "after"); display says the qualifier
-("vers 1880"). A warning fires only when no reading of two dates can make them
-plausible, an "about" stretching two years either side.
+`between` two points. Sorting and age computation use the earliest plausible
+day (the day before a "before", the day after an "after"); display says the
+qualifier ("vers 1880"). A warning fires only when no reading of two dates can
+make them plausible, an "about" stretching two years either side.
 
 **Photo** — id, owner person (optional), caption, date, its framing on a
 sticker (`null` is centred; a photo stored before framing existed reads as
