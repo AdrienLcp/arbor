@@ -927,9 +927,7 @@ export const FR_DICTIONARY = defineDictionary({
       consequence:
         'Chacun reprend sa place automatique, pour toute la famille. Vous pourrez l’annuler dans l’historique.',
       free: 'Libre',
-      help: 'Faites glisser quelqu’un pour le déplacer, pour toute la famille.',
-      helpTouch:
-        'Gardez le doigt sur quelqu’un pour le déplacer, pour toute la famille.',
+      help: 'Restez appuyé un instant sur quelqu’un pour le déplacer, pour toute la famille.',
       label: 'Disposition',
       tidy: 'Tout ranger',
       tidyChoice: 'Rangée',
@@ -1111,6 +1109,19 @@ export const FR_DICTIONARY = defineDictionary({
     },
     titleAround: 'L’arbre, autour de {name}',
     titleWhole: 'L’arbre de toute la famille',
+    undoLast: {
+      nothingToRedo: 'Rien à rétablir.',
+      nothingToUndo:
+        'Vous n’avez rien changé depuis l’ouverture de cette page. Le reste s’annule dans l’historique.',
+      notSent:
+        'Ça n’a pas marché. Vérifiez votre connexion à Internet, puis réessayez.',
+      redo: 'Rétablir (Ctrl+Y)',
+      redone: 'C’est rétabli.',
+      refused:
+        'Un autre changement en dépend. Regardez dans l’historique pour l’annuler.',
+      undo: 'Annuler (Ctrl+Z)',
+      undone: 'C’est annulé.'
+    },
     union: {
       marriage: 'mariés',
       pacs: 'pacsés',

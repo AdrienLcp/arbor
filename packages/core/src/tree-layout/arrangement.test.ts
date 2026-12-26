@@ -175,6 +175,28 @@ describe('[arrangement] the lines', () => {
     }
   })
 
+  it('[arrangement] ties parents drawn again over a far child once each time', () => {
+    const family = generatedFamily(120)
+    const arrangement = arrangementOf(family)
+    const start = placesIn(drawn(family))
+    const repeatedTies = [...start].flatMap(([personId, { x, y }]) => {
+      const { cards, connectors } = layoutArrangement(arrangement, {
+        isCompact: false,
+        moved: new Map([[personId, { x: x + 20_000, y }]])
+      })
+      const ties = connectors.flatMap((connector) =>
+        connector.kind === 'union' && connector.isRepeated
+          ? JSON.stringify(connector.points)
+          : []
+      )
+      expect(new Set(ties).size).toBe(ties.length)
+      expect(new Set(cards.map(({ key }) => key)).size).toBe(cards.length)
+      return ties
+    })
+
+    expect(repeatedTies.length).toBeGreaterThan(0)
+  })
+
   it('[arrangement] end at the card of whoever was moved, wherever they stand', () => {
     const family = demoFamily()
     const start = placesIn(drawn(family)).get('lucie-morel')

@@ -25,6 +25,8 @@ export type TreeCard = CardPlacement & {
 /** A line on the canvas, as a polyline of orthogonal segments. */
 export type TreeConnector =
   | {
+      /** Drawn elsewhere already, words and all: the couple stands a second time over far children. */
+      isRepeated?: true
       kind: 'union'
       points: readonly TreePoint[]
       /** `null` between parents with no recorded union. */

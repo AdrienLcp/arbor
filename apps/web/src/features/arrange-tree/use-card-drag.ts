@@ -15,11 +15,9 @@ export type CardMoves = {
   movedIds: ReadonlySet<EntityId>
 }
 
-/** Pixels a mouse travels before a press becomes a move. */
-const MOUSE_SLACK = 4
-/** Pixels a resting finger may tremble before it is panning the tree instead. */
-const FINGER_SLACK = 10
-/** How long a finger rests on a card before the card comes along with it. */
+/** Pixels a resting finger or mouse may tremble before it is panning the tree instead. */
+const PRESS_SLACK = 10
+/** How long a press rests on a card before the card comes along with it. */
 const HOLD_MS = 280
 /** How far one press of an arrow moves a card, in the drawing. */
 const KEYBOARD_STEP = 16
@@ -32,8 +30,8 @@ const STEPS = {
 } as const
 
 /**
- * Drags a person's card with the mouse, with a finger that first rests on
- * it, or with Shift and the arrows. `moves` is `null` when nobody may be
+ * Drags a person's card with a press that first rests on it, so that
+ * panning the tree from a card never moves anyone, or with Shift and the arrows. `moves` is `null` when nobody may be
  * moved. The handlers go on the canvas, in the capture phase.
  */
 export const useCardDrag = ({
@@ -89,7 +87,7 @@ export const useCardDrag = ({
       hasJustMoved.current = true
       setHeldKey(card.key)
     }
-    const waiting = isTouch ? setTimeout(lift, HOLD_MS) : undefined
+    const waiting = setTimeout(lift, HOLD_MS)
     const end = () => {
       setPress(null)
       setHeldKey(null)
@@ -101,12 +99,8 @@ export const useCardDrag = ({
         event.clientY - press.y
       )
       if (!isHeld) {
-        if (isTouch) {
-          if (travelled > FINGER_SLACK) end()
-          return
-        }
-        if (travelled < MOUSE_SLACK) return
-        lift()
+        if (travelled > PRESS_SLACK) end()
+        return
       }
       point = aligned(
         {
@@ -126,8 +120,8 @@ export const useCardDrag = ({
     const giveUp = (event: PointerEvent) => {
       if (event.pointerId !== pointerId && !isHeld) end()
     }
-    /** The canvas pans under a moving finger unless the touch stops at the card it holds. */
-    const keepTouch = (event: Event) => {
+    /** The canvas pans under the pointer unless its moves stop at the card it holds. */
+    const keepMove = (event: Event) => {
       if (!isHeld) return
       event.stopPropagation()
       if (event.cancelable) event.preventDefault()
@@ -138,7 +132,8 @@ export const useCardDrag = ({
     window.addEventListener('pointerup', letGo)
     window.addEventListener('pointercancel', letGo)
     window.addEventListener('pointerdown', giveUp)
-    element.addEventListener('touchmove', keepTouch, { passive: false })
+    window.addEventListener('mousemove', keepMove, { capture: true })
+    element.addEventListener('touchmove', keepMove, { passive: false })
     if (isTouch) element.addEventListener('contextmenu', noMenu)
     return () => {
       clearTimeout(waiting)
@@ -146,7 +141,8 @@ export const useCardDrag = ({
       window.removeEventListener('pointerup', letGo)
       window.removeEventListener('pointercancel', letGo)
       window.removeEventListener('pointerdown', giveUp)
-      element.removeEventListener('touchmove', keepTouch)
+      window.removeEventListener('mousemove', keepMove, { capture: true })
+      element.removeEventListener('touchmove', keepMove)
       element.removeEventListener('contextmenu', noMenu)
     }
   }, [press])
@@ -154,7 +150,9 @@ export const useCardDrag = ({
   const personCardAt = (target: EventTarget): TreeCard | null => {
     const element =
       target instanceof Element ? target.closest('.tree-card') : null
-    return element === null ? null : (cardOfElement(element) ?? null)
+    const card = element === null ? undefined : cardOfElement(element)
+    // Parents drawn again over a far child follow that child: only their own sticker is moved.
+    return card === undefined || card.isRepeated ? null : card
   }
 
   const letGoOfKeyboard = () => {
@@ -214,7 +212,7 @@ export const useCardDrag = ({
           event.clientX - start.x,
           event.clientY - start.y
         )
-        if (travelled > FINGER_SLACK) hasJustMoved.current = true
+        if (travelled > PRESS_SLACK) hasJustMoved.current = true
       }
     },
     hasJustMoved: () => hasJustMoved.current,

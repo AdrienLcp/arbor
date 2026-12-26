@@ -11,6 +11,7 @@ import {
 import { rememberedAuthor } from '@/features/family-access/remembered-families'
 import { useOpenFamily } from '@/features/family-pages/family-loader'
 import { useWhoAmI } from '@/features/family-pages/who-am-i-provider'
+import { sessionEdits } from '@/features/undo-last/session-edits'
 import {
   type ApiFailure,
   readChangeLog,
@@ -80,11 +81,17 @@ export const useFamilyEdit = () => {
     const baseRevision = response.revision
     setFailure(null)
     startTransition(async () => {
-      const recorded = await recordOperations({
+      const recording = recordOperations({
         familyId,
         input: { author: signer, baseRevision, operations: [...operations] },
         key
+      }).then((answer) => {
+        if (answer.status === 'success')
+          sessionEdits.noteDone(familyId, answer.data.revision)
+        return answer
       })
+      sessionEdits.noteSaving(recording)
+      const recorded = await recording
       if (recorded.status === 'success') {
         const followed = await afterRecording?.(recorded.data.revision)
         await refreshFamily()

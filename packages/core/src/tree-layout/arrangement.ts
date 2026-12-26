@@ -7,6 +7,7 @@ import { arrangedConnectors } from './arranged-connectors'
 import { COMPACT_CARD_HEIGHT, COMPACT_ROW_HEIGHT } from './compact-layout'
 import { type FamilyLineage, familyLineage } from './family-lineage'
 import { layoutWholeFamily } from './layout-whole-family'
+import { repeatedParents } from './repeated-parents'
 import type { TreeCard, TreeLayout, TreePoint } from './tree-layout'
 import {
   CARD_HEIGHT,
@@ -142,7 +143,7 @@ export const placeAt = (
   y: Math.round(y / heightScale(cardHeight))
 })
 
-/** The arranged tree drawn, its lines following whoever `moved` holds elsewhere. */
+/** The arranged tree drawn, its lines following whoever `moved` holds elsewhere, parents drawn again over children too far to reach. */
 export const layoutArrangement = (
   { lineage, people }: Arrangement,
   {
@@ -155,11 +156,21 @@ export const layoutArrangement = (
     .map((card) => ({ ...card, ...moved.get(card.personId) }))
     .map((card) => ({ ...card, y: card.y * heightScale(cardHeight) }))
 
-  return {
-    cardHeight,
-    cards,
-    connectors: arrangedConnectors({ cardHeight, cards, lineage })
-  }
+  const connectors = arrangedConnectors({ cardHeight, cards, lineage })
+  const repeated = repeatedParents({ cardHeight, cards, connectors })
+
+  return repeated.length === 0
+    ? { cardHeight, cards, connectors }
+    : {
+        cardHeight,
+        cards: [...cards, ...repeated.flatMap((copy) => copy.cards)],
+        connectors: arrangedConnectors({
+          cardHeight,
+          cards,
+          lineage,
+          repeated
+        })
+      }
 }
 
 /**

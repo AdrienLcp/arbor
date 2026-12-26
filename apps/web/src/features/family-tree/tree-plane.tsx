@@ -48,6 +48,8 @@ export type TreePlaneProps = {
   hiddenWhileChoosing: ReadonlySet<EntityId> | null
   /** Describes how to move between the stickers, on each of them. */
   instructionsId: string
+  /** Whether cards glide to their new places, a change being taken back: a large tree's stickers do not travel on their own. */
+  isGliding: boolean
   /** Whether people can be moved about. */
   isMovable: boolean
   /** Everyone standing elsewhere than recorded while someone is moved: they slide aside. */
@@ -77,6 +79,7 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
   heldKey,
   hiddenWhileChoosing,
   instructionsId,
+  isGliding,
   isMovable,
   movedIds,
   litPath,
@@ -140,10 +143,12 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
       'tree-card',
       isUnlit(card) && 'unlit',
       isFaded(card) && 'is-hidden',
-      isMovable && 'is-movable',
+      isMovable && !card.isRepeated && 'is-movable',
       card.key === heldKey
         ? 'is-held'
-        : movedIds.has(card.personId) && 'is-sliding'
+        : (movedIds.has(card.personId) ||
+            (isGliding && isLargeTree(persons))) &&
+            'is-sliding'
     )
 
     const person = persons.get(card.personId)

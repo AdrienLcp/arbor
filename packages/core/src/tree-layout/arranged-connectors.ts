@@ -1,8 +1,10 @@
 import type { EntityId } from '@arbor/protocol/entity-id'
+import type { Filiation } from '@arbor/protocol/filiation'
 
 import { type Couple, couplesOf } from '../relatives/couples'
 import { BAR_DROP, BAR_STAGGER, BRACKET_RISE } from './connector-paths'
 import type { FamilyLineage } from './family-lineage'
+import type { RepeatedParents } from './repeated-parents'
 import type { TreeCard, TreeConnector, TreePoint } from './tree-layout'
 import { CARD_WIDTH } from './tree-metrics'
 
@@ -136,16 +138,19 @@ const descentPoints = ({
 /**
  * Every union and every filiation drawn once between cards standing
  * anywhere, so the lines follow whoever is moved. A child of two couples, a
- * step-child for one, hangs from both.
+ * step-child for one, hangs from both; one `repeated` parents stand over
+ * hangs from those.
  */
 export const arrangedConnectors = ({
   cardHeight,
   cards,
-  lineage
+  lineage,
+  repeated = []
 }: {
   cardHeight: number
   cards: readonly TreeCard[]
   lineage: FamilyLineage
+  repeated?: readonly RepeatedParents[]
 }): TreeConnector[] => {
   const personCards = new Map<EntityId, TreeCard>(
     cards.map((card) => [card.personId, card])
@@ -154,41 +159,23 @@ export const arrangedConnectors = ({
   const drawnFiliationIds = new Set<EntityId>()
   const entriesOf = new Map<EntityId, number>()
 
-  const connectorsOf = (
-    parent: TreeCard,
-    couple: Couple,
+  const linesDown = ({
+    hanging,
+    parent,
+    partner,
+    stagger,
+    tie
+  }: {
+    hanging: readonly {
+      childId: EntityId
+      filiations: readonly Filiation[]
+    }[]
+    parent: TreeCard
+    partner: TreeCard | undefined
     stagger: number
-  ): TreeConnector[] => {
-    const hanging = couple.children
-      .map(({ childId, filiation, otherParentFiliations }) => ({
-        childId,
-        filiations: [
-          filiation,
-          ...otherParentFiliations.filter(
-            ({ parentId }) => parentId === couple.partnerId
-          )
-        ]
-      }))
-      .filter(({ filiations }) =>
-        filiations.some(({ id }) => !drawnFiliationIds.has(id))
-      )
-    const isDrawnUnion =
-      couple.union === null
-        ? hanging.length === 0
-        : drawnUnionIds.has(couple.union.id)
-    if (couple.union !== null) drawnUnionIds.add(couple.union.id)
-
-    const partner =
-      couple.partnerId === null ? undefined : personCards.get(couple.partnerId)
-    const tie =
-      partner === undefined
-        ? null
-        : tieBetween({ cardHeight, cards, first: parent, second: partner })
-    const union: TreeConnector[] =
-      tie === null || isDrawnUnion
-        ? []
-        : [{ kind: 'union', points: tie.points, union: couple.union }]
-    if (hanging.length === 0) return union
+    tie: { anchor: TreePoint } | null
+  }): TreeConnector[] => {
+    if (hanging.length === 0) return []
 
     const anchor = tie?.anchor ?? {
       x: centerX(parent),
@@ -225,7 +212,6 @@ export const arrangedConnectors = ({
       ...descents.flatMap(({ points: [start] }) => start?.x ?? [])
     ]
     return [
-      ...union,
       { kind: 'siblings', points: [anchor, { x: anchor.x, y: barY }] },
       {
         kind: 'siblings',
@@ -235,6 +221,91 @@ export const arrangedConnectors = ({
         ]
       },
       ...descents
+    ]
+  }
+
+  const repeatedOver = (couple: Couple, parentId: EntityId) => {
+    const ids = new Set([parentId, couple.partnerId ?? parentId])
+    return repeated.filter(
+      (copy) =>
+        copy.cards.length === ids.size &&
+        copy.cards.every(({ personId }) => ids.has(personId))
+    )
+  }
+
+  const connectorsOf = (
+    parent: TreeCard,
+    couple: Couple,
+    stagger: number
+  ): TreeConnector[] => {
+    const allHanging = couple.children
+      .map(({ childId, filiation, otherParentFiliations }) => ({
+        childId,
+        filiations: [
+          filiation,
+          ...otherParentFiliations.filter(
+            ({ parentId }) => parentId === couple.partnerId
+          )
+        ]
+      }))
+      .filter(({ filiations }) =>
+        filiations.some(({ id }) => !drawnFiliationIds.has(id))
+      )
+    const copies = repeatedOver(couple, parent.personId)
+    const hanging = allHanging.filter(
+      ({ childId }) => !copies.some(({ childIds }) => childIds.has(childId))
+    )
+    const isDrawnUnion =
+      couple.union === null
+        ? hanging.length === 0
+        : drawnUnionIds.has(couple.union.id)
+    if (couple.union !== null) drawnUnionIds.add(couple.union.id)
+
+    const partner =
+      couple.partnerId === null ? undefined : personCards.get(couple.partnerId)
+    const tie =
+      partner === undefined
+        ? null
+        : tieBetween({ cardHeight, cards, first: parent, second: partner })
+    const union: TreeConnector[] =
+      tie === null || isDrawnUnion
+        ? []
+        : [{ kind: 'union', points: tie.points, union: couple.union }]
+    return [
+      ...union,
+      ...linesDown({ hanging, parent, partner, stagger, tie }),
+      ...copies.flatMap(({ cards: [first, second], childIds }) => {
+        const hangingFar = allHanging.filter(({ childId }) =>
+          childIds.has(childId)
+        )
+        // Nothing left to hang: already drawn, from the other parent.
+        if (first === undefined || hangingFar.length === 0) return []
+        const copiedTie =
+          second === undefined
+            ? null
+            : tieBetween({ cardHeight, cards, first, second })
+        const copiedUnion: TreeConnector[] =
+          copiedTie === null
+            ? []
+            : [
+                {
+                  isRepeated: true,
+                  kind: 'union',
+                  points: copiedTie.points,
+                  union: couple.union
+                }
+              ]
+        return [
+          ...copiedUnion,
+          ...linesDown({
+            hanging: hangingFar,
+            parent: first,
+            partner: second,
+            stagger,
+            tie: copiedTie
+          })
+        ]
+      })
     ]
   }
 

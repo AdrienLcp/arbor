@@ -13,7 +13,7 @@ const PHONE = { height: 844, width: 390 }
 const KEEPER_NAME = 'Jeanne Delorme'
 const PARTNER_NAME = 'Louis Martin'
 const CHILD_NAME = 'Rose Delorme'
-/** Longer than a finger rests on a card before it comes along. */
+/** Longer than a press rests on a card before it comes along. */
 const HOLD_MS = 500
 const FINGER_STEPS = 10
 const FRAME_MS = 16
@@ -83,6 +83,31 @@ test('[e2e] people moved by hand stay where they were put, for the whole family,
 
   await openHydrated(computer, link)
   await chooseLayout(computer, 'Free')
+  const beforeQuickDrag = await middleOf(computer, CHILD_NAME)
+  const offsetBefore = await offsetOf(computer, CHILD_NAME, KEEPER_NAME)
+  await computer.mouse.move(beforeQuickDrag.x, beforeQuickDrag.y)
+  await computer.mouse.down()
+  await computer.mouse.move(beforeQuickDrag.x + 60, beforeQuickDrag.y, {
+    steps: 6
+  })
+  await computer.mouse.up()
+  await expect
+    .poll(
+      async () => (await middleOf(computer, CHILD_NAME)).x,
+      'a quick drag from someone pans the tree'
+    )
+    .toBeGreaterThan(beforeQuickDrag.x + 30)
+  await expect
+    .poll(async () => {
+      const { x } = await middleOf(computer, CHILD_NAME)
+      await computer.waitForTimeout(SETTLE_CHECK_MS)
+      return x === (await middleOf(computer, CHILD_NAME)).x
+    })
+    .toBe(true)
+  expect(
+    await offsetOf(computer, CHILD_NAME, KEEPER_NAME),
+    'and moves nobody'
+  ).toEqual(offsetBefore)
   const parent = await middleOf(computer, KEEPER_NAME)
   const child = await middleOf(computer, CHILD_NAME)
   const saved = computer.waitForResponse(
@@ -90,6 +115,7 @@ test('[e2e] people moved by hand stay where they were put, for the whole family,
   )
   await computer.mouse.move(child.x, child.y)
   await computer.mouse.down()
+  await computer.waitForTimeout(HOLD_MS)
   await computer.mouse.move(child.x + 310, child.y + 40, { steps: 12 })
   await computer.mouse.up()
   await saved
@@ -106,6 +132,22 @@ test('[e2e] people moved by hand stay where they were put, for the whole family,
     'letting go opens no sheet'
   ).toHaveCount(0)
   const arranged = await offsetOf(computer, CHILD_NAME, KEEPER_NAME)
+
+  await computer.keyboard.press('Control+z')
+  await expect
+    .poll(
+      () => offsetOf(computer, CHILD_NAME, KEEPER_NAME),
+      'Ctrl+Z takes the move back'
+    )
+    .toEqual(offsetBefore)
+  await expect(computer.getByText('Undone.')).toBeVisible()
+  await computer.getByRole('button', { name: 'Redo (Ctrl+Y)' }).click()
+  await expect
+    .poll(
+      () => offsetOf(computer, CHILD_NAME, KEEPER_NAME),
+      'and the button brings it again'
+    )
+    .toEqual(arranged)
 
   await openHydrated(phone, link)
   await expect
@@ -221,6 +263,7 @@ test('[e2e] people moved by hand stay where they were put, for the whole family,
   )
   await computer.mouse.move(held.x, held.y)
   await computer.mouse.down()
+  await computer.waitForTimeout(HOLD_MS)
   await computer.mouse.move(covered.x - 20, covered.y, { steps: 12 })
   await computer.mouse.up()
   await stepAside

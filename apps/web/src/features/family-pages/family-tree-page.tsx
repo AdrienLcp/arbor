@@ -65,6 +65,9 @@ import { UnplacedTray } from '@/features/family-tree/unplaced-tray'
 import { useTreeView } from '@/features/family-tree/use-tree-view'
 import { familyKinship, kinPathOf } from '@/features/kinship/family-kinship'
 import { SIDE_SHEET_WIDTH } from '@/features/person-sheet/side-sheet'
+import { shortcutOf } from '@/features/undo-last/undo-shortcut'
+import { UndoTools } from '@/features/undo-last/undo-tools'
+import { useUndoLast } from '@/features/undo-last/use-undo-last'
 import { today } from '@/infrastructure/clock'
 import {
   familyTreePathFor,
@@ -114,6 +117,9 @@ import { usePersonFaces } from './use-person-faces'
 import { useWhoAmI } from './who-am-i-provider'
 
 import './family-tree-page.sass'
+
+/** Time to read what came of taking a change back. Not a motion token: those drop to nothing under reduced motion, and the words with them. */
+const SAID_FOR_MS = 4400
 
 type FamilyTreeProps = {
   /** Where the tree turns when the person in its middle is put in the bin. */
@@ -291,6 +297,23 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
     onTidied: () => setPickedArrangement(null),
     persons: family.persons
   })
+  const undoLast = useUndoLast()
+  const answerKey = useEffectEvent((event: KeyboardEvent) => {
+    const shortcut = shortcutOf(event)
+    if (shortcut === 'close') {
+      if (!isPhone && openPersonId !== null)
+        startTransition(() => foldSheet(openPersonId))
+      return
+    }
+    if (shortcut === null || !edit.canEdit) return
+    event.preventDefault()
+    undoLast[shortcut]()
+  })
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => answerKey(event)
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
   const canMove = isFree && edit.canEdit && lit === null && !isChoosing
   const placeOfPoint = (point: TreePoint) =>
     placeAt(point, arePhotosShown ? CARD_HEIGHT : COMPACT_CARD_HEIGHT)
@@ -440,6 +463,14 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
               <TreeAddButton onPress={() => startAdding(null, focusId)} />
             ) : null}
             {chooseTool}
+            {canAdd && !isPhone ? (
+              <UndoTools
+                canRedo={undoLast.canRedo}
+                canUndo={undoLast.canUndo}
+                onRedo={undoLast.redo}
+                onUndo={undoLast.undo}
+              />
+            ) : null}
           </>
         }
         arePhotosShown={arePhotosShown}
@@ -449,6 +480,7 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
         focusId={focusId}
         hiddenWhileChoosing={isChoosing ? choice.hidden.hiddenIds : null}
         isArranged={isFree}
+        isGliding={undoLast.isGliding}
         label={title}
         litPath={lit?.path ?? null}
         moves={
@@ -589,7 +621,16 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
                   <p className='family-tree-wait-words'>
                     {translate('tree.wait')}
                   </p>
-                ) : null}
+                ) : undoLast.outcome === null ? null : (
+                  <p
+                    className='family-tree-said'
+                    key={undoLast.outcome.at}
+                    onAnimationEnd={undoLast.forgetOutcome}
+                    style={{ '--said-for': `${SAID_FOR_MS}ms` }}
+                  >
+                    {translate(`tree.undoLast.${undoLast.outcome.said}`)}
+                  </p>
+                )}
               </div>
               {isPhone || openSheet === null ? null : (
                 // The sheet slides in and out as a view transition rather than a keyframe, so the sticker lifted from the tree lands where the sheet stands once in.

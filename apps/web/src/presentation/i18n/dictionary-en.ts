@@ -918,9 +918,7 @@ export const EN_DICTIONARY = defineDictionary({
       consequence:
         'Everyone goes back to their automatic place, for the whole family. You can undo it in the history.',
       free: 'Free',
-      help: 'Drag someone to move them, for the whole family.',
-      helpTouch:
-        'Keep your finger on someone to move them, for the whole family.',
+      help: 'Press and hold someone for a moment to move them, for the whole family.',
       label: 'Layout',
       tidy: 'Tidy everything',
       tidyChoice: 'Tidy',
@@ -1086,6 +1084,17 @@ export const EN_DICTIONARY = defineDictionary({
     },
     titleAround: 'The tree, around {name}',
     titleWhole: 'The whole family’s tree',
+    undoLast: {
+      nothingToRedo: 'Nothing to redo.',
+      nothingToUndo:
+        'You have changed nothing since this page opened. Older changes are undone from the history.',
+      notSent: 'That did not work. Check your connection, then try again.',
+      redo: 'Redo (Ctrl+Y)',
+      redone: 'Done again.',
+      refused: 'Another change builds on it. Undo it from the history.',
+      undo: 'Undo (Ctrl+Z)',
+      undone: 'Undone.'
+    },
     union: {
       marriage: 'married',
       pacs: 'civil union',

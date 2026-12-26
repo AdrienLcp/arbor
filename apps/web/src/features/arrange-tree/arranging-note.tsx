@@ -5,10 +5,7 @@ import { EditFailureNotice } from '@/features/family-edits/edit-failure-notice'
 import type { EditFailure } from '@/features/family-edits/use-family-edit'
 import { Button } from '@/presentation/components/button'
 import { ConfirmDialog } from '@/presentation/components/confirm-dialog'
-import { useMediaQuery } from '@/presentation/components/use-media-query'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
-
-import { TOUCH_POINTER } from './touch-pointer'
 
 import './arranging-note.sass'
 
@@ -28,13 +25,12 @@ export const ArrangingNote: React.FC<ArrangingNoteProps> = ({
   onTidy
 }) => {
   const translate = useTranslate()
-  const isTouch = useMediaQuery(TOUCH_POINTER)
   const [isAsking, setIsAsking] = useState(false)
 
   return (
     <>
       <p className='arranging-note'>
-        {translate(isTouch ? 'tree.arrange.helpTouch' : 'tree.arrange.help')}{' '}
+        {translate('tree.arrange.help')}{' '}
         {/* Always there: a button appearing with the first move would push the tree down under the pointer. */}
         <Button
           className='arranging-note-tidy'

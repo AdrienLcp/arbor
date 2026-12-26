@@ -88,16 +88,23 @@
       position: absolute
       z-index: 3
 
-    .family-tree-wait-words
+    .family-tree-wait-words, .family-tree-said
       @include typography.body-small
       align-items: center
-      animation: family-tree-wait-in var(--transition-fast) var(--ease-out) calc(var(--transition-base) / 2) both
       background: var(--ink)
       border-radius: var(--radius-pill)
       color: var(--paper)
       display: flex
       gap: var(--space-s)
       padding: var(--space-s) var(--space-l)
+
+    // Said for as long as it takes to read, then gone on its own.
+    .family-tree-said
+      --reduced-motion-duration: var(--said-for)
+      animation: family-tree-said var(--said-for) var(--ease-out) both
+
+    .family-tree-wait-words
+      animation: family-tree-wait-in var(--transition-fast) var(--ease-out) calc(var(--transition-base) / 2) both
 
       &::before
         animation: family-tree-wait-turn calc(var(--transition-base) * 4.5) linear infinite
@@ -116,6 +123,13 @@
     @include layout.column(var(--page-width))
     color: var(--ink-soft)
     padding-block: var(--space-2xl)
+
+@keyframes family-tree-said
+  from, to
+    opacity: 0
+
+  5%, 95%
+    opacity: 1
 
 @keyframes family-tree-wait-in
   from

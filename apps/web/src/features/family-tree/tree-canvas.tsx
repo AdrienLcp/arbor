@@ -21,7 +21,6 @@ import type { KinPath } from '@arbor/core/kinship/kinship'
 import type { TreeCard } from '@arbor/core/tree-layout/tree-layout'
 import { CARD_HEIGHT, CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
-import { TOUCH_POINTER } from '@/features/arrange-tree/touch-pointer'
 import {
   type CardMoves,
   useCardDrag
@@ -68,9 +67,6 @@ const BAND_MARGIN = 16
 /** How long the canvas glides to the person the keyboard moved to. */
 const GLIDE_MS = 200
 
-/** With a mouse, pressing a card and moving takes the card; with a finger, it still pans the tree. */
-const DRAGGED_CARDS = ['is-movable']
-const NO_CARDS: string[] = []
 const NOBODY: ReadonlySet<EntityId> = new Set()
 
 const boxOnCanvas = (canvas: DOMRect, element: DOMRect): Box => ({
@@ -96,6 +92,8 @@ type TreeCanvasProps = {
   litPath: KinPath | null
   /** The tree's add button, heading its zoom buttons. */
   addTool?: React.ReactNode
+  /** Whether cards are on their way back to where they stood, a change taken back. */
+  isGliding?: boolean
   onPressPerson: (personId: EntityId) => void
   /** The person whose sheet is open, marked on their sticker; `null` when no sheet is. */
   openPersonId: EntityId | null
@@ -128,6 +126,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   focusId,
   hiddenWhileChoosing = null,
   isArranged = false,
+  isGliding = false,
   label,
   litPath,
   moves = null,
@@ -589,7 +588,6 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     return true
   }
 
-  const isTouch = useMediaQuery(TOUCH_POINTER)
   const drag = useCardDrag({
     cardHeight: scene.layout.cardHeight,
     cardOfElement: (element) =>
@@ -621,6 +619,19 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     if (card.personId === focusId) centreOn(focusKey, GLIDE_MS)
   }
 
+  /** A sticker is a button, which keeps its presses to itself: the canvas would never pan from one. Panning also keeps the focus from following the press, and a search field left with it would keep Ctrl+Z. */
+  const startPanning = ({ nativeEvent, target }: React.MouseEvent) => {
+    if (!(target instanceof Element)) return
+    const button = target.closest('button')
+    if (button === null) {
+      if (document.activeElement instanceof HTMLElement)
+        document.activeElement.blur()
+    } else if (button.matches('.tree-card')) {
+      viewport.current?.instance.onPanningStart(nativeEvent)
+      button.focus({ preventScroll: true })
+    }
+  }
+
   return (
     <section
       aria-label={label}
@@ -628,6 +639,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
         'tree-canvas',
         hiddenWhileChoosing !== null && 'is-choosing'
       )}
+      onMouseDownCapture={startPanning}
       ref={canvas}
       {...drag.handlers}
     >
@@ -646,9 +658,6 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
           holdTreeInSight(controls, state)
         }}
         onZoomStart={noteVisitorMoved}
-        panning={{
-          excluded: moves === null || isTouch ? NO_CARDS : DRAGGED_CARDS
-        }}
         ref={viewport}
         wheel={{ disabled: true }}
       >
@@ -662,6 +671,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
                 heldKey={drag.heldKey}
                 hiddenWhileChoosing={hiddenWhileChoosing}
                 instructionsId={instructionsId}
+                isGliding={isGliding}
                 isMovable={moves !== null}
                 litPath={litPath}
                 movedIds={moves?.movedIds ?? NOBODY}

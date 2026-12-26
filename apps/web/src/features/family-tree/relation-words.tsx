@@ -47,7 +47,11 @@ export const useRelationWords = ({
   return (connector: TreeConnector): PlacedWords | null => {
     switch (connector.kind) {
       case 'union': {
-        if (connector.union === null || !hasRoomForWords(connector.points))
+        if (
+          connector.isRepeated ||
+          connector.union === null ||
+          !hasRoomForWords(connector.points)
+        )
           return null
         const { word, years } = unionMoment(connector.union)
         const isStacked = isBetweenCards(connector.points)
