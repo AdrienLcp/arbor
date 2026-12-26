@@ -39,6 +39,15 @@ export const erasePerson = ({
 
   for (const photoId of photoIds) photos.removeFiles(photoId)
   store.rewriteLog({ entries, family: family.data })
+  const settings = store.readSettings()
+  if (settings?.startingPersonIds.includes(personId)) {
+    store.writeSettings({
+      ...settings,
+      startingPersonIds: settings.startingPersonIds.filter(
+        (id) => id !== personId
+      )
+    })
+  }
   return Result.success({
     removedEntries: log.length - entries.length,
     removedPhotos: photoIds.size

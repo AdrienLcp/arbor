@@ -51,9 +51,65 @@ const widestFounder = (
   return widest?.personId ?? null
 }
 
-/** Whoever has no known parent and the most descendants: the top of the keeper's paper tree. */
-export const wholeFamilyRoot = (lineage: FamilyLineage): EntityId | null =>
-  widestFounder(lineage, new Set())
+/** The furthest ancestor of a person, through the first parent recorded at each generation. */
+const topOfLine = (lineage: FamilyLineage, personId: EntityId): EntityId => {
+  let topId = personId
+  for (;;) {
+    const links = lineage.parentLinksOf(topId)
+    const link = links.find(({ kind }) => kind === 'birth') ?? links[0]
+    if (link === undefined) return topId
+    topId = link.parentId
+  }
+}
+
+/** How many lines lead up from these people to each of their furthest ancestors: more than one when their families share them. */
+const linesToFounders = (
+  lineage: FamilyLineage,
+  personIds: readonly EntityId[]
+): ReadonlyMap<EntityId, number> => {
+  const founders = new Map<EntityId, number>()
+  const add = (
+    counts: Map<EntityId, number>,
+    personId: EntityId,
+    lines: number
+  ) => counts.set(personId, (counts.get(personId) ?? 0) + lines)
+
+  let row = new Map(personIds.map((personId) => [personId, 1]))
+  while (row.size > 0) {
+    const above = new Map<EntityId, number>()
+    for (const [personId, lines] of row) {
+      const links = lineage.parentLinksOf(personId)
+      if (links.length === 0) add(founders, personId, lines)
+      for (const { parentId } of links) add(above, parentId, lines)
+    }
+    row = above
+  }
+  return founders
+}
+
+/**
+ * Who the whole tree is drawn down from. Above a starting couple, it is the
+ * ancestor their two families share, or the top of the first one's line, so
+ * the couple's brothers and sisters stay beside them. Without a couple, it is
+ * whoever has no known parent and the most descendants.
+ */
+export const wholeFamilyRoot = (
+  lineage: FamilyLineage,
+  startingPersonIds: readonly EntityId[] = []
+): EntityId | null => {
+  const startingIds = startingPersonIds.filter((id) =>
+    lineage.personIds.includes(id)
+  )
+  const [firstId] = startingIds
+  if (firstId === undefined) return widestFounder(lineage, new Set())
+
+  const [mostShared] = [...linesToFounders(lineage, startingIds)].toSorted(
+    ([, left], [, right]) => right - left
+  )
+  return mostShared !== undefined && mostShared[1] > 1
+    ? mostShared[0]
+    : topOfLine(lineage, firstId)
+}
 
 const personIdsDrawnIn = (
   { cards }: TreeDrawing,
@@ -115,15 +171,18 @@ const withTreeHung = ({
 
 /**
  * Everyone tied to someone in the family, on shared generation rows: the
- * descendancy of its widest founder and, over each person who married in,
+ * descendancy of its root and, over each person who married in,
  * the family they come from. A family that finds no place there without a
  * line crossing another stands beside the tree instead, whoever married in
  * repeated under their own parents. People tied to no one wait beside the
  * canvas.
  */
-export const layoutWholeFamily = (family: FamilyState): TreeLayout => {
+export const layoutWholeFamily = (
+  family: FamilyState,
+  startingPersonIds: readonly EntityId[] = []
+): TreeLayout => {
   const lineage = familyLineage(family)
-  const rootId = wholeFamilyRoot(lineage)
+  const rootId = wholeFamilyRoot(lineage, startingPersonIds)
   if (rootId === null) return EMPTY_TREE_LAYOUT
 
   const main = drawnTree(lineage, { drawnBefore: new Set(), hung: [], rootId })

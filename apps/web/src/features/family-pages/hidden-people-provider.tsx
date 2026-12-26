@@ -54,7 +54,8 @@ export const HiddenPeopleProvider: React.FC<HiddenPeopleProviderProps> = ({
   const [lastChange, setLastChange] = useState<LastChange>(null)
   const family = familyStateOfSnapshot(response.family)
   const lineage = familyLineage(family)
-  const hidden = hiddenPeople(lineage, uncheckedIds)
+  const { startingPersonIds } = response.settings
+  const hidden = hiddenPeople(lineage, uncheckedIds, startingPersonIds)
 
   const remember = (ids: readonly EntityId[], change: LastChange) => {
     rememberHiddenIds(familyId, ids)
@@ -78,7 +79,12 @@ export const HiddenPeopleProvider: React.FC<HiddenPeopleProviderProps> = ({
         startChoosing: () => setChoosing(true),
         stopChoosing: () => setChoosing(false),
         toggle: (personId) => {
-          const { after, change } = toggleShown(lineage, hidden, personId)
+          const { after, change } = toggleShown(
+            lineage,
+            hidden,
+            personId,
+            startingPersonIds
+          )
           remember([...after.uncheckedIds], change)
         }
       }}

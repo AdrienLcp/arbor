@@ -318,6 +318,14 @@ export const EN_DICTIONARY = defineDictionary({
       see: 'See and send the link',
       title: 'The read-only link'
     },
+    startingCouple: {
+      automatic: 'Arbor chooses by itself for now.',
+      body: 'The tree starts from this couple: their ancestors above, their children and grandchildren below, their brothers and sisters beside them.',
+      clear: 'Let Arbor choose',
+      couple: '{first} and {second}',
+      field: 'Choose a couple or a person',
+      title: 'The starting couple'
+    },
     title: 'Settings',
     usage: {
       label: 'Space used by the tree and its photos',

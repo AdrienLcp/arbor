@@ -46,7 +46,11 @@ export const openFamily = ({
 }): Result<void, 'family_exists'> => {
   if (store.readSettings() !== null) return Result.failure('family_exists')
 
-  store.writeSettings({ hidesLivingFromReaders: true, name: input.name })
+  store.writeSettings({
+    hidesLivingFromReaders: true,
+    name: input.name,
+    startingPersonIds: []
+  })
   issueKey({ at, minted: keeperKey, role: 'keeper', store: access })
   issueKey({ at, minted: familyKey, role: 'contributor', store: access })
   return Result.success()
@@ -55,7 +59,8 @@ export const openFamily = ({
 /**
  * Applies a keeper's change to the family's settings. They stay out of the
  * change log, which holds the family's people and what links them: a setting
- * says who sees what, and changing it back is the keeper's undo.
+ * says who sees what and where the tree starts, and changing it back is the
+ * keeper's undo.
  */
 export const updateSettings = ({
   changes,

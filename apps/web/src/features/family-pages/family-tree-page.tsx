@@ -197,6 +197,7 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
   const translate = useTranslate()
   const navigateTo = useNavigateTo()
   const { family: response, familyId } = useOpenFamily()
+  const { startingPersonIds } = response.settings
   const day = today()
   const isPhone = useMediaQuery(PHONE_SCREEN)
   const isFolded = useMediaQuery(FOLDED_BAR_SCREEN)
@@ -279,7 +280,7 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
   const isFree =
     shownScope === 'whole' &&
     (pickedArrangement ?? (isArranged(family) ? 'free' : 'tidy')) === 'free'
-  const arrangement = isFree ? arrangementOf(family) : null
+  const arrangement = isFree ? arrangementOf(family, startingPersonIds) : null
   const arranging = useArranging({
     arrangement,
     onTidied: () => setPickedArrangement(null),
@@ -404,7 +405,11 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
     }
     const layout =
       arrangement === null
-        ? layoutOfView(family, { ...view, focusId, scope: shownScope })
+        ? layoutOfView(
+            family,
+            { ...view, focusId, scope: shownScope },
+            startingPersonIds
+          )
         : layoutArrangement(arrangement, {
             isCompact: !arePhotosShown,
             moved: arranging.moved
@@ -619,7 +624,11 @@ export const FamilyTreePage: React.FC = () => {
   const family = isEveryoneDrawn
     ? everyone
     : withoutPeople(everyone, hidden.hiddenIds)
-  const arrivalFocusId = firstFocusId({ family, me: myPersonId })
+  const arrivalFocusId = firstFocusId({
+    family,
+    me: myPersonId,
+    startingPersonIds: response.settings.startingPersonIds
+  })
   const focusId =
     sheetPersonId !== null && isInTree(family, sheetPersonId)
       ? sheetPersonId

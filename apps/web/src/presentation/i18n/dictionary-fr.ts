@@ -323,6 +323,14 @@ export const FR_DICTIONARY = defineDictionary({
       see: 'Voir et envoyer le lien',
       title: 'Le lien en lecture seule'
     },
+    startingCouple: {
+      automatic: 'Arbor choisit tout seul pour l’instant.',
+      body: 'L’arbre part de ce couple : ses ancêtres au-dessus, ses enfants et petits-enfants en dessous, ses frères et sœurs à côté.',
+      clear: 'Laisser Arbor choisir',
+      couple: '{first} et {second}',
+      field: 'Choisir un couple ou une personne',
+      title: 'Le couple de départ'
+    },
     title: 'Réglages',
     usage: {
       label: 'Place utilisée par l’arbre et ses photos',

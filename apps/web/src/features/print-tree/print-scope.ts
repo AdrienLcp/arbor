@@ -30,18 +30,24 @@ const generationsOf = (depth: PrintDepth): number =>
   depth === 'all' ? Number.POSITIVE_INFINITY : depth
 
 /** The whole family as everyone sees it: where people were moved by hand, else the tidy tree. */
-const layoutOfEveryone = (family: FamilyState): TreeLayout =>
+const layoutOfEveryone = (
+  family: FamilyState,
+  startingPersonIds: readonly EntityId[]
+): TreeLayout =>
   isArranged(family)
-    ? layoutArrangement(arrangementOf(family), { isCompact: false })
-    : layoutWholeFamily(family)
+    ? layoutArrangement(arrangementOf(family, startingPersonIds), {
+        isCompact: false
+      })
+    : layoutWholeFamily(family, startingPersonIds)
 
 /** The layout a scope prints; a person since binned falls back to the whole family. */
 export const layoutOfPrintScope = (
   family: FamilyState,
-  scope: PrintScope
+  scope: PrintScope,
+  startingPersonIds: readonly EntityId[] = []
 ): TreeLayout => {
   if (scope.kind === 'whole') {
-    return layoutOfEveryone(family)
+    return layoutOfEveryone(family, startingPersonIds)
   }
 
   const generations = generationsOf(scope.depth)
@@ -51,5 +57,7 @@ export const layoutOfPrintScope = (
     generationsUp: scope.kind === 'ancestors' ? generations : 0
   })
 
-  return line.status === 'success' ? line.data : layoutOfEveryone(family)
+  return line.status === 'success'
+    ? line.data
+    : layoutOfEveryone(family, startingPersonIds)
 }

@@ -79,9 +79,15 @@ const reachedFrom = (
   return reached
 }
 
-/** The top of the whole family, or the first person recorded when nobody tops it. */
-const rootOf = (lineage: FamilyLineage): EntityId | null =>
-  wholeFamilyRoot(lineage) ?? lineage.personIds[0] ?? null
+/** The starting couple's first person still in the tree, else the top of the whole family, or the first person recorded when nobody tops it. */
+const rootOf = (
+  lineage: FamilyLineage,
+  startingPersonIds: readonly EntityId[] = []
+): EntityId | null =>
+  startingPersonIds.find((id) => lineage.personIds.includes(id)) ??
+  wholeFamilyRoot(lineage) ??
+  lineage.personIds[0] ??
+  null
 
 /** The root while it is shown; once it is unticked, someone in the largest group left of its family. */
 const anchorOf = ({
@@ -113,16 +119,17 @@ const anchorOf = ({
 
 /**
  * Who is hidden when `uncheckedIds` are unticked: them, and whoever was tied
- * to the top of the family only through them. Someone tied to nobody stays
- * shown unless unticked themselves.
+ * to the starting couple, or the top of the family, only through them. Someone
+ * tied to nobody stays shown unless unticked themselves.
  */
 export const hiddenPeople = (
   lineage: FamilyLineage,
-  uncheckedIds: Iterable<EntityId>
+  uncheckedIds: Iterable<EntityId>,
+  startingPersonIds: readonly EntityId[] = []
 ): HiddenPeople => {
   const inTree = new Set(lineage.personIds)
   const unchecked = new Set([...uncheckedIds].filter((id) => inTree.has(id)))
-  const root = rootOf(lineage)
+  const root = rootOf(lineage, startingPersonIds)
   if (root === null) {
     return {
       anchorId: null,
@@ -217,10 +224,15 @@ const leftOut = (
 export const toggleShown = (
   lineage: FamilyLineage,
   before: HiddenPeople,
-  personId: EntityId
+  personId: EntityId,
+  startingPersonIds: readonly EntityId[] = []
 ): { after: HiddenPeople; change: ShownChange } => {
   if (!before.hiddenIds.has(personId)) {
-    const after = hiddenPeople(lineage, [...before.uncheckedIds, personId])
+    const after = hiddenPeople(
+      lineage,
+      [...before.uncheckedIds, personId],
+      startingPersonIds
+    )
     return {
       after,
       change: {
@@ -237,7 +249,8 @@ export const toggleShown = (
   const tickedBackIds = [personId, ...linkIds]
   const after = hiddenPeople(
     lineage,
-    [...before.uncheckedIds].filter((id) => !tickedBackIds.includes(id))
+    [...before.uncheckedIds].filter((id) => !tickedBackIds.includes(id)),
+    startingPersonIds
   )
   return {
     after,

@@ -187,6 +187,20 @@ describe('[erasure] erasing one person', () => {
     expect(photos.hasFiles('jeanne-photo')).toBe(true)
   })
 
+  it('[erasure] takes them out of the starting couple, their partner staying', () => {
+    const { database, photos, store } = familyWithRobert()
+    store.writeSettings({
+      hidesLivingFromReaders: true,
+      name: 'Morel',
+      startingPersonIds: [ERASED_ID, 'jeanne']
+    })
+
+    erasePerson({ personId: ERASED_ID, photos, store })
+
+    expect(store.readSettings()?.startingPersonIds).toEqual(['jeanne'])
+    expect(rowsMentioning(database, ERASED_ID)).toEqual([])
+  })
+
   it('[erasure] keeps the stored family equal to the replay of the stored log', () => {
     const { database, photos, store } = familyWithRobert()
 

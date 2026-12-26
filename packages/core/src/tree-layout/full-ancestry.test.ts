@@ -5,8 +5,9 @@ import type { Operation } from '@arbor/protocol/operation'
 import { personSchema } from '@arbor/protocol/person'
 
 import { replayOperations } from '../family/replay-operations'
+import { familyLineage } from './family-lineage'
 import { layoutDefects } from './layout-defects'
-import { layoutWholeFamily } from './layout-whole-family'
+import { layoutWholeFamily, wholeFamilyRoot } from './layout-whole-family'
 
 const LINE_GENERATIONS = 4
 
@@ -110,5 +111,36 @@ describe('[tree-layout] a couple whose every ancestor is known', () => {
     })
     // A family standing beside the tree repeats whoever married in.
     expect(layout.cards).toHaveLength(family.persons.size)
+  })
+
+  it('[starting-couple] draws the whole family down from the ancestor both partners share, nobody repeated', () => {
+    const family = familyWithFullAncestry()
+    const couple = ['his-3', 'her-3']
+
+    expect(wholeFamilyRoot(familyLineage(family), couple)).toBe('shared-father')
+    expect(layoutWholeFamily(family, couple).cards).toHaveLength(
+      family.persons.size
+    )
+  })
+
+  it("[starting-couple] draws down from the top of one person's line, everyone kept", () => {
+    const family = familyWithFullAncestry()
+
+    expect(wholeFamilyRoot(familyLineage(family), ['his-2-father'])).toBe(
+      'his-2-father-f-f'
+    )
+    expect(
+      new Set(
+        layoutWholeFamily(family, ['his-2-father']).cards.flatMap((card) =>
+          card.kind === 'person' ? [card.personId] : []
+        )
+      )
+    ).toEqual(new Set(family.persons.keys()))
+  })
+
+  it('[starting-couple] chooses by itself once the chosen people left the tree', () => {
+    const lineage = familyLineage(familyWithFullAncestry())
+
+    expect(wholeFamilyRoot(lineage, ['gone'])).toBe(wholeFamilyRoot(lineage))
   })
 })

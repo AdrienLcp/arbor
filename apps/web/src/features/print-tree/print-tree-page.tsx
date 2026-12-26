@@ -125,6 +125,7 @@ export const PrintTreePage: React.FC = () => {
   const fonts = usePrintFonts()
   const faces = usePersonFaces()
   const { hidden } = useHiddenPeople()
+  const { startingPersonIds } = response.settings
   const family = withoutPeople(
     familyStateOfSnapshot(response.family),
     hidden.hiddenIds
@@ -138,7 +139,8 @@ export const PrintTreePage: React.FC = () => {
         me:
           me !== null && me !== ONLOOKER && me.kind === 'person'
             ? me.personId
-            : null
+            : null,
+        startingPersonIds
       }) ?? ''
   }))
   const [making, setMaking] = useState<Making>(null)
@@ -146,7 +148,7 @@ export const PrintTreePage: React.FC = () => {
   const familyName = response.settings.name
   const scene = treeScene({
     hasGenerationBands: false,
-    layout: layoutOfPrintScope(family, scopeOf(choices)),
+    layout: layoutOfPrintScope(family, scopeOf(choices), startingPersonIds),
     persons: family.persons
   })
   const portraits = usePrintPortraits(

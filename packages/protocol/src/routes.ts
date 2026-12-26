@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 import { accessKeySchema, familyIdSchema, keyViewSchema } from './access.ts'
 import { authorSchema, changeLogEntrySchema } from './change-log.ts'
-import { familySettingsSchema } from './family.ts'
+import { familySettingsChangesSchema, familySettingsSchema } from './family.ts'
 import { HISTORY_REFUSALS } from './history-refusal.ts'
 import { operationSchema } from './operation.ts'
 import { OPERATION_REFUSALS } from './operation-refusal.ts'
@@ -127,9 +127,8 @@ export const issueKeyInputSchema = z.object({
 export type IssueKeyInput = z.infer<typeof issueKeyInputSchema>
 
 /** The settings a keeper changes, the others kept as they are. */
-export const updateFamilySettingsInputSchema = familySettingsSchema
-  .partial()
-  .refine(
+export const updateFamilySettingsInputSchema =
+  familySettingsChangesSchema.refine(
     (input) => Object.values(input).some((value) => value !== undefined),
     {
       message: 'At least one setting must change'

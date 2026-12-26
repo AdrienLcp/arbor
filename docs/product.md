@@ -52,6 +52,10 @@ not that strangers are kept out by a login.
   printed QR code), **contributor** (the family link), **keeper**.
 - The keeper can **replace** the family link: the old one stops working at once
   (a leaked link is a one-tap fix). Several keepers are possible.
+- The keeper can choose the **starting couple** (or a person alone) the whole
+  tree is drawn from, for everyone: their ancestors above, their descendants
+  below, their brothers and sisters kept beside them. Without a choice Arbor
+  picks. It is not "who are you in this tree?", which each device answers.
 - The link opens the tree, never a list of people, and asks nothing: having
   the family link is enough to change anything a contributor may. A visitor
   can say **"who are you in this tree?"** when they want to, from the bar's

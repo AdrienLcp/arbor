@@ -54,9 +54,16 @@ export const familySettingsPage = (page: Page) => ({
   deleteFamily: page.getByRole('button', { name: 'Delete the family…' }),
   deleteName: formDialog(page).getByLabel('The family’s name'),
   familyName: page.getByLabel('Name of the tree'),
+  letArborChoose: page.getByRole('button', { name: 'Let Arbor choose' }),
   replaced: page.getByText('The new link is ready. Send it to the family.'),
   replaceLink: page.getByRole('button', { name: 'Replace the link' }),
-  saveName: page.getByRole('button', { name: 'Save the name' })
+  saveName: page.getByRole('button', { name: 'Save the name' }),
+  startingCouple: page.getByRole('combobox', {
+    name: 'Choose a couple or a person'
+  }),
+  /** What the settings say the tree starts from. */
+  startsFrom: (text: string) =>
+    page.getByRole('status').filter({ hasText: text })
 })
 
 export const linkRefusedScreen = (page: Page) => ({

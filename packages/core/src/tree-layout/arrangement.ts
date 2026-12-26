@@ -90,9 +90,12 @@ const relativesOf = (
  * their closest relative as the tidy tree would have them, slid right until
  * they cover no one; before anyone was moved, everyone keeps their tidy place.
  */
-export const arrangementOf = (family: FamilyState): Arrangement => {
+export const arrangementOf = (
+  family: FamilyState,
+  startingPersonIds: readonly EntityId[] = []
+): Arrangement => {
   const lineage = familyLineage(family)
-  const tidyCards = layoutWholeFamily(family).cards
+  const tidyCards = layoutWholeFamily(family, startingPersonIds).cards
   const tidyPeople = tidyCards.filter(
     (card): card is PersonCard => card.kind === 'person' && !card.isRepeated
   )

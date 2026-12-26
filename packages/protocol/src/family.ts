@@ -10,13 +10,23 @@ import { unionSchema } from './union.ts'
 
 const FAMILY_NAME_MAX_LENGTH = 200
 
+const startingPersonIdsSchema = z.array(entityIdSchema).max(2)
+
 /** What the keeper decides for the whole family. */
 export const familySettingsSchema = z.object({
   /** Whether the read-only link hides living people's exact birth date, notes and photos. */
   hidesLivingFromReaders: z.boolean(),
-  name: z.string().trim().min(1).max(FAMILY_NAME_MAX_LENGTH)
+  name: z.string().trim().min(1).max(FAMILY_NAME_MAX_LENGTH),
+  /** The couple, or the person alone, the whole tree starts from; empty lets Arbor choose, as for a family stored before the choice existed. */
+  startingPersonIds: startingPersonIdsSchema.default([])
 })
 export type FamilySettings = z.infer<typeof familySettingsSchema>
+
+/** What an edit may change in the settings. */
+export const familySettingsChangesSchema = familySettingsSchema
+  // Without the default, or a change of name would read as one that also clears the starting couple.
+  .extend({ startingPersonIds: startingPersonIdsSchema })
+  .partial()
 
 /** A family's whole current state, as its change log leaves it. */
 export const familySnapshotSchema = z.object({

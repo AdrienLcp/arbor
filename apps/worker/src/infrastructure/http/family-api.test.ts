@@ -587,11 +587,30 @@ describe('[settings] the keeper settings', () => {
 
     expect(familySettingsSchema.parse(await response.json())).toEqual({
       hidesLivingFromReaders: false,
-      name: 'Famille Morel'
+      name: 'Famille Morel',
+      startingPersonIds: []
     })
     const readerView = familyResponseSchema.parse(await seen.json())
     expect(readerView.settings.hidesLivingFromReaders).toBe(false)
     expect(readerView.family.persons[0]?.notes).toBe('Allergique aux arachides')
+  })
+
+  it('[settings] keeps the starting couple when only the name changes', async () => {
+    const family = await api.createFamily()
+    const change = (body: object) =>
+      api.call(familyPath(family.familyId, 'settings'), {
+        body,
+        key: family.keeperKey,
+        method: 'PATCH'
+      })
+
+    await change({ startingPersonIds: ['paul', 'anne'] })
+    const response = await change({ name: 'Famille Durand' })
+
+    expect(familySettingsSchema.parse(await response.json())).toMatchObject({
+      name: 'Famille Durand',
+      startingPersonIds: ['paul', 'anne']
+    })
   })
 
   it('[settings] keeps a contributor key from changing the settings', async () => {

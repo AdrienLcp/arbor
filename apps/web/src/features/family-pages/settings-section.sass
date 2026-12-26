@@ -30,6 +30,9 @@
       max-width: var(--measure)
       text-wrap: pretty
 
+    .settings-item-value
+      @include typography.name
+
     .settings-item-form
       display: grid
       gap: var(--space-m)
@@ -44,6 +47,7 @@
       flex-wrap: wrap
       gap: var(--space-m)
 
-    .shared-link,
-    .meter
+    .meter,
+    .person-search,
+    .shared-link
       width: 100%

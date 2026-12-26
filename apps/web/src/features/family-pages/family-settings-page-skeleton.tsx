@@ -193,6 +193,25 @@ export const FamilySettingsPageSkeleton: React.FC<{ familyId: FamilyId }> = ({
                 <p className='settings-item-body' />
               </div>
             </div>
+            <div className='settings-item'>
+              <p className='settings-item-title'>
+                {translate('familySettings.startingCouple.title')}
+              </p>
+              <p className='settings-item-body'>
+                {translate('familySettings.startingCouple.body')}
+              </p>
+              <p className='settings-item-value'>
+                <Bone className='line settings-status-bone' />
+              </p>
+              <FieldBone
+                label={translate('familySettings.startingCouple.field')}
+              />
+              <div className='settings-item-actions'>
+                <Button isDisabled variant='ghost'>
+                  {translate('familySettings.startingCouple.clear')}
+                </Button>
+              </div>
+            </div>
             <SettingsItemSkeleton
               action={translate('familySettings.familyLink.replace')}
               body={translate('familySettings.familyLink.body')}

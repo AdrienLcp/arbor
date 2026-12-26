@@ -147,7 +147,9 @@ beside the layout. The prototype passed every fixture case and the 300-person
 family with no overlap and no line under a card, in 3 ms.
 
 - **Whole family** is a descendancy, like the keeper's paper tree: from the
-  founder with the most descendants. The family of someone who married in hangs
+  founder with the most descendants, or, once the keeper chose a starting
+  couple, from the ancestor the two share, else the top of the first one's
+  line. The family of someone who married in hangs
   over them, on the outer side of the couple, which stands at the end of its
   brothers and sisters for that (`hung-tree.ts`): anywhere else a line would
   cross theirs. A family with no such place left stands beside the tree, whoever
