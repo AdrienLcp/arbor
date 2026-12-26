@@ -81,7 +81,7 @@ describe('[generations] numbering a family from the oldest', () => {
     })
   })
 
-  it('[generations] keeps someone with no known parent above all their children', () => {
+  it('[generations] keeps half-siblings on one row', () => {
     const generations = generationNumbers({
       filiations: [
         childOf('paul', 'louis'),
@@ -93,7 +93,69 @@ describe('[generations] numbering a family from the oldest', () => {
       unions: []
     })
 
-    expect(generations.get('anne')).toBe(1)
+    expect(Object.fromEntries(generations)).toEqual({
+      anne: 2,
+      lea: 3,
+      louis: 1,
+      paul: 2,
+      tom: 3
+    })
+  })
+
+  it('[generations] moves the whole family of someone who married in, siblings included', () => {
+    const generations = generationNumbers({
+      filiations: [
+        childOf('paul', 'louis'),
+        childOf('lea', 'paul'),
+        childOf('marc', 'jacques'),
+        childOf('odette', 'jacques'),
+        childOf('zoe', 'odette')
+      ],
+      personIds: [
+        'jacques',
+        'lea',
+        'louis',
+        'marc',
+        'odette',
+        'paul',
+        'rose',
+        'zoe'
+      ],
+      unions: [couple('rose', 'lea'), couple('lea', 'marc')]
+    })
+
+    expect(Object.fromEntries(generations)).toEqual({
+      jacques: 2,
+      lea: 3,
+      louis: 1,
+      marc: 3,
+      odette: 3,
+      paul: 2,
+      rose: 3,
+      zoe: 4
+    })
+  })
+
+  it('[generations] lowers only the uncle who married his niece, and their child', () => {
+    const generations = generationNumbers({
+      filiations: [
+        childOf('paul', 'louis'),
+        childOf('jacques', 'louis'),
+        childOf('lea', 'paul'),
+        childOf('tom', 'jacques'),
+        childOf('tom', 'lea')
+      ],
+      personIds: ['louis', 'paul', 'jacques', 'lea', 'tom'],
+      unions: [couple('jacques', 'lea')]
+    })
+
+    expect(Object.fromEntries(generations)).toEqual({
+      jacques: 3,
+      lea: 3,
+      louis: 1,
+      paul: 2,
+      tom: 4
+    })
   })
 
   it('[generations] ends on partners from different generations', () => {

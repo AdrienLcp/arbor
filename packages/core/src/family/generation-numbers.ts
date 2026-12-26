@@ -2,7 +2,7 @@ import type { EntityId } from '@arbor/protocol/entity-id'
 import type { Filiation } from '@arbor/protocol/filiation'
 import type { Union } from '@arbor/protocol/union'
 
-/** The oldest generation: whoever has no known parent. */
+/** The oldest generation of a tree. */
 export const FIRST_GENERATION = 1
 
 type Lineage = {
@@ -12,12 +12,13 @@ type Lineage = {
 }
 
 /**
- * Each person's generation, counted from the oldest: a child is one below
- * its lowest parent, partners share the lower of their two generations, and
- * someone with no known parent sits one above their highest child — so the
- * parents of someone who married in stand right above them, not at the top.
- * Partners married across generations would push each other down forever,
- * so the count stops once no generation can be deeper than the family is large.
+ * Each person's generation, counted from the oldest: a child is one below its
+ * parents and partners share a row, so whoever married in brings their parents,
+ * brothers and sisters along to the matching rows.
+ * A marriage across generations (an uncle and his niece) cannot satisfy both:
+ * filiations win, then the partner standing higher comes down, with their
+ * descendants. A person married to their own ancestor would come down forever,
+ * so no generation goes deeper than the family is large.
  */
 export const generationNumbers = ({
   filiations,
@@ -25,23 +26,56 @@ export const generationNumbers = ({
   unions
 }: Lineage): ReadonlyMap<EntityId, number> => {
   const generations = new Map<EntityId, number>()
-  for (const personId of personIds) generations.set(personId, FIRST_GENERATION)
+  /** The people whose rows are already tied together, and so move as one. */
+  const groups = new Map<EntityId, EntityId[]>()
+  for (const personId of personIds) {
+    generations.set(personId, FIRST_GENERATION)
+    groups.set(personId, [personId])
+  }
 
   const links = [...filiations]
   const couples = [...unions].map(({ partnerIds }) => partnerIds)
-  const children = new Set(links.map(({ childId }) => childId))
-  const founderLinks = links.filter(({ parentId }) => !children.has(parentId))
-
-  const highestChildOfFounders = (): ReadonlyMap<EntityId, number> => {
-    const highest = new Map<EntityId, number>()
-    for (const { childId, parentId } of founderLinks) {
-      const child = generations.get(childId)
-      if (child === undefined) continue
-      highest.set(parentId, Math.min(highest.get(parentId) ?? child, child))
-    }
-    return highest
-  }
   const deepestPossible = generations.size
+
+  const shift = (group: readonly EntityId[], rows: number) => {
+    for (const personId of group) {
+      generations.set(
+        personId,
+        (generations.get(personId) ?? FIRST_GENERATION) + rows
+      )
+    }
+  }
+
+  const tie = (upperId: EntityId, lowerId: EntityId, rowsBelow: number) => {
+    const upper = generations.get(upperId)
+    const lower = generations.get(lowerId)
+    const upperGroup = groups.get(upperId)
+    const lowerGroup = groups.get(lowerId)
+    if (
+      upper === undefined ||
+      lower === undefined ||
+      upperGroup === undefined ||
+      lowerGroup === undefined ||
+      upperGroup === lowerGroup
+    ) {
+      return
+    }
+    shift(lowerGroup, upper + rowsBelow - lower)
+    upperGroup.push(...lowerGroup)
+    for (const personId of lowerGroup) groups.set(personId, upperGroup)
+  }
+
+  for (const { childId, parentId } of links) tie(parentId, childId, 1)
+  for (const [first, second] of couples) {
+    if (second !== null) tie(first, second, 0)
+  }
+
+  for (const group of new Set(groups.values())) {
+    const oldest = Math.min(
+      ...group.map((personId) => generations.get(personId) ?? FIRST_GENERATION)
+    )
+    shift(group, FIRST_GENERATION - oldest)
+  }
 
   const pushDown = (personId: EntityId, atLeast: number): boolean => {
     const current = generations.get(personId)
@@ -62,10 +96,6 @@ export const generationNumbers = ({
     for (const { childId, parentId } of links) {
       const parent = generations.get(parentId)
       if (parent !== undefined && pushDown(childId, parent + 1)) hasMoved = true
-    }
-
-    for (const [founderId, highestChild] of highestChildOfFounders()) {
-      if (pushDown(founderId, highestChild - 1)) hasMoved = true
     }
 
     for (const [first, second] of couples) {
