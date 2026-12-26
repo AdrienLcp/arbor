@@ -2,6 +2,7 @@ import type { EntityId } from '@arbor/protocol/entity-id'
 import type { PersonPlace } from '@arbor/protocol/person'
 
 import { type Arrangement, RECORDED_CARD_HEIGHT } from './arrangement'
+import { KINK } from './connector-paths'
 import type { FamilyLineage } from './family-lineage'
 import type { TreePoint } from './tree-layout'
 import { CARD_WIDTH, PARTNER_GAP, SIBLING_BLOCK_GAP } from './tree-metrics'
@@ -14,8 +15,6 @@ const ROW_REACH = 0.7 * RECORDED_CARD_HEIGHT
 const FAMILY_REACH = 5 * CARD_WIDTH
 /** Partners further apart than this have someone or something between them. */
 const PARTNER_REACH = 4 * CARD_WIDTH
-/** A child this close to standing under the middle of their parents is put right there: a line with a small kink reads as a mistake. */
-const KINK = 32
 /** Rounds of everyone leaning toward their relatives, enough for a large family to settle. */
 const ROUNDS = 240
 /** Balancing again a balanced tree moves people by less than this: nobody would see it. */

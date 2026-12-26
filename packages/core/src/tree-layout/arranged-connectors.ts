@@ -2,7 +2,12 @@ import type { EntityId } from '@arbor/protocol/entity-id'
 import type { Filiation } from '@arbor/protocol/filiation'
 
 import { type Couple, couplesOf } from '../relatives/couples'
-import { BAR_DROP, BAR_STAGGER, BRACKET_RISE } from './connector-paths'
+import {
+  BAR_DROP,
+  BAR_STAGGER,
+  BRACKET_RISE,
+  descentX
+} from './connector-paths'
 import type { FamilyLineage } from './family-lineage'
 import type { RepeatedParents } from './repeated-parents'
 import type { TreeCard, TreeConnector, TreePoint } from './tree-layout'
@@ -116,7 +121,7 @@ const descentPoints = ({
   entry: number
   stemX: number
 }): TreePoint[] => {
-  const x = centerX(child) + entry * ENTRY_STEP
+  const x = descentX({ childX: centerX(child) + entry * ENTRY_STEP, stemX })
   if (child.y >= barY) {
     return [
       { x, y: barY },

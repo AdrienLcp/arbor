@@ -6,6 +6,18 @@ const BRACKET_STAGGER = 6
 export const BAR_DROP = 24
 export const BAR_STAGGER = 10
 
+/** A child this close to standing right under their parents' line reads as under it: a small kink in the line reads as a mistake. */
+export const KINK = 32
+
+/** Where a child's line comes down: on the middle of their card, or straight on from their parents' line when it nearly falls there. */
+export const descentX = ({
+  childX,
+  stemX
+}: {
+  childX: number
+  stemX: number
+}) => (Math.abs(childX - stemX) < KINK ? stemX : childX)
+
 /**
  * The line joining two partners in a row, and the point their children hang
  * from. Neighbours are joined across the gap between them; partners further

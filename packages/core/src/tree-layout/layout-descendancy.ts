@@ -2,7 +2,7 @@ import type { EntityId } from '@arbor/protocol/entity-id'
 
 import { blocksFrom, drawsPartner, pathToBlock } from './block-path'
 import { slotCards } from './block-slots'
-import { siblingBarY, unionPath } from './connector-paths'
+import { descentX, siblingBarY, unionPath } from './connector-paths'
 import {
   type DescendancyBlock,
   descendancyBlocks,
@@ -152,7 +152,7 @@ const placeBlocks = ({
         const children = group.children.map(({ block: child, filiations }) => ({
           child,
           filiations,
-          x: selfCenterOf(child)
+          x: descentX({ childX: selfCenterOf(child), stemX: anchor.x })
         }))
         const childXs = children.map(({ x }) => x)
         const from = Math.min(anchor.x, ...childXs)

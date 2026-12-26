@@ -228,6 +228,58 @@ describe('[arrangement] the lines', () => {
   })
 })
 
+describe('[arrangement] a child nearly under the middle of their parents', () => {
+  /** Where an only child's line starts and ends, and where their parents' comes down, the child standing `aside` from under it. */
+  const linesOverChildAside = (aside: number) => {
+    const family = generatedFamily(120)
+    const arrangement = arrangementOf(family)
+    const { lineage, people } = arrangement
+    const onlyChild = people.find(({ personId }) => {
+      const parentIds = lineage
+        .parentLinksOf(personId)
+        .map(({ parentId }) => parentId)
+      return (
+        parentIds.length === 2 &&
+        parentIds.every((id) => lineage.childLinksOf(id).length === 1)
+      )
+    })
+    if (onlyChild === undefined) throw new Error('Nobody is an only child')
+    const parentXs = lineage
+      .parentLinksOf(onlyChild.personId)
+      .flatMap(
+        ({ parentId }) =>
+          people.find(({ personId }) => personId === parentId)?.x ?? []
+      )
+    const parentsX = (Math.min(...parentXs) + Math.max(...parentXs)) / 2
+    const { connectors } = layoutArrangement(arrangement, {
+      isCompact: false,
+      moved: new Map([
+        [onlyChild.personId, { x: parentsX + aside, y: onlyChild.y }]
+      ])
+    })
+    const descent = connectors.find(
+      (connector) =>
+        connector.kind === 'descent' && connector.childId === onlyChild.personId
+    )
+    return {
+      childXs: descent?.points.map(({ x }) => x),
+      stemX: parentsX + CARD_WIDTH / 2
+    }
+  }
+
+  it('[arrangement] hangs from one straight line, on either side', () => {
+    for (const aside of [-20, -1, 0, 1, 20]) {
+      const { childXs, stemX } = linesOverChildAside(aside)
+      expect(childXs).toEqual([stemX, stemX])
+    }
+  })
+
+  it('[arrangement] keeps their bar once they stand clearly aside', () => {
+    const { childXs, stemX } = linesOverChildAside(60)
+    expect(childXs).toEqual([stemX + 60, stemX + 60])
+  })
+})
+
 describe('[arrangement] dropping a card', () => {
   it('[arrangement] records the same place from compact stickers', () => {
     const family = movedTo(demoFamily(), 'anne-morel', FAR)
