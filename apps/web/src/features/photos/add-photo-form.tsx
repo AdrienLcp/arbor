@@ -1,5 +1,5 @@
 import type React from 'react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import type { EntityId } from '@arbor/protocol/entity-id'
 import type { Person } from '@arbor/protocol/person'
@@ -16,6 +16,7 @@ import { Button } from '@/presentation/components/button'
 import { Checkbox } from '@/presentation/components/checkbox'
 import { FailureNotice } from '@/presentation/components/failure-notice'
 import { Form } from '@/presentation/components/form'
+import { SegmentedControl } from '@/presentation/components/segmented-control'
 import { TextField } from '@/presentation/components/text-field'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
@@ -25,6 +26,12 @@ import {
   photoWithdrawalOperations
 } from './photo-addition'
 import { PhotoCropFrame } from './photo-crop-frame'
+import {
+  cropToFormat,
+  PHOTO_FORMATS,
+  type PhotoFormat,
+  ratioOfFormat
+} from './photo-format'
 import {
   isWholePhoto,
   type PhotoCrop,
@@ -65,11 +72,25 @@ export const AddPhotoForm: React.FC<AddPhotoFormProps> = ({
   const [asPortrait, setAsPortrait] = useState(person.portraitPhotoId === null)
   const [photoId] = useState(newEntityId)
   const [crop, setCrop] = useState<PhotoCrop>(WHOLE_PHOTO)
+  const [format, setFormat] = useState<PhotoFormat>('free')
+  const picture = useRef<HTMLImageElement>(null)
   const [isCropping, setCropping] = useState(false)
   const [cropProblem, setCropProblem] = useState<PhotoResizeFailure | null>(
     null
   )
   const isCropped = !isWholePhoto(crop)
+
+  const chooseFormat = (chosen: PhotoFormat) => {
+    const image = picture.current
+    if (image === null || image.naturalWidth === 0) return
+    setFormat(chosen)
+    setCrop(
+      cropToFormat(chosen, {
+        height: image.naturalHeight,
+        width: image.naturalWidth
+      })
+    )
+  }
 
   const savePhoto = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -125,16 +146,29 @@ export const AddPhotoForm: React.FC<AddPhotoFormProps> = ({
   return (
     <Form className='add-photo-form' onSubmit={savePhoto}>
       <div className='add-photo-crop'>
+        <SegmentedControl<PhotoFormat>
+          label={translate('photos.crop.format.label')}
+          onChange={chooseFormat}
+          options={PHOTO_FORMATS.map((value) => ({
+            label: translate(`photos.crop.format.${value}`),
+            value
+          }))}
+          value={format}
+        />
         <PhotoCropFrame
           crop={crop}
+          imageRef={picture}
           onChange={setCrop}
           previewUrl={previewUrl}
+          ratio={ratioOfFormat(format)}
         />
-        {isCropped ? (
-          <Button onPress={() => setCrop(WHOLE_PHOTO)} variant='ghost'>
-            {translate('photos.crop.whole')}
-          </Button>
-        ) : null}
+        <Button
+          isDisabled={!isCropped}
+          onPress={() => chooseFormat('free')}
+          variant='ghost'
+        >
+          {translate('photos.crop.whole')}
+        </Button>
       </div>
       <TextField
         autoComplete='off'

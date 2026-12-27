@@ -10,6 +10,14 @@
     margin: calc(var(--target) / 2)
     max-height: 45dvh
 
+    // Choosing a format slides the frame to it; under a finger, the frame follows with no delay.
+    &:not(.ReactCrop--active)
+      .ReactCrop__crop-selection
+        transition: height var(--transition-base) var(--ease-out), left var(--transition-base) var(--ease-out), top var(--transition-base) var(--ease-out), width var(--transition-base) var(--ease-out)
+
+      .ReactCrop__crop-mask rect
+        transition: height var(--transition-base) var(--ease-out), width var(--transition-base) var(--ease-out), x var(--transition-base) var(--ease-out), y var(--transition-base) var(--ease-out)
+
     .ReactCrop__drag-handle
       --rc-border-color: transparent
 

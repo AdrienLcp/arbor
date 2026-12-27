@@ -720,6 +720,13 @@ export const EN_DICTIONARY = defineDictionary({
     close: 'Close',
     crop: {
       area: 'Part of the photo kept',
+      format: {
+        free: 'Free',
+        label: 'Shape',
+        landscape: 'Wide',
+        portrait: 'Tall',
+        square: 'Square'
+      },
       handle: 'Drag to crop',
       whole: 'The whole photo'
     },

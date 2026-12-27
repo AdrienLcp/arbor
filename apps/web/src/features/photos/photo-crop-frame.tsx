@@ -10,9 +10,13 @@ import './photo-crop-frame.sass'
 
 type PhotoCropFrameProps = {
   crop: PhotoCrop
+  /** The picture itself, for its own size. */
+  imageRef: React.Ref<HTMLImageElement>
   onChange: (crop: PhotoCrop) => void
   /** The upright picture the frame lies over. */
   previewUrl: string
+  /** The width over height the frame keeps while it is pulled; `undefined` leaves it free. */
+  ratio: number | undefined
 }
 
 const PERCENT = 100
@@ -22,8 +26,10 @@ const MIN_FRAME_SIDE = 96
 /** A picked picture under a frame whose corners and edges pull in, to keep only part of it. */
 export const PhotoCropFrame: React.FC<PhotoCropFrameProps> = ({
   crop,
+  imageRef,
   onChange,
-  previewUrl
+  previewUrl,
+  ratio
 }) => {
   const translate = useTranslate()
   const handle = translate('photos.crop.handle')
@@ -41,6 +47,7 @@ export const PhotoCropFrame: React.FC<PhotoCropFrameProps> = ({
         swDragHandle: handle,
         wDragHandle: handle
       }}
+      aspect={ratio}
       className='photo-crop-frame'
       crop={{
         height: crop.height * PERCENT,
@@ -63,7 +70,12 @@ export const PhotoCropFrame: React.FC<PhotoCropFrameProps> = ({
       }
       ruleOfThirds
     >
-      <img alt='' className='photo-crop-image' src={previewUrl} />
+      <img
+        alt=''
+        className='photo-crop-image'
+        ref={imageRef}
+        src={previewUrl}
+      />
     </ReactCrop>
   )
 }
