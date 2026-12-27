@@ -11,7 +11,6 @@ import type { FamilyState } from '../family/family-state'
 import { invertOperation } from '../family/invert-operation'
 import { replayOperations } from '../family/replay-operations'
 import {
-  alignedPoint,
   arrangementOf,
   arrangingOperation,
   isArranged,
@@ -290,36 +289,6 @@ describe('[arrangement] dropping a card', () => {
     if (anne === undefined) throw new Error('Anne is not drawn')
 
     expect(placeAt(anne, COMPACT_CARD_HEIGHT)).toEqual(FAR)
-  })
-
-  it('[arrangement] lines up with a card nearly level, not with one further off', () => {
-    const others = [
-      { x: 0, y: 100 },
-      { x: 300, y: 106 }
-    ]
-    const near = { cardHeight: COMPACT_CARD_HEIGHT, others }
-    expect(alignedPoint({ x: 150, y: 104 }, near)).toEqual({ x: 150, y: 106 })
-    expect(alignedPoint({ x: 150, y: 130 }, near)).toEqual({ x: 150, y: 130 })
-  })
-
-  it('[arrangement] sticks a card against the edge of the one it nearly touches', () => {
-    const near = {
-      cardHeight: COMPACT_CARD_HEIGHT,
-      // The second is a closer column, further down: the card touched wins.
-      others: [
-        { x: 0, y: 0 },
-        { x: 4, y: 900 }
-      ]
-    }
-
-    expect(alignedPoint({ x: CARD_WIDTH + 7, y: 4 }, near)).toEqual({
-      x: CARD_WIDTH,
-      y: 0
-    })
-    expect(alignedPoint({ x: 3, y: COMPACT_CARD_HEIGHT - 6 }, near)).toEqual({
-      x: 0,
-      y: COMPACT_CARD_HEIGHT
-    })
   })
 
   it('[arrangement] keeps a couple stuck one above the other without their photos stuck with them', () => {

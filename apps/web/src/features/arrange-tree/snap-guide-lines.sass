@@ -1,0 +1,22 @@
+@layer components
+  .snap-guide-lines
+    inset: 0
+    overflow: visible
+    pointer-events: none
+    position: absolute
+
+    .snap-guides
+      opacity: 0
+      transition: opacity var(--transition-fast) var(--ease-out)
+
+      &.is-shown
+        opacity: 1
+
+    // The same weight on screen whatever the zoom.
+    .snap-guide
+      fill: none
+      stroke: var(--focus)
+      stroke-width: calc(var(--stroke-bold) / var(--zoom, 1))
+
+      &.axis
+        stroke-dasharray: calc(5px / var(--zoom, 1)) calc(4px / var(--zoom, 1))

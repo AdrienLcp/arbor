@@ -4,6 +4,7 @@ import type { PersonPlace } from '@arbor/protocol/person'
 import { type Arrangement, RECORDED_CARD_HEIGHT } from './arrangement'
 import { KINK } from './connector-paths'
 import type { FamilyLineage } from './family-lineage'
+import { siblingGroupsOf } from './sibling-groups'
 import type { TreePoint } from './tree-layout'
 import { CARD_WIDTH, PARTNER_GAP, SIBLING_BLOCK_GAP } from './tree-metrics'
 
@@ -166,27 +167,6 @@ const neighboursOf = (
   })
 }
 
-/** The brothers and sisters of each couple, or lone parent. */
-const familiesOf = (lineage: FamilyLineage, ids: readonly EntityId[]) =>
-  [
-    ...Map.groupBy(ids, (id) =>
-      [...new Set(lineage.parentLinksOf(id).map(({ parentId }) => parentId))]
-        .toSorted()
-        .join(' ')
-    )
-  ]
-    .filter(([parents]) => parents !== '')
-    .map(([, childIds]) => ({
-      childIds,
-      parentIds: [
-        ...new Set(
-          childIds.flatMap((id) =>
-            lineage.parentLinksOf(id).map(({ parentId }) => parentId)
-          )
-        )
-      ]
-    }))
-
 /**
  * Half way between the free tree and the tidy one: everyone keeps their side,
  * their order and their row, while people nearly level fall into line,
@@ -209,7 +189,7 @@ export const balancedPlaces = (
   const places = levelled(before, blocks)
   const neighbours = neighboursOf(lineage, places, blockOf)
   const standingOf = (id: EntityId) => (places.get(id)?.x ?? 0) + CARD_WIDTH / 2
-  const families = familiesOf(lineage, [...places.keys()]).flatMap(
+  const families = siblingGroupsOf(lineage, [...places.keys()]).flatMap(
     ({ childIds, parentIds }) => {
       const over = middleOf(parentIds.map(standingOf))
       const near = childIds.filter(

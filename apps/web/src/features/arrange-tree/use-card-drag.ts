@@ -1,8 +1,15 @@
+import { prefersReducedMotion } from '@adrienlcp/browser'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import type { EntityId } from '@arbor/protocol/entity-id'
 
-import { alignedPoint } from '@arbor/core/tree-layout/arrangement'
+import {
+  type CardSnap,
+  cardSnap,
+  NO_GUIDES,
+  type SnapGuides
+} from '@arbor/core/tree-layout/card-snap'
+import type { FamilyLineage } from '@arbor/core/tree-layout/family-lineage'
 import type { TreeCard, TreePoint } from '@arbor/core/tree-layout/tree-layout'
 
 import { arrowDirectionOf } from '@/features/family-tree/nearest-card'
@@ -15,6 +22,8 @@ export type CardMoves = {
   chosenIds: ReadonlySet<EntityId>
   /** Whether a press chooses someone instead of opening their sheet. */
   isChoosing: boolean
+  /** Who is whose child: a held card is centred among its family. */
+  lineage: FamilyLineage
   /** Everyone standing elsewhere than recorded: those in the hand, and whoever slid aside. */
   movedIds: ReadonlySet<EntityId>
   onChoose: (personIds: ReadonlySet<EntityId>) => void
@@ -29,6 +38,8 @@ const PRESS_SLACK = 10
 const HOLD_MS = 280
 /** How far one press of an arrow moves a card, in the drawing. */
 const KEYBOARD_STEP = 16
+/** How quickly a held card closes in on the place that pulls it: two thirds of the way in this long. */
+const PULL_MS = 35
 
 const NOBODY: ReadonlySet<EntityId> = new Set()
 
@@ -72,6 +83,7 @@ export const useCardDrag = ({
   scaleNow: () => number
 }) => {
   const [heldIds, setHeldIds] = useState(NOBODY)
+  const [guides, setGuides] = useState<SnapGuides>(NO_GUIDES)
   /** Letting go of a card, or of a tree panned from a card, is a press to the browser: no sheet opens. */
   const hasJustMoved = useRef(false)
   const pressedAt = useRef<TreePoint | null>(null)
@@ -91,10 +103,6 @@ export const useCardDrag = ({
       : [card]
   const hold = useEffectEvent((points: CardPoints) => moves?.onHold(points))
   const drop = useEffectEvent((points: CardPoints) => moves?.onDrop(points))
-  const aligned = useEffectEvent(
-    (point: TreePoint, others: readonly TreeCard[]) =>
-      alignedPoint(point, { cardHeight, others })
-  )
   const scale = useEffectEvent(scaleNow)
 
   /** The press to follow, set by the canvas and listened to on the window until it ends. */
@@ -104,18 +112,43 @@ export const useCardDrag = ({
     coming: readonly TreeCard[]
     element: Element
     isTouch: boolean
-    /** Where everyone else stood at the press: someone sliding aside would never be reached to be stuck to. */
-    others: readonly TreeCard[]
     pointerId: number
+    /** Worked out from where everyone stood at the press: someone sliding aside would never be reached to be stuck to. */
+    snap: CardSnap
     x: number
     y: number
   } | null>(null)
 
   useEffect(() => {
     if (press === null) return
-    const { card, coming, element, isTouch, others, pointerId } = press
+    const { card, coming, element, isTouch, pointerId, snap } = press
     let isHeld = false
-    let point: TreePoint = card
+    /** Where the hand brings the card, before anything pulls it; `null` until it moves. */
+    let handPoint: TreePoint | null = null
+    let pull: TreePoint = { x: 0, y: 0 }
+    let frame = 0
+    let drawnAt = 0
+    const drawHeld = (now: number) => {
+      frame = 0
+      if (handPoint === null) return
+      const { guides, point } = snap(handPoint)
+      const share = prefersReducedMotion()
+        ? 1
+        : 1 - Math.exp(-Math.max(0, now - drawnAt) / PULL_MS)
+      drawnAt = now
+      const left = {
+        x: (point.x - handPoint.x - pull.x) * (1 - share),
+        y: (point.y - handPoint.y - pull.y) * (1 - share)
+      }
+      const isThere = Math.hypot(left.x, left.y) < 0.5
+      const shown = isThere
+        ? point
+        : { x: point.x - left.x, y: point.y - left.y }
+      pull = { x: shown.x - handPoint.x, y: shown.y - handPoint.y }
+      setGuides(guides)
+      hold(pointsAlong(card, shown, coming))
+      if (!isThere) frame = requestAnimationFrame(drawHeld)
+    }
     const lift = () => {
       isHeld = true
       hasJustMoved.current = true
@@ -123,8 +156,10 @@ export const useCardDrag = ({
     }
     const waiting = setTimeout(lift, HOLD_MS)
     const end = () => {
+      cancelAnimationFrame(frame)
       setPress(null)
       setHeldIds(NOBODY)
+      setGuides(NO_GUIDES)
     }
     const follow = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return
@@ -136,18 +171,18 @@ export const useCardDrag = ({
         if (travelled > PRESS_SLACK) end()
         return
       }
-      point = aligned(
-        {
-          x: card.x + (event.clientX - press.x) / scale(),
-          y: card.y + (event.clientY - press.y) / scale()
-        },
-        others
-      )
-      hold(pointsAlong(card, point, coming))
+      handPoint = {
+        x: card.x + (event.clientX - press.x) / scale(),
+        y: card.y + (event.clientY - press.y) / scale()
+      }
+      if (frame !== 0) return
+      drawnAt = performance.now()
+      frame = requestAnimationFrame(drawHeld)
     }
     const letGo = (event: PointerEvent) => {
       if (event.pointerId !== pointerId) return
-      if (isHeld && point !== card) drop(pointsAlong(card, point, coming))
+      if (handPoint !== null)
+        drop(pointsAlong(card, snap(handPoint).point, coming))
       end()
     }
     /** A second finger zooms: a card not lifted yet stays where it is. */
@@ -171,6 +206,7 @@ export const useCardDrag = ({
     if (isTouch) element.addEventListener('contextmenu', noMenu)
     return () => {
       clearTimeout(waiting)
+      cancelAnimationFrame(frame)
       window.removeEventListener('pointermove', follow)
       window.removeEventListener('pointerup', letGo)
       window.removeEventListener('pointercancel', letGo)
@@ -198,6 +234,7 @@ export const useCardDrag = ({
   }
 
   return {
+    guides,
     handlers: {
       onBlurCapture: letGoOfKeyboard,
       onKeyDownCapture: (event: React.KeyboardEvent) => {
@@ -240,8 +277,14 @@ export const useCardDrag = ({
           coming,
           element: event.target,
           isTouch: event.pointerType === 'touch',
-          others: cards.filter(({ personId }) => !comingIds.has(personId)),
           pointerId: event.pointerId,
+          snap: cardSnap({
+            card,
+            cardHeight,
+            cards,
+            comingIds,
+            lineage: moves.lineage
+          }),
           x: event.clientX,
           y: event.clientY
         })

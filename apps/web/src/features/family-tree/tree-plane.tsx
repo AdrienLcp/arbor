@@ -8,9 +8,11 @@ import type { Person } from '@arbor/protocol/person'
 
 import { isLiving } from '@arbor/core/family/is-living'
 import type { KinPath } from '@arbor/core/kinship/kinship'
+import type { SnapGuides } from '@arbor/core/tree-layout/card-snap'
 import type { TreeCard } from '@arbor/core/tree-layout/tree-layout'
 import { CARD_WIDTH } from '@arbor/core/tree-layout/tree-metrics'
 
+import { SnapGuideLines } from '@/features/arrange-tree/snap-guide-lines'
 import { useFamilyInks } from '@/features/family-pages/use-family-inks'
 import { kinHighlightOf } from '@/features/kinship/kin-highlight'
 import { lifeYears } from '@/features/people/life-years'
@@ -44,6 +46,8 @@ export type TreePlaneProps = {
   focusId: EntityId
   /** The people chosen to move together, ticked; `null` when they are not being chosen. */
   chosenToMove: ReadonlySet<EntityId> | null
+  /** Why the held card stops where it does; empty when nothing holds it. */
+  guides: SnapGuides
   /** The people being moved, their cards lifted over the others. */
   heldIds: ReadonlySet<EntityId>
   /** The people hidden while choosing who to show: each card carries a tick, a press toggles it, the hidden fade in place. `null` outside that mode. */
@@ -80,6 +84,7 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
   arePhotosShown,
   focusId,
   chosenToMove,
+  guides,
   heldIds,
   hiddenWhileChoosing,
   instructionsId,
@@ -311,6 +316,8 @@ export const TreePlane: React.FC<TreePlaneProps> = ({
           </g>
         </svg>
       )}
+      {/* Under the stickers, so no guide ever crosses a name. */}
+      {isMovable ? <SnapGuideLines guides={guides} scene={scene} /> : null}
       {scene.layout.cards.map(cardOf)}
       <RelationWords hiddenLines={hiddenLines} scene={scene} />
     </div>

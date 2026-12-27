@@ -34,9 +34,6 @@ const heightScale = (cardHeight: number) =>
 /** How tall a card stands among the recorded places. */
 export const RECORDED_CARD_HEIGHT = COMPACT_CARD_HEIGHT / COMPACT_SCALE
 
-/** How close to another card's row, column or edge a dropped card is pulled to it. */
-const ALIGNING_REACH = 10
-
 const distance = (first: TreePoint, second: TreePoint) =>
   Math.hypot(first.x - second.x, first.y - second.y)
 
@@ -171,44 +168,6 @@ export const layoutArrangement = (
           repeated
         })
       }
-}
-
-/**
- * The point pulled right against a card it nearly touches, so a couple can be
- * stuck together, else into line with the closest row and column of the other
- * cards, so partners stand level without a steady hand.
- */
-export const alignedPoint = (
-  point: TreePoint,
-  { cardHeight, others }: { cardHeight: number; others: readonly TreePoint[] }
-): TreePoint => {
-  const isWithinReach = (target: TreePoint) =>
-    Math.abs(target.x - point.x) <= ALIGNING_REACH &&
-    Math.abs(target.y - point.y) <= ALIGNING_REACH
-  const stuck = nearestTo(
-    point,
-    others
-      .flatMap(({ x, y }) => [
-        { x: x - CARD_WIDTH, y },
-        { x: x + CARD_WIDTH, y },
-        { x, y: y - cardHeight },
-        { x, y: y + cardHeight }
-      ])
-      .filter(isWithinReach)
-  )
-  if (stuck !== undefined) return stuck
-
-  const alignedOn = (axis: 'x' | 'y'): number => {
-    const [closest] = others
-      .map((other) => other[axis])
-      .filter((value) => Math.abs(value - point[axis]) <= ALIGNING_REACH)
-      .toSorted(
-        (first, second) =>
-          Math.abs(first - point[axis]) - Math.abs(second - point[axis])
-      )
-    return closest ?? point[axis]
-  }
-  return { x: alignedOn('x'), y: alignedOn('y') }
 }
 
 const placeChange = (

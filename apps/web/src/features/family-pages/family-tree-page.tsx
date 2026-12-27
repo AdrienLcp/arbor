@@ -515,10 +515,11 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
         label={title}
         litPath={lit?.path ?? null}
         moves={
-          canMove
+          canMove && arrangement !== null
             ? {
                 chosenIds: movers.chosenIds,
                 isChoosing: movers.isChoosing,
+                lineage: arrangement.lineage,
                 movedIds: arranging.slidingIds,
                 onChoose: movers.choose,
                 onDrop: (points) => arranging.drop(placesOfPoints(points)),

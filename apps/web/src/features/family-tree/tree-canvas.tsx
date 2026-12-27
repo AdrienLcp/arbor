@@ -680,6 +680,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
                 arePhotosShown={arePhotosShown}
                 chosenToMove={moves?.isChoosing ? moves.chosenIds : null}
                 focusId={focusId}
+                guides={drag.guides}
                 heldIds={drag.heldIds}
                 hiddenWhileChoosing={hiddenWhileChoosing}
                 instructionsId={instructionsId}
