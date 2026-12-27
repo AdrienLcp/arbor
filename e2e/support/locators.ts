@@ -167,7 +167,8 @@ export const inkPicker = (page: Page) => {
   return {
     done: dialog.getByRole('button', { name: 'Done' }),
     hue: dialog.getByRole('slider', { name: /Hue/ }),
-    open: page.getByRole('button', { exact: true, name: 'Colour' })
+    open: page.getByRole('button', { exact: true, name: 'Colour' }),
+    suggest: dialog.getByRole('button', { name: 'Suggest a colour' })
   }
 }
 

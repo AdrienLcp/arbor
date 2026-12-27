@@ -12,6 +12,7 @@ export {
   ClipboardPaste as PasteIcon,
   Copy as CopyIcon,
   Crop as FrameIcon,
+  Dices as DrawIcon,
   Download as DownloadIcon,
   Expand as FitIcon,
   Eye as LookIcon,

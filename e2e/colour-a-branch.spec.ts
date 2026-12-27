@@ -67,8 +67,7 @@ test('[e2e] a colour chosen for someone reaches their partner and children, who 
   ).toBeVisible()
   await backToSheetTop(page)
   await picker.open.click()
-  await picker.hue.focus()
-  for (let press = 0; press < 5; press += 1) await page.keyboard.press('PageUp')
+  await picker.suggest.click()
   await picker.done.click()
   await expect
     .poll(() => inkOf(CHILD_NAME), 'a child may have their own')

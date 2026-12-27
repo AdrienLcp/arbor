@@ -1,6 +1,12 @@
 @use '../../presentation/styles/focus'
 @use '../../presentation/styles/typography'
 
+// Typed, so the area fades from one hue to the next: a gradient alone cannot.
+@property --area-hue
+  syntax: '<color>'
+  inherits: false
+  initial-value: transparent
+
 @layer components
   .ink-picker
     display: grid
@@ -10,9 +16,11 @@
     padding: var(--space-l)
 
     .ink-picker-area
-      block-size: 11rem
+      background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--area-hue))
+      block-size: 8.5rem
       border-radius: var(--radius-control)
       inline-size: 100%
+      transition: --area-hue var(--transition-base) var(--ease-out)
 
     .ink-picker-hues
       block-size: var(--target)
@@ -26,6 +34,10 @@
       box-shadow: 0 0 0 var(--stroke-thin) var(--print-ink), var(--shadow-mini-sticker)
       inline-size: 1.75rem
       @include focus.ring
+
+      // Glides to a colour chosen elsewhere, sticks to the finger that drags it.
+      &:not([data-dragging])
+        transition: left var(--transition-base) var(--ease-out), top var(--transition-base) var(--ease-out), background-color var(--transition-base) var(--ease-out)
 
     .ink-picker-hues .ink-picker-thumb
       top: 50%
@@ -71,5 +83,6 @@
       gap: var(--space-s)
       justify-content: space-between
 
+    .ink-picker-suggest,
     .ink-picker-done
       min-height: var(--target)

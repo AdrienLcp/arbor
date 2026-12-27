@@ -19,9 +19,11 @@ import type { Person } from '@arbor/protocol/person'
 import { useOpenFamily } from '@/features/family-pages/family-loader'
 import { inksOf } from '@/features/family-pages/family-people'
 import { Button } from '@/presentation/components/button'
-import { AutomaticIcon } from '@/presentation/components/icons'
+import { AutomaticIcon, DrawIcon } from '@/presentation/components/icons'
 import { hexOfInk, inkOfHex } from '@/presentation/components/ink-hex'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
+
+import { harmoniousColor } from './harmonious-color'
 
 import './ink-picker.sass'
 
@@ -72,6 +74,10 @@ export const InkPicker: React.FC<InkPickerProps> = ({
           aria-label={translate('sheet.ink.shade')}
           className='ink-picker-area'
           colorSpace='hsb'
+          style={{
+            '--area-hue': `hsl(${color.getChannelValue('hue')} 100% 50%)`,
+            background: undefined
+          }}
           xChannel='saturation'
           yChannel='brightness'
         >
@@ -86,6 +92,16 @@ export const InkPicker: React.FC<InkPickerProps> = ({
             <ColorThumb className='ink-picker-thumb' />
           </SliderTrack>
         </ColorSlider>
+        <Button
+          className='ink-picker-suggest'
+          onPress={() =>
+            pick(harmoniousColor([...[...inksInTree].map(colorOf), color]))
+          }
+          variant='ghost'
+        >
+          <DrawIcon aria-hidden='true' />
+          {translate('sheet.ink.suggest')}
+        </Button>
         <p className='ink-picker-label'>{translate('sheet.ink.inTree')}</p>
         <ColorSwatchPicker
           aria-label={translate('sheet.ink.inTree')}

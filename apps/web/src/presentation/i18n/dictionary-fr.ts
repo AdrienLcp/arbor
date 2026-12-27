@@ -845,6 +845,7 @@ export const FR_DICTIONARY = defineDictionary({
       inTree: 'Déjà dans l’arbre',
       open: 'Couleur',
       shade: 'Nuance',
+      suggest: 'Proposer une couleur',
       title: 'Couleur de {name} dans l’arbre'
     },
     inPeriod: 'en {date}',
