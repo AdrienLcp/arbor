@@ -726,13 +726,6 @@ export const FR_DICTIONARY = defineDictionary({
     close: 'Fermer',
     crop: {
       area: 'Partie gardée de la photo',
-      format: {
-        free: 'Libre',
-        label: 'Format',
-        landscape: 'Large',
-        portrait: 'Haut',
-        square: 'Carré'
-      },
       handle: 'Tirer pour recadrer',
       whole: 'Toute la photo'
     },
