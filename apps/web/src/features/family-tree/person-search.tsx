@@ -23,6 +23,7 @@ export type SearchablePerson = {
 
 type PersonSearchProps = {
   autoFocus?: boolean
+  inputRef?: React.Ref<HTMLInputElement>
   /** What the field asks; the tree's own search wording when not given. */
   label?: string
   /** Lists everyone as soon as the field is focused, before anything is typed. */
@@ -34,6 +35,7 @@ type PersonSearchProps = {
 /** Finds someone by name, accents or not. */
 export const PersonSearch: React.FC<PersonSearchProps> = ({
   autoFocus,
+  inputRef,
   label,
   offersEveryone = false,
   onPick,
@@ -62,6 +64,7 @@ export const PersonSearch: React.FC<PersonSearchProps> = ({
       autoFocus={autoFocus}
       className='person-search'
       emptyText={translate('tree.search.empty')}
+      inputRef={inputRef}
       inputValue={query}
       items={matches}
       label={label ?? translate('tree.search.label')}

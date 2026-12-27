@@ -22,6 +22,7 @@ export type ComboBoxProps<Item extends object> = Omit<
   children: (item: Item) => React.ReactNode
   /** Shown in the open list when nothing matches what was typed. */
   emptyText: string
+  inputRef?: React.Ref<HTMLInputElement>
   label: string
   placeholder?: string
 }
@@ -31,6 +32,7 @@ export const ComboBox = <Item extends object>({
   children,
   className,
   emptyText,
+  inputRef,
   label,
   placeholder,
   ...props
@@ -45,7 +47,11 @@ export const ComboBox = <Item extends object>({
       <Label className='combo-box-label'>{label}</Label>
       <span className='combo-box-field'>
         <SearchIcon aria-hidden='true' className='combo-box-icon' />
-        <Input className='combo-box-input' placeholder={placeholder} />
+        <Input
+          className='combo-box-input'
+          placeholder={placeholder}
+          ref={inputRef}
+        />
       </span>
       <Popover className='combo-box-popover' offset={6}>
         <ListBox className='combo-box-list' renderEmptyState={renderEmptyState}>

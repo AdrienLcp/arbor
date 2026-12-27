@@ -1,4 +1,5 @@
 import type React from 'react'
+import { useState } from 'react'
 import {
   Tooltip as AriaTooltip,
   type TooltipProps as AriaTooltipProps,
@@ -11,11 +12,15 @@ import './with-tooltip.sass'
 const OPEN_DELAY_MS = 500
 
 export type WithTooltipProps = {
-  /** A react-aria button: the one thing the tooltip names. */
+  /** A react-aria button, or a field with `isField`: the one thing the tooltip names. */
   children: React.ReactElement
+  /** Shows on hover only: over a field being typed in, it would hide what the field suggests. */
+  isField?: boolean
   /** The button's name, the same words as its `aria-label`. */
   label: string
   placement?: AriaTooltipProps['placement']
+  /** The key that does the same as the button, in brackets after its name. */
+  shortcut?: string
 }
 
 /**
@@ -24,13 +29,29 @@ export type WithTooltipProps = {
  */
 export const WithTooltip: React.FC<WithTooltipProps> = ({
   children,
+  isField = false,
   label,
-  placement = 'top'
-}) => (
-  <TooltipTrigger closeDelay={0} delay={OPEN_DELAY_MS}>
-    {children}
-    <AriaTooltip className='tooltip' offset={8} placement={placement}>
-      {label}
-    </AriaTooltip>
-  </TooltipTrigger>
-)
+  placement = 'top',
+  shortcut
+}) => {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <TooltipTrigger
+      closeDelay={0}
+      delay={OPEN_DELAY_MS}
+      isOpen={isOpen}
+      onOpenChange={(opens) =>
+        setIsOpen(
+          opens &&
+            !(isField && document.activeElement instanceof HTMLInputElement)
+        )
+      }
+    >
+      {children}
+      <AriaTooltip className='tooltip' offset={8} placement={placement}>
+        {shortcut === undefined ? label : `${label} (${shortcut})`}
+      </AriaTooltip>
+    </TooltipTrigger>
+  )
+}

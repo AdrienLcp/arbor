@@ -5,6 +5,7 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useRef,
   useState,
   useTransition,
   ViewTransition
@@ -57,6 +58,7 @@ import { TreeAddButton } from '@/features/family-tree/tree-add-button'
 import { TreeCanvas } from '@/features/family-tree/tree-canvas'
 import { TreeOutline } from '@/features/family-tree/tree-outline'
 import { treeScene } from '@/features/family-tree/tree-scene'
+import { SHORTCUT_KEYS } from '@/features/family-tree/tree-shortcut'
 import { TreeSpread } from '@/features/family-tree/tree-spread'
 import {
   firstFocusId,
@@ -65,10 +67,10 @@ import {
   type TreeScope
 } from '@/features/family-tree/tree-view'
 import { UnplacedTray } from '@/features/family-tree/unplaced-tray'
+import { useTreeShortcuts } from '@/features/family-tree/use-tree-shortcuts'
 import { useTreeView } from '@/features/family-tree/use-tree-view'
 import { familyKinship, kinPathOf } from '@/features/kinship/family-kinship'
 import { SIDE_SHEET_WIDTH } from '@/features/person-sheet/side-sheet'
-import { shortcutOf } from '@/features/undo-last/undo-shortcut'
 import { UndoTools } from '@/features/undo-last/undo-tools'
 import { useUndoLast } from '@/features/undo-last/use-undo-last'
 import { today } from '@/infrastructure/clock'
@@ -308,26 +310,6 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
     undoLast.forgetOutcome()
     setBalancedAt(arranging.balance() ? 0 : balancedAt + 1)
   }
-  const answerKey = useEffectEvent((event: KeyboardEvent) => {
-    const shortcut = shortcutOf(event)
-    if (shortcut === 'close') {
-      if (movers.isChoosing) {
-        movers.stop()
-        return
-      }
-      if (!isPhone && openPersonId !== null)
-        startTransition(() => foldSheet(openPersonId))
-      return
-    }
-    if (shortcut === null || !edit.canEdit) return
-    event.preventDefault()
-    undoLast[shortcut]()
-  })
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => answerKey(event)
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
   const canMove = isFree && edit.canEdit && lit === null && !isChoosing
   if (!canMove && movers.isChoosing) movers.stop()
   const placesOfPoints = (points: ReadonlyMap<EntityId, TreePoint>) =>
@@ -339,6 +321,22 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
     )
   /** Adding waits while a kinship is lit, and while choosing who to show. */
   const canAdd = edit.canEdit && lit === null && !isChoosing
+  const searchInput = useRef<HTMLInputElement>(null)
+  const closeWhatIsOpen = () => {
+    if (movers.isChoosing) {
+      movers.stop()
+      return
+    }
+    if (!isPhone && openPersonId !== null)
+      startTransition(() => foldSheet(openPersonId))
+  }
+  useTreeShortcuts({
+    add: canAdd ? () => startAdding(null, focusId) : undefined,
+    close: closeWhatIsOpen,
+    redo: edit.canEdit ? undoLast.redo : undefined,
+    search: isChoosing ? undefined : () => searchInput.current?.focus(),
+    undo: edit.canEdit ? undoLast.undo : undefined
+  })
 
   const aroundTitle = translate('tree.titleAround', { name: focusName })
   const title =
@@ -559,18 +557,35 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
         }
         primaryAction={
           canAdd && !isPhone ? (
-            <Button
-              className='family-bar-add'
-              onPress={() => startAdding(null, focusId)}
+            <WithTooltip
+              label={translate('add.title')}
+              placement='bottom'
+              shortcut={SHORTCUT_KEYS.add}
             >
-              <AddIcon aria-hidden='true' />
-              {translate('link.open')}
-            </Button>
+              <Button
+                className='family-bar-add'
+                onPress={() => startAdding(null, focusId)}
+              >
+                <AddIcon aria-hidden='true' />
+                {translate('link.open')}
+              </Button>
+            </WithTooltip>
           ) : null
         }
         search={
           isChoosing ? null : (
-            <PersonSearch onPick={pickPerson} people={[...faces.values()]} />
+            <WithTooltip
+              isField
+              label={translate('tree.search.label')}
+              placement='bottom'
+              shortcut={SHORTCUT_KEYS.search}
+            >
+              <PersonSearch
+                inputRef={searchInput}
+                onPick={pickPerson}
+                people={[...faces.values()]}
+              />
+            </WithTooltip>
           )
         }
         tools={

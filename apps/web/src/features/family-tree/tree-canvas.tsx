@@ -48,7 +48,9 @@ import { arrowDirectionOf, nearestCardToward } from './nearest-card'
 import { placementOf } from './scene-placement'
 import { TreePlane } from './tree-plane'
 import type { TreeScene } from './tree-scene'
+import { SHORTCUT_KEYS } from './tree-shortcut'
 import { cardBoxOf, keepTreeInSight, treeBoxOf } from './tree-sight'
+import { useTreeShortcuts } from './use-tree-shortcuts'
 import { useWheelZoom } from './use-wheel-zoom'
 import { boxOfBand, visibleBandOf } from './visible-band'
 
@@ -564,6 +566,23 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     viewport
   })
 
+  const zoomIn = () => {
+    noteVisitorMoved()
+    void viewport.current?.zoomIn()
+  }
+
+  const zoomOut = () => {
+    noteVisitorMoved()
+    void viewport.current?.zoomOut()
+  }
+
+  const fitWholeTree = () => {
+    noteVisitorMoved()
+    showWholeTree({ animationMs: GLIDE_MS, maxScale: MAX_SCALE })
+  }
+
+  useTreeShortcuts({ fit: fitWholeTree, zoomIn, zoomOut })
+
   const registerCard = (key: string, element: HTMLElement | null) => {
     if (element === null) {
       cardElements.current.delete(key)
@@ -672,109 +691,96 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
         ref={viewport}
         wheel={{ disabled: true }}
       >
-        {(controls) => (
-          <>
-            <TransformComponent wrapperClass='tree-viewport'>
-              <TreePlane
-                activeKey={currentKey}
-                arePhotosShown={arePhotosShown}
-                chosenToMove={moves?.isChoosing ? moves.chosenIds : null}
-                focusId={focusId}
-                guides={drag.guides}
-                heldIds={drag.heldIds}
-                hiddenWhileChoosing={hiddenWhileChoosing}
-                instructionsId={instructionsId}
-                isGliding={isGliding}
-                isMovable={moves !== null}
-                litPath={litPath}
-                movedIds={moves?.movedIds ?? NOBODY}
-                onArrowKey={walkWithArrows}
-                onFocusCard={(card) => setActiveKey(card.key)}
-                onPressPerson={pressPerson}
-                openPersonId={openPersonId}
-                peopleToCheck={peopleToCheck}
-                persons={persons}
-                registerCard={registerCard}
-                scene={scene}
-                today={today}
-              />
-            </TransformComponent>
-            {scene.hasGenerationBands ? (
-              <GenerationRails ref={rails} scene={scene} />
-            ) : null}
-            <p className='tree-instructions' id={instructionsId}>
-              {translate('tree.instructions')}
-            </p>
-            <Toolbar
-              aria-label={translate('tree.zoom.label')}
-              className='tree-zoom'
-              orientation={isToolsRow ? 'horizontal' : 'vertical'}
-              ref={zoomTools}
+        <TransformComponent wrapperClass='tree-viewport'>
+          <TreePlane
+            activeKey={currentKey}
+            arePhotosShown={arePhotosShown}
+            chosenToMove={moves?.isChoosing ? moves.chosenIds : null}
+            focusId={focusId}
+            guides={drag.guides}
+            heldIds={drag.heldIds}
+            hiddenWhileChoosing={hiddenWhileChoosing}
+            instructionsId={instructionsId}
+            isGliding={isGliding}
+            isMovable={moves !== null}
+            litPath={litPath}
+            movedIds={moves?.movedIds ?? NOBODY}
+            onArrowKey={walkWithArrows}
+            onFocusCard={(card) => setActiveKey(card.key)}
+            onPressPerson={pressPerson}
+            openPersonId={openPersonId}
+            peopleToCheck={peopleToCheck}
+            persons={persons}
+            registerCard={registerCard}
+            scene={scene}
+            today={today}
+          />
+        </TransformComponent>
+        {scene.hasGenerationBands ? (
+          <GenerationRails ref={rails} scene={scene} />
+        ) : null}
+        <p className='tree-instructions' id={instructionsId}>
+          {translate('tree.instructions')}
+        </p>
+        <Toolbar
+          aria-label={translate('tree.zoom.label')}
+          className='tree-zoom'
+          orientation={isToolsRow ? 'horizontal' : 'vertical'}
+          ref={zoomTools}
+        >
+          {addTool}
+          <WithTooltip
+            label={translate('tree.zoom.in')}
+            placement={tooltipPlacement}
+            shortcut={SHORTCUT_KEYS.zoomIn}
+          >
+            <Button
+              aria-label={translate('tree.zoom.in')}
+              onPress={zoomIn}
+              variant='quiet'
             >
-              {addTool}
-              <WithTooltip
-                label={translate('tree.zoom.in')}
-                placement={tooltipPlacement}
-              >
-                <Button
-                  aria-label={translate('tree.zoom.in')}
-                  onPress={() => {
-                    noteVisitorMoved()
-                    void controls.zoomIn()
-                  }}
-                  variant='quiet'
-                >
-                  <ZoomInIcon aria-hidden='true' />
-                </Button>
-              </WithTooltip>
-              <WithTooltip
-                label={translate('tree.zoom.out')}
-                placement={tooltipPlacement}
-              >
-                <Button
-                  aria-label={translate('tree.zoom.out')}
-                  onPress={() => {
-                    noteVisitorMoved()
-                    void controls.zoomOut()
-                  }}
-                  variant='quiet'
-                >
-                  <ZoomOutIcon aria-hidden='true' />
-                </Button>
-              </WithTooltip>
-              <WithTooltip
-                label={translate('tree.zoom.recentre')}
-                placement={tooltipPlacement}
-              >
-                <Button
-                  aria-label={translate('tree.zoom.recentre')}
-                  onPress={() => centreOn(focusKey, GLIDE_MS)}
-                  variant='quiet'
-                >
-                  <RecenterIcon aria-hidden='true' />
-                </Button>
-              </WithTooltip>
-              <WithTooltip
-                label={translate('tree.zoom.fit')}
-                placement={tooltipPlacement}
-              >
-                <Button
-                  aria-label={translate('tree.zoom.fit')}
-                  onPress={() => {
-                    noteVisitorMoved()
-                    showWholeTree({
-                      animationMs: GLIDE_MS,
-                      maxScale: MAX_SCALE
-                    })
-                  }}
-                  variant='quiet'
-                >
-                  <FitIcon aria-hidden='true' />
-                </Button>
-              </WithTooltip>
-            </Toolbar>
-          </>
-        )}
+              <ZoomInIcon aria-hidden='true' />
+            </Button>
+          </WithTooltip>
+          <WithTooltip
+            label={translate('tree.zoom.out')}
+            placement={tooltipPlacement}
+            shortcut={SHORTCUT_KEYS.zoomOut}
+          >
+            <Button
+              aria-label={translate('tree.zoom.out')}
+              onPress={zoomOut}
+              variant='quiet'
+            >
+              <ZoomOutIcon aria-hidden='true' />
+            </Button>
+          </WithTooltip>
+          <WithTooltip
+            label={translate('tree.zoom.recentre')}
+            placement={tooltipPlacement}
+          >
+            <Button
+              aria-label={translate('tree.zoom.recentre')}
+              onPress={() => centreOn(focusKey, GLIDE_MS)}
+              variant='quiet'
+            >
+              <RecenterIcon aria-hidden='true' />
+            </Button>
+          </WithTooltip>
+          <WithTooltip
+            label={translate('tree.zoom.fit')}
+            placement={tooltipPlacement}
+            shortcut={SHORTCUT_KEYS.fit}
+          >
+            <Button
+              aria-label={translate('tree.zoom.fit')}
+              onPress={fitWholeTree}
+              variant='quiet'
+            >
+              <FitIcon aria-hidden='true' />
+            </Button>
+          </WithTooltip>
+        </Toolbar>
       </TransformWrapper>
       {moves === null ? null : (
         <ChoosingFrame
