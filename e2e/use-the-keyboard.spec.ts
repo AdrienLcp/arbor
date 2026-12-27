@@ -3,7 +3,19 @@ import { expect, test } from '@playwright/test'
 import { openHydrated } from './support/journeys'
 import { formDialog, treePage } from './support/locators'
 
-const DEMO_TREE_PATH = '/f/dem0fam1ym0re100/tree'
+const DEMO_FAMILY_PATH = '/f/dem0fam1ym0re100'
+const DEMO_TREE_PATH = `${DEMO_FAMILY_PATH}/tree`
+/** Runs in the page, faster than any test could reach a card. */
+const FOCUS_FIRST_CARD_SHOWN = `
+  new MutationObserver((_, watcher) => {
+    const card = document.querySelector('button.tree-card')
+    if (card === null) return
+    watcher.disconnect()
+    card.focus()
+  }).observe(document, { childList: true, subtree: true })
+`
+/** Longer than a page takes to settle its own focus once shown. */
+const ARRIVAL_MS = 500
 
 test('[e2e] one key finds someone, adds someone or zooms, and a tooltip names it', async ({
   page
@@ -46,4 +58,16 @@ test('[e2e] one key finds someone, adds someone or zooms, and a tooltip names it
   await tree.find.blur()
   await page.keyboard.press('n')
   await expect(formDialog(page)).toBeVisible()
+})
+
+test('[e2e] someone reached as soon as a family link shows the tree keeps the focus', async ({
+  page
+}) => {
+  await page.addInitScript({ content: FOCUS_FIRST_CARD_SHOWN })
+  await openHydrated(page, DEMO_FAMILY_PATH)
+  const reached = page.locator('button.tree-card').first()
+  await expect(reached).toBeVisible()
+  await page.waitForTimeout(ARRIVAL_MS)
+
+  await expect(reached, 'the page does not take it back').toBeFocused()
 })

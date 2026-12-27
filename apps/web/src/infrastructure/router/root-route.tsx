@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Outlet, ScrollRestoration, useLocation } from 'react-router'
 
 import { markAppHydrated } from '@/infrastructure/browser'
-import { focusMain } from '@/presentation/components/main'
+import { focusMain, isFocusInMain } from '@/presentation/components/main'
 import { PageCameThroughSkeleton } from '@/presentation/components/skeleton'
 import { SiteFooter } from '@/presentation/site-footer'
 
@@ -29,6 +29,8 @@ const useFocusMainOnNavigation = (pathname: string): void => {
     previousPathname.current = pathname
     // The address follows a closed sheet a moment later: someone already typing in the tree's search keeps it.
     if (isSamePage && document.activeElement instanceof HTMLInputElement) return
+    // The page shows before this runs: whatever the visitor already reached on it keeps the focus.
+    if (!isSamePage && isFocusInMain()) return
     focusMain({ preventScroll: true })
   }, [pathname])
 }

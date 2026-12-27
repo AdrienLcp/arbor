@@ -35,3 +35,6 @@ export const Main: React.FC<MainProps> = ({ className, ...props }) => (
 export const focusMain = (options?: FocusOptions): void => {
   document.getElementById(MAIN_ID)?.focus(options)
 }
+
+export const isFocusInMain = (): boolean =>
+  document.getElementById(MAIN_ID)?.contains(document.activeElement) ?? false
