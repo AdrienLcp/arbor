@@ -2,6 +2,7 @@ import type React from 'react'
 import { useId } from 'react'
 
 import { FAMILIES_STORAGE_KEY } from '@/features/family-access/family-access-storage'
+import { TOOLS_DOCK_STORAGE_KEY } from '@/features/family-tree/tools-dock'
 import { TextLink } from '@/presentation/components/text-link'
 import { useLocale, useTranslate } from '@/presentation/i18n/i18n-context'
 import { RichText } from '@/presentation/i18n/rich-text'
@@ -126,6 +127,10 @@ export const LegalDocument: React.FC = () => {
             <code>{SHOWN_PHOTOS_STORAGE_KEY}</code>
           </dt>
           <dd>{translate('legal.device.shownPhotos')}</dd>
+          <dt>
+            <code>{TOOLS_DOCK_STORAGE_KEY}</code>
+          </dt>
+          <dd>{translate('legal.device.toolsDock')}</dd>
           <dt>
             <code>{FAMILIES_STORAGE_KEY}</code>
           </dt>

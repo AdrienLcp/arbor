@@ -1,0 +1,70 @@
+@use '../../presentation/styles/layout'
+
+@layer components
+  .tree-canvas .tree-zoom
+    --dock-end: max(var(--space-l), var(--safe-area-bottom))
+    background: var(--paper)
+    border: var(--stroke-thin) solid var(--ghost-soft)
+    border-radius: var(--radius-frame)
+    display: grid
+    gap: var(--space-xs)
+    // Placed from the left and the top whatever its edge, so a glide between two edges only changes numbers.
+    left: calc(var(--gutter-left) + (100% - var(--gutter-left) - var(--gutter-right)) * var(--dock-x))
+    padding: var(--space-xs)
+    position: absolute
+    top: calc(var(--space-l) + (100% - var(--space-l) - var(--dock-end)) * var(--dock-y))
+    transition: box-shadow var(--transition-fast) var(--ease-out)
+    translate: calc(-100% * var(--dock-x)) calc(-100% * var(--dock-y))
+    width: max-content
+
+    &[data-orientation='horizontal']
+      display: flex
+
+    // As wide as its widest tool, the add button and its word: the icons centre in the same width.
+    .button
+      min-height: var(--target)
+      min-width: var(--target)
+      padding: 0
+
+    &.is-held
+      box-shadow: var(--shadow-popover)
+      translate: none
+      z-index: 1
+
+    .tools-grip
+      color: var(--ink-soft)
+      cursor: grab
+      min-height: 1.5rem
+      touch-action: none
+
+      svg
+        rotate: 90deg
+
+    &.is-held .tools-grip
+      cursor: grabbing
+
+    &[data-orientation='horizontal'] .tools-grip
+      min-height: var(--target)
+      min-width: 1.5rem
+
+      svg
+        rotate: none
+
+    // A phone held sideways: too short for a column, the tools lie in one row over the canvas's top.
+    @include layout.short
+      top: var(--space-s)
+      translate: -100%
+
+    // A phone held upright: one toolbar pinned under the canvas.
+    @include layout.folded-bar
+      align-items: center
+      block-size: var(--tree-toolbar-height)
+      border: 0
+      border-radius: 0
+      border-top: var(--hairline)
+      gap: 0
+      justify-content: space-around
+      padding: var(--space-xs) var(--gutter-right) max(var(--space-xs), var(--safe-area-bottom)) var(--gutter-left)
+      position: static
+      translate: none
+      width: auto

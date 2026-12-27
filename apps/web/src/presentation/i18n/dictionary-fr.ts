@@ -625,7 +625,8 @@ export const FR_DICTIONARY = defineDictionary({
       heading: 'Ce que garde votre appareil',
       photoTone: 'Les photos des vignettes, en noir et blanc ou en couleur.',
       shownPhotos: 'Les photos, montrées ou non sur l’arbre.',
-      theme: 'Le thème choisi, clair ou sombre.'
+      theme: 'Le thème choisi, clair ou sombre.',
+      toolsDock: 'La place de la barre d’outils de l’arbre.'
     },
     host: {
       body: 'Le site et les données de chaque famille sont hébergés par :',
@@ -1152,6 +1153,7 @@ export const FR_DICTIONARY = defineDictionary({
     wait: 'L’arbre se dessine…',
     years: '{first} – {last}',
     zoom: {
+      dock: 'Déplacer la barre d’outils',
       fit: 'Voir tout l’arbre',
       in: 'Agrandir',
       label: 'Zoom',

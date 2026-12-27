@@ -54,6 +54,14 @@ import {
   LiftedPersonContext,
   SheetFoldContext
 } from '@/features/family-tree/person-travel'
+import {
+  DEFAULT_TOOLS_DOCK,
+  INWARD_SIDES,
+  MENU_PLACEMENTS,
+  rememberToolsDock,
+  type ToolsDock,
+  toolsDockOnDevice
+} from '@/features/family-tree/tools-dock'
 import { TreeAddButton } from '@/features/family-tree/tree-add-button'
 import { TreeCanvas } from '@/features/family-tree/tree-canvas'
 import { TreeOutline } from '@/features/family-tree/tree-outline'
@@ -219,6 +227,13 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
     rememberPhotosShown(areShown)
     startChange(() => setPhotosShown(areShown))
   }
+  const [pickedDock, setPickedDock] = useState(toolsDockOnDevice)
+  const toolsDock = isPhone ? DEFAULT_TOOLS_DOCK : pickedDock
+  const dockTools = (dock: ToolsDock) => {
+    rememberToolsDock(dock)
+    setPickedDock(dock)
+  }
+  const inwardSide = INWARD_SIDES[toolsDock.edge]
   const sheet = useChildPage()
   const sheetPersonId = useSheetPersonId()
   const closeSheet = useGoBack(familyTreePathFor(familyId))
@@ -489,7 +504,8 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
                 onBalance={balance}
                 onChooseSeveral={movers.start}
                 onTidy={arranging.tidy}
-                placement={isFolded ? 'top' : 'left top'}
+                placement={isFolded ? 'top' : MENU_PLACEMENTS[toolsDock.edge]}
+                tooltipPlacement={inwardSide}
               />
             ) : null}
             {canAdd && !isPhone ? (
@@ -498,6 +514,7 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
                 canUndo={undoLast.canUndo}
                 onRedo={undoLast.redo}
                 onUndo={undoLast.undo}
+                tooltipPlacement={inwardSide}
               />
             ) : null}
           </>
@@ -526,6 +543,7 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
               }
             : null
         }
+        onDockTools={isPhone ? null : dockTools}
         onPressPerson={isChoosing ? choice.toggle : openSheetOf}
         openPersonId={openPersonId}
         peopleToCheck={peopleToCheck(familyWarnings(family))}
@@ -534,6 +552,7 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
         sideSheetWidth={isPhone ? 0 : SIDE_SHEET_WIDTH}
         sought={sought}
         today={day}
+        toolsDock={toolsDock}
         // A phone's canvas opens on the focus person at the stickers' own size: the whole tree fitted on its screen would be too small to read.
         wholeTreeView={
           !isPhone && (shownScope === 'whole' || shownScope === 'generations')
@@ -657,6 +676,7 @@ const FamilyTree: React.FC<FamilyTreeProps> = ({
             </div>
             <div
               className='family-tree-stage'
+              data-tools-edge={isPhone ? undefined : toolsDock.edge}
               style={{ '--side-sheet-width': `${SIDE_SHEET_WIDTH}px` }}
             >
               <div className='family-tree-drawing'>{drawing()}</div>

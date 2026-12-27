@@ -620,7 +620,8 @@ export const EN_DICTIONARY = defineDictionary({
       heading: 'What your device keeps',
       photoTone: 'The photos on stickers, in black and white or in colour.',
       shownPhotos: 'The photos, shown on the tree or not.',
-      theme: 'The theme you picked, light or dark.'
+      theme: 'The theme you picked, light or dark.',
+      toolsDock: 'Where the tree’s toolbar stands.'
     },
     host: {
       body: 'The site and every family’s data are hosted by:',
@@ -1125,6 +1126,7 @@ export const EN_DICTIONARY = defineDictionary({
     wait: 'Drawing the tree…',
     years: '{first} – {last}',
     zoom: {
+      dock: 'Move the toolbar',
       fit: 'See the whole tree',
       in: 'Zoom in',
       label: 'Zoom',

@@ -37,15 +37,16 @@ import {
   FOLDED_BAR_SCREEN,
   SHORT_SCREEN
 } from '@/presentation/components/phone-screen'
-import { Toolbar } from '@/presentation/components/toolbar'
 import { useMediaQuery } from '@/presentation/components/use-media-query'
 import { WithTooltip } from '@/presentation/components/with-tooltip'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
+import { DockedTools } from './docked-tools'
 import { type Box, fitView } from './fit-view'
 import { GenerationRails } from './generation-rails'
 import { arrowDirectionOf, nearestCardToward } from './nearest-card'
 import { placementOf } from './scene-placement'
+import { INWARD_SIDES, type ToolsDock } from './tools-dock'
 import { TreePlane } from './tree-plane'
 import type { TreeScene } from './tree-scene'
 import { SHORTCUT_KEYS } from './tree-shortcut'
@@ -97,6 +98,8 @@ type TreeCanvasProps = {
   addTool?: React.ReactNode
   /** Whether cards are on their way back to where they stood, a change taken back. */
   isGliding?: boolean
+  /** Lets the tools be moved to another edge; `null` where the screen decides their place. */
+  onDockTools: ((dock: ToolsDock) => void) | null
   onPressPerson: (personId: EntityId) => void
   /** The person whose sheet is open, marked on their sticker; `null` when no sheet is. */
   openPersonId: EntityId | null
@@ -105,6 +108,7 @@ type TreeCanvasProps = {
   persons: ReadonlyMap<EntityId, Person>
   scene: TreeScene
   today: Temporal.PlainDate
+  toolsDock: ToolsDock
   /** The share of the window's height a bottom sheet hides, so the focus person is centred in what stays in sight. */
   coveredBottomShare?: number
   /** The people hidden while choosing who to show: a press toggles a card instead of opening it. `null` outside that mode. */
@@ -133,6 +137,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   label,
   litPath,
   moves = null,
+  onDockTools,
   onPressPerson,
   openPersonId,
   peopleToCheck,
@@ -141,6 +146,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   sideSheetWidth = 0,
   sought = null,
   today,
+  toolsDock,
   wholeTreeView = null
 }) => {
   /** A phone held upright lays the tools in one row under the canvas. */
@@ -148,7 +154,11 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
   /** A phone held sideways, too short for a column, lays them in one row over the canvas's top. */
   const isTopRow = useMediaQuery(SHORT_SCREEN) && !isToolbarRow
   const isToolsRow = isToolbarRow || isTopRow
-  const tooltipPlacement = isTopRow ? 'bottom' : isToolbarRow ? 'top' : 'start'
+  const tooltipPlacement = isTopRow
+    ? 'bottom'
+    : isToolbarRow
+      ? 'top'
+      : INWARD_SIDES[toolsDock.edge]
   const translate = useTranslate()
   const instructionsId = useId()
   const viewport = useRef<ReactZoomPanPinchRef>(null)
@@ -280,10 +290,14 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
         windowHeight: window.innerHeight
       })
     )
-    // A column of tools stands over the canvas's right; a phone's row over its top leaves the tree the column beside it or the band under it; a phone's toolbar lies under the canvas and hides nothing.
-    const toolsLeft = isToolsRow
-      ? undefined
-      : zoomTools.current?.getBoundingClientRect().left
+    // A bar of tools hides the strip along its edge; a phone's row over its top leaves the tree the column beside it or the band under it; a phone's toolbar lies under the canvas and hides nothing.
+    const tools =
+      isToolsRow || zoomTools.current === null
+        ? null
+        : {
+            box: boxOnCanvas(canvas, zoomTools.current.getBoundingClientRect()),
+            edge: toolsDock.edge
+          }
     const railsRight = Math.max(
       canvas.left,
       ...[...(rails.current?.children ?? [])].map(
@@ -297,13 +311,22 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
       minScale: MIN_SCALE,
       overlays: overlaysOn(canvas),
       view: {
-        bottom: sight.bottom,
-        left: railsRight - canvas.left,
+        bottom:
+          tools?.edge === 'bottom'
+            ? Math.min(sight.bottom, tools.box.top)
+            : sight.bottom,
+        left: Math.max(
+          railsRight - canvas.left,
+          tools?.edge === 'left' ? tools.box.right : 0
+        ),
         right:
-          toolsLeft === undefined
-            ? canvas.width
-            : Math.min(canvas.width, toolsLeft - canvas.left),
-        top: sight.top
+          tools?.edge === 'right'
+            ? Math.min(canvas.width, tools.box.left)
+            : canvas.width,
+        top:
+          tools?.edge === 'top'
+            ? Math.max(sight.top, tools.box.bottom)
+            : sight.top
       }
     })
   }
@@ -554,6 +577,34 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
     return () => observer.disconnect()
   }, [])
 
+  /** The tools left one edge for another: a tree shown whole is fitted again in what they leave in sight. */
+  const fitBesideTools = useEffectEvent(() => {
+    settleMinScale()
+    if (isShowingEveryone.current && !hasVisitorMoved.current)
+      showWholeTree({ animationMs: GLIDE_MS, maxScale: ARRIVAL_SCALE })
+  })
+  const toolsEdge = toolsDock.edge
+  const fittedForEdge = useRef(toolsEdge)
+  useEffect(() => {
+    if (fittedForEdge.current === toolsEdge) return
+    let isStale = false
+    // Measured once the bar and the rails stand still: their glide starts after this commit.
+    const frame = requestAnimationFrame(async () => {
+      const gliding = [
+        ...(zoomTools.current?.getAnimations() ?? []),
+        ...(rails.current?.getAnimations({ subtree: true }) ?? [])
+      ]
+      await Promise.allSettled(gliding.map(({ finished }) => finished))
+      if (isStale) return
+      fittedForEdge.current = toolsEdge
+      fitBesideTools()
+    })
+    return () => {
+      isStale = true
+      cancelAnimationFrame(frame)
+    }
+  }, [toolsEdge])
+
   const noteVisitorMoved = () => {
     isShowingEveryone.current = false
     hasVisitorMoved.current = true
@@ -722,11 +773,12 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
         <p className='tree-instructions' id={instructionsId}>
           {translate('tree.instructions')}
         </p>
-        <Toolbar
-          aria-label={translate('tree.zoom.label')}
-          className='tree-zoom'
-          orientation={isToolsRow ? 'horizontal' : 'vertical'}
-          ref={zoomTools}
+        <DockedTools
+          bar={zoomTools}
+          dock={toolsDock}
+          label={translate('tree.zoom.label')}
+          onDock={onDockTools}
+          pinnedOrientation={isToolsRow ? 'horizontal' : 'vertical'}
         >
           {addTool}
           <WithTooltip
@@ -780,7 +832,7 @@ export const TreeCanvas: React.FC<TreeCanvasProps> = ({
               <FitIcon aria-hidden='true' />
             </Button>
           </WithTooltip>
-        </Toolbar>
+        </DockedTools>
       </TransformWrapper>
       {moves === null ? null : (
         <ChoosingFrame

@@ -17,7 +17,10 @@ import {
   MoveIcon,
   TreeIcon
 } from '@/presentation/components/icons'
-import { WithTooltip } from '@/presentation/components/with-tooltip'
+import {
+  WithTooltip,
+  type WithTooltipProps
+} from '@/presentation/components/with-tooltip'
 import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import './move-tool.sass'
@@ -30,6 +33,7 @@ type MoveToolProps = {
   onChooseSeveral: () => void
   onTidy: () => void
   placement: PopoverProps['placement']
+  tooltipPlacement: WithTooltipProps['placement']
 }
 
 /** Among the canvas's tools while people can be moved: how to, moving several together, evening the tree out, and the way back to the tidy tree for everyone. */
@@ -39,7 +43,8 @@ export const MoveTool: React.FC<MoveToolProps> = ({
   onBalance,
   onChooseSeveral,
   onTidy,
-  placement
+  placement,
+  tooltipPlacement
 }) => {
   const translate = useTranslate()
   const [isAsking, setIsAsking] = useState(false)
@@ -48,7 +53,7 @@ export const MoveTool: React.FC<MoveToolProps> = ({
   return (
     <>
       <MenuTrigger>
-        <WithTooltip label={label} placement='left'>
+        <WithTooltip label={label} placement={tooltipPlacement}>
           <Button aria-label={label} variant='quiet'>
             <MoveIcon aria-hidden='true' />
           </Button>

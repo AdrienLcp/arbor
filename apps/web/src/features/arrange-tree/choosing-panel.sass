@@ -18,7 +18,7 @@
     padding: var(--space-l)
     position: absolute
     text-wrap: pretty
-    transition: opacity var(--transition-fast) var(--ease-out), translate var(--transition-fast) var(--ease-out), visibility var(--transition-fast)
+    transition: inset-block-end var(--transition-base) var(--ease-out), inset-inline-end var(--transition-base) var(--ease-out), opacity var(--transition-fast) var(--ease-out), translate var(--transition-fast) var(--ease-out), visibility var(--transition-fast)
     translate: 0 var(--space-s)
     visibility: hidden
     z-index: 2
@@ -30,6 +30,12 @@
 
     .choosing-panel-done
       min-height: var(--target)
+
+    [data-tools-edge='bottom'] &, [data-tools-edge='left'] &, [data-tools-edge='top'] &
+      inset-inline-end: var(--gutter-right)
+
+    [data-tools-edge='bottom'] &
+      inset-block-end: calc(max(var(--space-l), var(--safe-area-bottom)) + var(--tools-width) + var(--space-l))
 
     // The tools lie over the canvas's top: the corner is free.
     @include layout.short

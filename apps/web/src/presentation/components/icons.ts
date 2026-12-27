@@ -16,6 +16,7 @@ export {
   Expand as FitIcon,
   Eye as LookIcon,
   EyeOff as HiddenIcon,
+  GripVertical as GripIcon,
   House as HomeIcon,
   IdCard as SheetIcon,
   Image as PhotoIcon,

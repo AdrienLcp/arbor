@@ -86,7 +86,12 @@
       justify-items: center
       pointer-events: none
       position: absolute
+      transition: inset-block-start var(--transition-base) var(--ease-out)
       z-index: 3
+
+      // Under the tools standing along the top.
+      [data-tools-edge='top'] &
+        inset-block-start: calc(2 * var(--space-l) + var(--target) + 2 * var(--space-s))
 
     .family-tree-wait-words, .family-tree-said
       @include typography.body-small

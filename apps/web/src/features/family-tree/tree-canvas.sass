@@ -17,47 +17,11 @@
       outline: var(--outline-thick) solid var(--ink)
       outline-offset: calc(-1 * var(--outline-thick))
 
-    .tree-zoom
-      background: var(--paper)
-      border: var(--stroke-thin) solid var(--ghost-soft)
-      border-radius: var(--radius-frame)
-      bottom: max(var(--space-l), var(--safe-area-bottom))
-      display: grid
-      gap: var(--space-xs)
-      padding: var(--space-xs)
-      position: absolute
-      right: var(--gutter-right)
-
-      // As wide as its widest tool, the add button and its word: the icons centre in the same width.
-      .button
-        min-height: var(--target)
-        min-width: var(--target)
-        padding: 0
-
-    // A phone held sideways: too short for a column, the tools lie in one row over the canvas's top.
-    @include layout.short
-      .tree-zoom
-        bottom: auto
-        display: flex
-        top: var(--space-s)
-
     // A phone held upright: the canvas's tools are one toolbar pinned under it, the drawing taking the height above.
     @include layout.folded-bar
       display: grid
       grid-template-columns: minmax(0, 1fr)
       grid-template-rows: minmax(0, 1fr) auto
-
-      .tree-zoom
-        align-items: center
-        block-size: var(--tree-toolbar-height)
-        border: 0
-        border-radius: 0
-        border-top: var(--hairline)
-        display: flex
-        gap: 0
-        justify-content: space-around
-        padding: var(--space-xs) var(--gutter-right) max(var(--space-xs), var(--safe-area-bottom)) var(--gutter-left)
-        position: static
 
 // Outside the layers: react-zoom-pan-pinch injects its `fit-content` size outside any layer, and that beats every layered rule.
 // Inherited values stay put while panning: the library sets `user-select` inline on every pan, and a changed inherited value (that or a `grabbing` cursor) restyles the whole drawing — 300 ms on a slow phone.
