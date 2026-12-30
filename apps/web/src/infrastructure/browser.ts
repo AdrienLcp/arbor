@@ -1,6 +1,6 @@
 import { Result } from '@adrienlcp/result'
 
-export { copyText, selectContents } from '@adrienlcp/browser'
+export { copyText, reloadPage, selectContents } from '@adrienlcp/browser'
 
 /** Whether the device has a share sheet — WhatsApp, SMS, mail — a link can be handed to. */
 export const canShareLinks = (): boolean =>

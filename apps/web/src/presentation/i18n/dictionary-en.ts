@@ -213,6 +213,9 @@ export const EN_DICTIONARY = defineDictionary({
   error: {
     screen: {
       home: 'Back to the home page',
+      message:
+        'The page ran into a problem. Reload it, or start again from the home page.',
+      reload: 'Reload the page',
       title: 'Something went wrong'
     }
   },

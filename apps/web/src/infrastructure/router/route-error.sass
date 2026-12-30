@@ -1,9 +1,24 @@
 @use '../../presentation/styles/layout'
+@use '../../presentation/styles/typography'
 
 @layer components
   .route-error
     @include layout.column(34rem)
+    animation: route-error-arrive var(--transition-base, 0s) var(--ease-out) both
     display: grid
     gap: var(--space-l)
     justify-items: start
     padding-block: max(var(--space-2xl), var(--safe-area-top)) max(var(--space-section), var(--safe-area-bottom))
+
+    h1
+      @include typography.headline
+
+    .route-error-detail
+      @include typography.body-small
+
+      color: var(--ink-soft)
+      overflow-wrap: anywhere
+
+  @keyframes route-error-arrive
+    from
+      opacity: 0

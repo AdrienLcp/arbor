@@ -3,6 +3,7 @@ import type React from 'react'
 import { createElement } from 'react'
 import {
   generatePath,
+  isRouteErrorResponse,
   matchPath,
   Navigate,
   type PathParam,
@@ -11,6 +12,7 @@ import {
   useNavigate,
   useOutlet,
   useRevalidator,
+  useRouteError,
   useRouteLoaderData,
   useSearchParams
 } from 'react-router'
@@ -231,3 +233,14 @@ export const useChildPage = (): React.ReactNode => useOutlet()
 /** Sends the visitor on to another page as soon as this one renders, in place of it in the history. */
 export const Redirect: React.FC<{ to: string }> = ({ to }) =>
   createElement(Navigate, { replace: true, to })
+
+/** What broke, in one line: shown so it can be reported. */
+export const useRouteFailure = (): string => {
+  const error = useRouteError()
+
+  if (isRouteErrorResponse(error)) {
+    return `${error.status} ${error.statusText}`.trim()
+  }
+
+  return error instanceof Error ? error.message : String(error)
+}

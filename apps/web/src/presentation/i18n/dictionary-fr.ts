@@ -217,6 +217,9 @@ export const FR_DICTIONARY = defineDictionary({
   error: {
     screen: {
       home: 'Revenir à l’accueil',
+      message:
+        'La page a rencontré un problème. Rechargez-la, ou repartez de l’accueil.',
+      reload: 'Recharger la page',
       title: 'Quelque chose s’est mal passé'
     }
   },
