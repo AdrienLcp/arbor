@@ -21,12 +21,14 @@ export type OpenFamily = {
 }
 
 /**
- * What opening a family gave: the family; no key it still accepts — replaced,
- * revoked, never received; or no answer at all.
+ * What opening a family gave: the family; no key it still accepts — replaced
+ * or revoked; no key to present, the address having come without one; or no
+ * answer at all.
  */
 export type FamilyRouteData =
   | ({ status: 'open' } & OpenFamily)
   | { status: 'refused' }
+  | { status: 'keyless' }
   | { status: 'unreachable' }
 
 const opened = (
@@ -53,7 +55,13 @@ export const familyLoader = async ({
     return { status: 'refused' }
   }
 
-  for (const key of keysToTryFor(familyId, rememberedFamily(familyId))) {
+  const keys = keysToTryFor(familyId, rememberedFamily(familyId))
+
+  if (keys.length === 0) {
+    return { status: 'keyless' }
+  }
+
+  for (const key of keys) {
     const family = await fetchFamily({ familyId, key, signal })
 
     if (family.status === 'success') {

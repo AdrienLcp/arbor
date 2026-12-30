@@ -67,6 +67,9 @@ export const familySettingsPage = (page: Page) => ({
 })
 
 export const linkRefusedScreen = (page: Page) => ({
+  keylessTitle: page.getByRole('heading', {
+    name: 'This address is not enough'
+  }),
   title: page.getByRole('heading', { name: 'This link no longer works' })
 })
 

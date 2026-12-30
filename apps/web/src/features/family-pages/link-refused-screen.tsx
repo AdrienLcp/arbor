@@ -10,17 +10,24 @@ import { useTranslate } from '@/presentation/i18n/i18n-context'
 
 import './family-notice.sass'
 
-/** The link was replaced or revoked, or this device never received one: only the family can hand out the new one. */
-export const LinkRefusedScreen: React.FC = () => {
+type LinkRefusedScreenProps = {
+  /** `keyless`: an address copied from the browser's bar, which never shows the key; `refused`: a link replaced or revoked. */
+  reason: 'keyless' | 'refused'
+}
+
+/** The address opens nothing on this device: only the family can hand out a link that does. */
+export const LinkRefusedScreen: React.FC<LinkRefusedScreenProps> = ({
+  reason
+}) => {
   const translate = useTranslate()
 
   return (
     <Main className='family-notice'>
-      <DocumentTitle>{`${translate('family.refused.title')} — ${translate('app.name')}`}</DocumentTitle>
+      <DocumentTitle>{`${translate(`family.${reason}.title`)} — ${translate('app.name')}`}</DocumentTitle>
       <BrokenLinkIcon aria-hidden='true' className='notice-icon' />
-      <h1 className='notice-title'>{translate('family.refused.title')}</h1>
-      <p className='notice-body'>{translate('family.refused.why')}</p>
-      <p className='notice-body'>{translate('family.refused.what')}</p>
+      <h1 className='notice-title'>{translate(`family.${reason}.title`)}</h1>
+      <p className='notice-body'>{translate(`family.${reason}.why`)}</p>
+      <p className='notice-body'>{translate(`family.${reason}.what`)}</p>
       <div className='notice-actions'>
         <ButtonLink href={paths.openLink} isBlock>
           <PasteIcon aria-hidden='true' />

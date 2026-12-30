@@ -31,6 +31,12 @@ test('[e2e] a family is created, joined through its link, renamed, and locked ou
 
   const link = await createFamilyFromHome(founder, FOUNDER)
 
+  await openHydrated(relative, founder.url())
+  await expect(
+    linkRefusedScreen(relative).keylessTitle,
+    'an address copied from the browser’s bar says it lacks the key, not that the link was replaced'
+  ).toBeVisible()
+
   await openHydrated(relative, link)
   await expect(
     familyAppBar(relative).familyName(TREE_NAME),

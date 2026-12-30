@@ -23,8 +23,10 @@ export const FamilyLayout: React.FC = () => {
           </HiddenPeopleProvider>
         </WhoAmIProvider>
       )
+    case 'keyless':
+      return <LinkRefusedScreen reason='keyless' />
     case 'refused':
-      return <LinkRefusedScreen />
+      return <LinkRefusedScreen reason='refused' />
     case 'unreachable':
       return <FamilyUnreachableScreen />
     default:

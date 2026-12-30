@@ -217,11 +217,16 @@ export const EN_DICTIONARY = defineDictionary({
     }
   },
   family: {
+    keyless: {
+      title: 'This address is not enough',
+      what: 'On the device where the tree opens, tap “Menu”, “Share”, then “Copy the link”. Open that link here, or paste it.',
+      why: 'The address shown at the top of the browser only opens the tree on a device that already received the link. Nothing is lost: the tree is still there.'
+    },
     refused: {
       newLink: 'I received a new link',
       title: 'This link no longer works',
       what: 'Ask someone in the family for the new link, then open it or paste it here.',
-      why: 'The family replaced the tree’s link, or this device never received it. Nothing is lost: the tree is still there.'
+      why: 'The family replaced the tree’s link. Nothing is lost: the tree is still there.'
     },
     unreachable: {
       retry: 'Try again',
