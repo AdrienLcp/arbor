@@ -41,12 +41,12 @@ test('[e2e] on a laptop, closing a sheet reached from another one goes back to t
   await openHydrated(page, DEMO_TREE_PATH)
 
   await treePage(page).person('Louis Morel').click()
-  await expect(page).toHaveURL(/\/tree\/louis-morel$/)
+  await expect(page).toHaveURL(/\/tree\/louis-morel#/)
   await treePage(page).person('Pierre Morel').click()
-  await expect(page).toHaveURL(/\/tree\/pierre-morel$/)
+  await expect(page).toHaveURL(/\/tree\/pierre-morel#/)
   await personSheet(page).close.click()
 
-  await expect(page).toHaveURL(new RegExp(`${DEMO_TREE_PATH}$`))
+  await expect(page).toHaveURL(new RegExp(`${DEMO_TREE_PATH}#`))
   await expect(personSheet(page).close, 'no sheet comes back').toBeHidden()
 })
 

@@ -47,9 +47,10 @@ not that strangers are kept out by a login.
   there.
 - A link carries its secret in the fragment (`/f/<familyId>#<key>`): the
   fragment is never sent in requests, server logs or `Referer` headers. The app
-  moves it to local storage on arrival and sends it as a header. An address
-  copied from the browser's bar therefore opens nothing elsewhere: the screen
-  it lands on says so, and how to copy the real link.
+  moves it to local storage on arrival and sends it as a header. The address
+  bar of every family page shows the family key (the read-only one on a
+  reader's device), since people share a page by copying its address; the
+  **keeper key never shows there**, only on the share page.
 - Three roles: **reader** (optional read-only link, for the in-laws or a
   printed QR code), **contributor** (the family link), **keeper**.
 - The keeper can **replace** the family link: the old one stops working at once

@@ -5,6 +5,8 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, RouterProvider } from 'react-router'
 
 import { adoptFamilyLink } from '@/features/family-access/adopt-family-link'
+import { watchRememberedFamilies } from '@/features/family-access/remembered-families'
+import { keepAddressShareable } from '@/features/family-access/shareable-address'
 import { watchAddressFragment } from '@/infrastructure/browser'
 import { routes } from '@/infrastructure/router/routes'
 import { AppProviders } from '@/presentation/app-providers'
@@ -22,13 +24,22 @@ if (container === null) {
 applyPhotoTone()
 applyPhotosShown()
 adoptFamilyLink()
+keepAddressShareable()
 
 const router = createBrowserRouter(routes)
 
-watchAddressFragment(() => {
-  adoptFamilyLink()
-  void router.revalidate()
-})
+const followAddress = (): void => {
+  if (adoptFamilyLink()) {
+    // The router may still be settling the navigation that brought the link.
+    queueMicrotask(() => void router.revalidate())
+  }
+  keepAddressShareable()
+}
+
+// Both: the router hears of a link pasted over the open page before `hashchange` does.
+router.subscribe(followAddress)
+watchAddressFragment(followAddress)
+watchRememberedFamilies(keepAddressShareable)
 
 createRoot(container).render(
   <StrictMode>

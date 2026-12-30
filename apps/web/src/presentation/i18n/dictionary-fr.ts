@@ -224,7 +224,7 @@ export const FR_DICTIONARY = defineDictionary({
     keyless: {
       title: 'Cette adresse ne suffit pas',
       what: 'Sur l’appareil où l’arbre s’ouvre, touchez « Menu », « Partager », puis « Copier le lien ». Ouvrez ce lien ici, ou collez-le.',
-      why: 'L’adresse affichée en haut du navigateur n’ouvre l’arbre que sur un appareil qui a déjà reçu le lien. Rien n’est perdu : l’arbre est toujours là.'
+      why: 'Il lui manque la fin, qui ouvre l’arbre sur un nouvel appareil. Rien n’est perdu : l’arbre est toujours là.'
     },
     refused: {
       newLink: 'J’ai reçu un nouveau lien',

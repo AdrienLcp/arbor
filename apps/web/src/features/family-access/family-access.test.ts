@@ -6,11 +6,13 @@ import { DEMO_FAMILY_ID, DEMO_FAMILY_KEY } from '@arbor/protocol/demo-family'
 import {
   afterAccepted,
   afterRefused,
+  type FamilyAccess,
   keysToTry,
   keysToTryFor,
   NO_FAMILY_ACCESS,
   ONLOOKER,
   personIdOfMe,
+  shareableKey,
   signingAuthor,
   withReceivedKey
 } from './family-access'
@@ -21,6 +23,27 @@ const READER_KEY = 'reader-key-aaaaaaaaaaa'
 const NEW_FAMILY_KEY = 'new-family-key-aaaaaaa'
 
 describe('family access', () => {
+  it('[family-access] shows the family key in the address, else the read-only one, never the keeper’s', () => {
+    const withKeys = (keys: FamilyAccess['keys']): FamilyAccess => ({
+      ...NO_FAMILY_ACCESS,
+      keys
+    })
+
+    expect(
+      shareableKey(
+        withKeys({
+          contributor: FAMILY_KEY,
+          keeper: KEEPER_KEY,
+          reader: READER_KEY
+        })
+      )
+    ).toBe(FAMILY_KEY)
+    expect(
+      shareableKey(withKeys({ keeper: KEEPER_KEY, reader: READER_KEY }))
+    ).toBe(READER_KEY)
+    expect(shareableKey(withKeys({ keeper: KEEPER_KEY }))).toBeNull()
+  })
+
   it('[family-access] tries a link just received before the keys it already holds, most powerful first', () => {
     const access = withReceivedKey(
       {

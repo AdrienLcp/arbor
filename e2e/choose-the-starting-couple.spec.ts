@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test'
 import {
   addRelative,
   createFamilyFromHome,
-  openHydrated,
-  openSheetFromTree
+  openSheetFromTree,
+  waitForHydration
 } from './support/journeys'
 import { familyAppBar, familySettingsPage } from './support/locators'
 
@@ -33,7 +33,8 @@ test('[e2e] the keeper chooses the couple the tree starts from, kept after a rel
   await page.getByRole('option', { name: COUPLE }).click()
   await expect(settings.startsFrom(COUPLE)).toBeVisible()
 
-  await openHydrated(page, page.url())
+  await page.reload()
+  await waitForHydration(page)
   await expect(
     settings.startsFrom(COUPLE),
     'the choice is the family’s, not the page’s'

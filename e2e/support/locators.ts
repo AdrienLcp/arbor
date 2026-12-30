@@ -25,6 +25,9 @@ export const sharePage = (page: Page) => ({
   familyLink: page
     .getByRole('region', { name: 'The family link' })
     .locator('.shared-link-address'),
+  keeperLink: page
+    .getByRole('region', { name: 'Your keeper link' })
+    .locator('.shared-link-address'),
   openTree: page.getByRole('link', { name: 'Open the tree' })
 })
 

@@ -81,6 +81,10 @@ export const keysToTryFor = (
 export const strongestRole = (access: FamilyAccess): Role | null =>
   ROLES_BY_REACH.find((role) => access.keys[role] !== undefined) ?? null
 
+/** The key an address may show and hand on: the family link's, else the read-only one's; never the keeper's, which stays on the share page. */
+export const shareableKey = (access: FamilyAccess): AccessKey | null =>
+  access.keys.contributor ?? access.keys.reader ?? null
+
 /** A link just opened: its key is tried first, unless the device already holds it. */
 export const withReceivedKey = (
   access: FamilyAccess,

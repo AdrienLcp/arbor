@@ -1,22 +1,25 @@
-import {
-  dropFragmentFromAddress,
-  openedAddress
-} from '@/infrastructure/browser'
+import { openedAddress, showFragmentInAddress } from '@/infrastructure/browser'
 
 import { receivedLinkAt } from './received-link'
-import { receiveFamilyLink } from './remembered-families'
+import { receiveFamilyLink, rememberedFamily } from './remembered-families'
 
 /**
- * A family link carries its key in the fragment: the key moves to the
- * device's memory and leaves the address bar, before the router reads it.
+ * A family link carries its key in the fragment: a key this device does not
+ * hold yet moves to its memory and leaves the address bar until the family
+ * accepts it. Says whether there was one.
  */
-export const adoptFamilyLink = (): void => {
+export const adoptFamilyLink = (): boolean => {
   const link = receivedLinkAt(openedAddress())
 
-  if (link === null) {
-    return
+  if (
+    link === null ||
+    Object.values(rememberedFamily(link.familyId).keys).includes(link.key)
+  ) {
+    return false
   }
 
   receiveFamilyLink(link)
-  dropFragmentFromAddress()
+  showFragmentInAddress(null)
+
+  return true
 }

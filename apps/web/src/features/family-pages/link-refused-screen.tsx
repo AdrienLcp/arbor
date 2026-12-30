@@ -11,7 +11,7 @@ import { useTranslate } from '@/presentation/i18n/i18n-context'
 import './family-notice.sass'
 
 type LinkRefusedScreenProps = {
-  /** `keyless`: an address copied from the browser's bar, which never shows the key; `refused`: a link replaced or revoked. */
+  /** `keyless`: an address that came without its key; `refused`: a link replaced or revoked. */
   reason: 'keyless' | 'refused'
 }
 

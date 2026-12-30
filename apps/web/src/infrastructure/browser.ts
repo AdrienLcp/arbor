@@ -55,10 +55,23 @@ export const openedAddress = (): { fragment: string; pathname: string } => ({
   pathname: window.location.pathname
 })
 
-/** Takes the fragment off the address bar without a reload, so a key it carried is not left on screen or in a copied URL. */
-export const dropFragmentFromAddress = (): void => {
-  const { pathname, search } = window.location
-  window.history.replaceState(window.history.state, '', `${pathname}${search}`)
+/** Puts `fragment` in the address bar in place of the one there, `null` for none, without a reload or a new history entry. */
+export const showFragmentInAddress = (fragment: string | null): void => {
+  const { hash, pathname, search } = window.location
+  const shownHash = fragment === null ? '' : `#${fragment}`
+
+  if (hash !== shownHash) {
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${pathname}${search}${shownHash}`
+    )
+  }
+}
+
+/** Takes out the canonical address, the home page's: a phone's browser shares it in place of the page on screen. */
+export const dropCanonicalAddress = (): void => {
+  document.querySelector('link[rel="canonical"]')?.remove()
 }
 
 /** Calls `onChange` when only the fragment changes — a link to the open page pasted in the address bar, which loads nothing. */

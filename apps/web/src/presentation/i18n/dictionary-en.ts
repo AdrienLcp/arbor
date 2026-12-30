@@ -220,7 +220,7 @@ export const EN_DICTIONARY = defineDictionary({
     keyless: {
       title: 'This address is not enough',
       what: 'On the device where the tree opens, tap “Menu”, “Share”, then “Copy the link”. Open that link here, or paste it.',
-      why: 'The address shown at the top of the browser only opens the tree on a device that already received the link. Nothing is lost: the tree is still there.'
+      why: 'Its end is missing, the part that opens the tree on a new device. Nothing is lost: the tree is still there.'
     },
     refused: {
       newLink: 'I received a new link',

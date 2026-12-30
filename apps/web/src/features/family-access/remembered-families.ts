@@ -23,6 +23,13 @@ import type { ReceivedLink } from './received-link'
  */
 let familiesInThisTab: StoredFamilies | null = null
 
+let onFamiliesChange: () => void = () => undefined
+
+/** Calls `onChange` each time what the device remembers changes — a key received, replaced or turned off. */
+export const watchRememberedFamilies = (onChange: () => void): void => {
+  onFamiliesChange = onChange
+}
+
 const rememberedFamilies = (): StoredFamilies => {
   if (familiesInThisTab !== null) {
     return familiesInThisTab
@@ -66,6 +73,7 @@ export const rememberFamily = (
     writeStoredFamilies(familiesInThisTab),
     'Remembering the family on this device'
   )
+  onFamiliesChange()
 }
 
 /** A family link just opened or pasted: its key is tried first the next time the family opens. */
