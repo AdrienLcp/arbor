@@ -43,10 +43,11 @@ export default defineConfig({
     : {
         command: [
           'pnpm --filter @arbor/web exec vite build',
-          '&& pnpm --filter @arbor/worker exec wrangler dev',
-          `--ip 127.0.0.1 --port ${WORKER_PORT}`,
-          `--persist-to ${WORKER_STATE}`
+          '&& pnpm --filter @arbor/worker exec cf build',
+          '&& pnpm --filter @arbor/worker exec vite preview',
+          `--host 127.0.0.1 --port ${WORKER_PORT} --strictPort`
         ].join(' '),
+        env: { WORKER_STATE },
         reuseExistingServer: false,
         timeout: 180_000,
         url: APP_URL

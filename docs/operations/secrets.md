@@ -100,7 +100,7 @@ list of the repository's secrets with today's date beside both.
 - **Production:** set on the Worker with `pnpm worker:secret`, from the entry
   `arbor ADMIN_KEY` ([hosting.md](hosting.md), _Worker secrets_). The Worker
   must have it to deploy.
-- **Local dev:** only a `wrangler dev` that has to erase someone needs it, in
+- **Local dev:** only a `cf dev` that has to erase someone needs it, in
   the git-ignored `apps/worker/.dev.vars`, filled from the same entry. Unlock
   first (_Unlocking_), then from the repository root:
 
@@ -120,7 +120,7 @@ anything else, because Cloudflare and GitHub never give a secret back.
    `arbor <VARIABLE>`, as `arbor ADMIN_KEY`. Its password is the value; for a
    random one, Bitwarden's generator at 40 characters or more.
 2. Hand it on: to the Worker (`pnpm worker:secret`, [hosting.md](hosting.md), _Worker secrets_), to
-   `secrets.required` in `apps/worker/wrangler.jsonc`, and to the git-ignored
+   `apps/worker/cloudflare.config.ts` as `bindings.secret()`, and to the git-ignored
    `apps/worker/.dev.vars` for local dev.
 
 ## Renew a token

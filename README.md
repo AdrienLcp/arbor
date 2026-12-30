@@ -41,7 +41,7 @@ pnpm seed    # in another terminal: creates the example family locally, prints i
 ```
 
 The worker runs with its Durable Objects on real local SQLite files
-(`apps/worker/.wrangler/`); there is no database to install.
+(`apps/worker/.cloudflare/`); there is no database to install.
 
 ```sh
 pnpm validate          # lint, spell check, build, unit and end-to-end tests
@@ -50,7 +50,7 @@ pnpm lighthouse:quick  # accessibility, best practices and SEO audit
 
 ## Deploy
 
-Every push to `main` that passes CI is deployed by `wrangler deploy` to
+Every push to `main` that passes CI is deployed by `cf deploy` to
 `arbor.adrienlcp.com`; `pnpm ship` pushes and watches the run. Its CI secrets
 come from the personal Bitwarden through `pnpm secrets:sync`, and the Worker's
 `ADMIN_KEY` from the item `arbor ADMIN_KEY`.

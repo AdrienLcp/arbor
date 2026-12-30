@@ -5,6 +5,8 @@ export const HOSTING = {
   cloudflareZoneId: '7287a21bea71667f9344cb4f80087729',
   githubRepository: 'AdrienLcp/arbor',
   publicDomain: 'arbor.adrienlcp.com',
-  /** Where wrangler and wrangler.jsonc live: `.`, or the Worker's app in a monorepo (`apps/worker`). */
-  workerDirectory: 'apps/worker'
+  /** Where cf and cloudflare.config.ts live: `.`, or the Worker's app in a monorepo (`apps/worker`). */
+  workerDirectory: 'apps/worker',
+  /** `name` in `apps/worker/cloudflare.config.ts`. */
+  workerName: 'arbor'
 } as const

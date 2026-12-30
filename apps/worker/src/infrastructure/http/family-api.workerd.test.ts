@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 
 import { issuedKeySchema } from '@arbor/protocol/access'
 import type { Author } from '@arbor/protocol/change-log'
@@ -65,9 +65,6 @@ const familyWithOneEdit = async () => {
     })
   return { family, record }
 }
-
-beforeAll(api.start)
-afterAll(api.stop)
 
 describe('[front door] the worker', () => {
   it('[front door] answers the health check', async () => {

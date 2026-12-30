@@ -3,7 +3,7 @@
 The CI workflow, `.github/workflows/ci.yml`, checks every push to `main`: its
 `validate` job runs lint, spelling, build, unit tests, end-to-end tests and
 Lighthouse, its `actionlint` job lints the workflows. Once both pass, the
-`deploy` job builds again and runs `wrangler deploy` for the Worker `arbor`,
+`deploy` job builds again and runs `cf deploy` for the Worker `arbor`,
 which serves the web app and the API together. Shipping is pushing; nothing is
 built or deployed from this machine.
 
@@ -53,6 +53,6 @@ arbor → Deployments_, a previous version → _Rollback_. The next deploy
 replaces the rollback.
 
 A rollback brings back code, not data: each family lives in its Durable Object
-and is left as it is. A deploy that changed the `migrations` of
-`apps/worker/wrangler.jsonc` is not undone by either way: read the comment
-above them before touching them.
+and is left as it is. A deploy that changed the `exports` of
+`apps/worker/cloudflare.config.ts` is not undone by either way: a class taken
+out of them, renamed or marked `deleted` loses its families.

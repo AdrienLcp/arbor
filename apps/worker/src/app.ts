@@ -1,3 +1,4 @@
+import { exports } from 'cloudflare:workers'
 import { zValidator } from '@hono/zod-validator'
 import { type Context, Hono } from 'hono'
 
@@ -46,7 +47,7 @@ export const createApp = (): WorkerApp => {
   const app: WorkerApp = new Hono()
 
   app.use(async (context, next) => {
-    context.set('rooms', familyRoomsOf(context.env.FAMILY_ROOMS))
+    context.set('rooms', familyRoomsOf(exports.FamilyRoom))
     await next()
   })
 

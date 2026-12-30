@@ -23,7 +23,7 @@ Usage: pnpm lighthouse [--quick] [<path> ...]
   LIGHTHOUSE_DEBUGGING_PORT  pin the browser's debugging port
   -h, --help                 this help
 
-Needs pnpm build first (the worker serves apps/web/dist under wrangler dev)
+Needs pnpm build first (the worker serves apps/web/dist under vite preview)
 and Chromium for Playwright. Writes its reports to lighthouse-reports/.
 Exits 0 when every page scores 100, 1 otherwise.`)
 
@@ -42,7 +42,7 @@ Exits 0 when every page scores 100, 1 otherwise.`)
  * and no page-level emulation reaches it.
  *
  * `LIGHTHOUSE_BASE_URL` audits a deployment; otherwise the built web app is
- * served by the worker under `wrangler dev`, the way the end-to-end journeys
+ * served by the worker under `vite preview`, the way the end-to-end journeys
  * run it, with a state directory of its own so the demo family is built fresh.
  *
  * `LIGHTHOUSE_DEBUGGING_PORT` pins the browser's debugging port; otherwise the
@@ -128,10 +128,11 @@ const startLocalWorker = async (): Promise<{
   const origin = `http://127.0.0.1:${workerPort}`
   const state = await mkdtemp(join(tmpdir(), 'arbor-lighthouse-'))
   const server = spawn(
-    `pnpm --filter @arbor/worker exec wrangler dev --ip 127.0.0.1 --port ${workerPort} --persist-to ${state}`,
+    `pnpm --filter @arbor/worker exec vite preview --host 127.0.0.1 --port ${workerPort} --strictPort`,
     {
       cwd: ROOT,
       detached: process.platform !== 'win32',
+      env: { ...process.env, WORKER_STATE: state },
       shell: true,
       stdio: 'ignore'
     }

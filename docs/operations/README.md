@@ -38,7 +38,7 @@ the state was refused (the message says which), `2` a bad option; `ci:watch --no
 | The site              | https://arbor.adrienlcp.com, the Worker `arbor`, deployed by CI ([hosting.md](hosting.md)) |
 | Repository            | `AdrienLcp/arbor` on GitHub; a push to `main` runs `.github/workflows/ci.yml`              |
 | Secrets               | The personal Bitwarden account, read at run time; never a committed file, never a `.env`   |
-| Hosting identifiers   | `scripts/operations/hosting.ts`; the Worker itself in `apps/worker/wrangler.jsonc`         |
+| Hosting identifiers   | `scripts/operations/hosting.ts`; the Worker itself in `apps/worker/cloudflare.config.ts`   |
 | Bitwarden entry names | `scripts/operations/secret-entries.ts`, and `arbor ADMIN_KEY` ([secrets.md](secrets.md))   |
 
 ## Tools on the machine
