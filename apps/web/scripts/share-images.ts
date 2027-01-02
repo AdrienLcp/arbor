@@ -8,29 +8,32 @@ import { SHARE_CARD_SIZE } from '../src/infrastructure/seo/share-card-size.ts'
 
 if (process.argv.includes('--help') || process.argv.includes('-h')) {
   process.stdout.write(`pnpm share-images — prints the share card and the raster icons from their
-sources: share-card.html into og-image.png, favicon.svg into the iOS
-home-screen icon and favicon.ico. Run it after changing either source.
+sources: share-card.html into og-image.png, favicon.svg into the app icons,
+the iOS home-screen icon and favicon.ico. Run it after changing either source.
 
 Usage: pnpm share-images [-h, --help]
 
 Needs Chromium for Playwright. Writes apps/web/public/og-image.png,
-apple-touch-icon.png and favicon.ico. Exits 0 once written, 1 on a failure.\n`)
+apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-512.png and
+favicon.ico. Exits 0 once written, 1 on a failure.\n`)
   process.exit(0)
 }
 
 /**
  * Prints the share card and the raster icons from their sources:
- * `share-card.html` into `og-image.png`, `favicon.svg` into the iOS home-screen
- * icon and the `favicon.ico` some crawlers ask for whatever the page links.
+ * `share-card.html` into `og-image.png`, `favicon.svg` into the app icons,
+ * the iOS home-screen icon and the `favicon.ico` some crawlers ask for
+ * whatever the page links.
  */
 
 const WEB_DIR = join(import.meta.dirname, '..')
 const PUBLIC_DIR = join(WEB_DIR, 'public')
 
-/** iOS rounds the corners itself, so the square is full-bleed, on the album's paper, the mark kept clear of the rounded corners. */
+/** Home-screen squares are full-bleed on the album's paper, the mark kept clear of rounded corners and Android's maskable circle. */
+const APP_ICON_BACKGROUND = '#f1f5f8'
 const IOS_TOUCH_ICON_SIZE = 180
-const IOS_TOUCH_ICON_BACKGROUND = '#f1f5f8'
-const IOS_TOUCH_ICON_MARK_SHARE = 0.7
+const APP_ICON_MARK_SHARE = 0.7
+const MASKABLE_ICON_MARK_SHARE = 0.58
 const LEGACY_ICO_SIZE = 48
 
 /** An ICO file holding one PNG image, which every browser reads since Vista. */
@@ -90,9 +93,21 @@ try {
     join(PUBLIC_DIR, 'apple-touch-icon.png'),
     await renderFavicon(
       IOS_TOUCH_ICON_SIZE,
-      IOS_TOUCH_ICON_BACKGROUND,
-      IOS_TOUCH_ICON_MARK_SHARE
+      APP_ICON_BACKGROUND,
+      APP_ICON_MARK_SHARE
     )
+  )
+  await writeFile(
+    join(PUBLIC_DIR, 'icon-192.png'),
+    await renderFavicon(192, APP_ICON_BACKGROUND, APP_ICON_MARK_SHARE)
+  )
+  await writeFile(
+    join(PUBLIC_DIR, 'icon-512.png'),
+    await renderFavicon(512, APP_ICON_BACKGROUND, APP_ICON_MARK_SHARE)
+  )
+  await writeFile(
+    join(PUBLIC_DIR, 'icon-maskable-512.png'),
+    await renderFavicon(512, APP_ICON_BACKGROUND, MASKABLE_ICON_MARK_SHARE)
   )
   await writeFile(
     join(PUBLIC_DIR, 'favicon.ico'),

@@ -1,0 +1,33 @@
+{
+  "background_color": "#f1f5f8",
+  "description": "Votre arbre généalogique, en ligne et à plusieurs. Vous l’envoyez sur WhatsApp, chacun y ajoute les siens, et il s’imprime en grand.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "/icon-maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "lang": "fr",
+  "name": "Arbor — L’arbre de votre famille",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "Arbor",
+  "start_url": "/",
+  "theme_color": "#f1f5f8"
+}

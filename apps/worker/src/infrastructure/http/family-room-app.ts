@@ -58,6 +58,8 @@ export type FamilyRoomApp = {
   fetchDemo: (request: Request) => Promise<Response>
   /** Builds the demo family if the object holds none yet; its family link opens with the public demo key. */
   openDemo: (photoFiles: DemoPhotoFiles) => Promise<void>
+  /** The family's name alone, for link previews, without creating storage or exposing anyone in it. */
+  readName: () => string | null
 }
 
 /**
@@ -171,6 +173,8 @@ export const familyRoomApp = ({
         })
       )
       isOpen = true
-    }
+    },
+    readName: () =>
+      isOpen ? (stores.family.readSettings()?.name ?? null) : null
   }
 }

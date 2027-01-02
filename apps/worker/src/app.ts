@@ -77,7 +77,11 @@ export const createApp = (): WorkerApp => {
   app.all(`${API_PREFIX}/*`, () =>
     apiError('not_found', 'No route behind this address')
   )
-  app.all('*', (context) => serveWebApp(context.req.raw, context.env.ASSETS))
+  app.all('*', (context) =>
+    serveWebApp(context.req.raw, context.env.ASSETS, (familyId) =>
+      context.var.rooms.readName(familyId)
+    )
+  )
 
   app.onError(answerUnexpected)
 

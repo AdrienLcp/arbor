@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { describe, expect, test } from 'vitest'
+import { z } from 'zod'
 
 import { PAGE_ROUTES } from '@arbor/protocol/page-routes'
 import { SITE_ORIGIN } from '@arbor/protocol/site'
@@ -44,6 +45,41 @@ describe('share card', () => {
     expect(pngSize(bytes)).toBe(
       `${SHARE_CARD_SIZE.width}x${SHARE_CARD_SIZE.height}`
     )
+  })
+})
+
+const manifestSchema = z.object({
+  display: z.string(),
+  icons: z.array(
+    z.object({
+      purpose: z.string(),
+      sizes: z.string(),
+      src: z.string()
+    })
+  )
+})
+
+describe('web app manifest', () => {
+  test('links a standalone manifest whose icons match their files', () => {
+    expect(INDEX_HTML).toContain(
+      '<link href="/manifest.webmanifest" rel="manifest" />'
+    )
+
+    const manifest = manifestSchema.parse(
+      JSON.parse(
+        readFileSync(resolve(PUBLIC_DIRECTORY, 'manifest.webmanifest'), 'utf8')
+      )
+    )
+
+    expect(manifest.display).toBe('standalone')
+    expect(manifest.icons.some((icon) => icon.purpose === 'maskable')).toBe(
+      true
+    )
+
+    for (const icon of manifest.icons) {
+      const bytes = readFileSync(resolve(PUBLIC_DIRECTORY, `.${icon.src}`))
+      expect(pngSize(bytes)).toBe(icon.sizes)
+    }
   })
 })
 

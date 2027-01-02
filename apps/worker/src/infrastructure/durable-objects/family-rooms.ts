@@ -23,6 +23,7 @@ export type FamilyRooms = {
   fetch: (familyId: FamilyId, request: Request) => Promise<Response>
   /** Sends a request to the public demo, built first if it is not there yet. */
   fetchDemo: (request: Request) => Promise<Response>
+  readName: (familyId: FamilyId) => Promise<string | null>
 }
 
 export const familyRoomsOf = (
@@ -35,6 +36,7 @@ export const familyRoomsOf = (
     erasePerson: async (familyId, personId) =>
       roomOf(familyId).erasePerson(personId),
     fetch: (familyId, request) => roomOf(familyId).fetch(request),
-    fetchDemo: (request) => roomOf(DEMO_FAMILY_ID).fetchDemo(request)
+    fetchDemo: (request) => roomOf(DEMO_FAMILY_ID).fetchDemo(request),
+    readName: (familyId) => roomOf(familyId).readName()
   }
 }

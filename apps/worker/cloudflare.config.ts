@@ -14,6 +14,11 @@ export default defineConfig({
         '!/favicon.svg',
         '!/favicon.ico',
         '!/apple-touch-icon.png',
+        '!/icon-192.png',
+        '!/icon-512.png',
+        '!/icon-maskable-512.png',
+        '!/manifest.webmanifest',
+        '!/sw.js',
         '!/og-image.png',
         '!/robots.txt',
         '!/sitemap.xml'

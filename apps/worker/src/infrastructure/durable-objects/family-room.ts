@@ -73,6 +73,10 @@ export class FamilyRoom extends DurableObject<Env> {
     return this.app.erasePerson(personId)
   }
 
+  readName(): string | null {
+    return this.app.readName()
+  }
+
   override fetch(request: Request): Promise<Response> {
     return this.app.fetch(request)
   }

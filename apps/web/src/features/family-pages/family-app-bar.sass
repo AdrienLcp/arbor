@@ -128,6 +128,9 @@
     border: var(--stroke-thin) solid var(--ghost)
     border-radius: var(--radius-frame)
     box-shadow: var(--shadow-popover)
+    display: flex
+    flex-direction: column
+    overflow: clip
     padding: var(--space-xs)
     transition: opacity var(--transition-fast) var(--ease-out), translate var(--transition-fast) var(--ease-out)
 
@@ -141,7 +144,10 @@
 
   .family-bar-menu
     display: grid
+    min-block-size: 0
     outline: none
+    overflow-y: auto
+    overscroll-behavior: contain
 
   .family-bar-menu-section
     display: grid

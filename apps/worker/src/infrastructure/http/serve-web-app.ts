@@ -1,11 +1,18 @@
+import { type FamilyId, familyIdSchema } from '@arbor/protocol/access'
 import { PAGE_ROUTES } from '@arbor/protocol/page-routes'
 import { SITE_ORIGIN } from '@arbor/protocol/site'
 
 export type AssetFetcher = Pick<Fetcher, 'fetch'>
 
+export type ReadFamilyName = (familyId: FamilyId) => Promise<string | null>
+
 const PAGE_PATTERNS = Object.values(PAGE_ROUTES).map(
   (pathname) => new URLPattern({ pathname })
 )
+
+const FAMILY_PAGE_PATTERN = new URLPattern({
+  pathname: `${PAGE_ROUTES.family}{/*}?`
+})
 
 const withoutTrailingSlash = (pathname: string): string =>
   pathname.length > 1 && pathname.endsWith('/')
@@ -16,6 +23,45 @@ const isPagePath = (pathname: string): boolean =>
   PAGE_PATTERNS.some((page) =>
     page.test({ pathname: withoutTrailingSlash(pathname) })
   )
+
+const familyIdOfPath = (pathname: string): FamilyId | null => {
+  const match = FAMILY_PAGE_PATTERN.exec({
+    pathname: withoutTrailingSlash(pathname)
+  })
+  const parsed = familyIdSchema.safeParse(match?.pathname.groups.familyId)
+  return parsed.success ? parsed.data : null
+}
+
+const escapeHtml = (value: string): string =>
+  value
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+
+const withFamilyShareMeta = ({
+  familyName,
+  html,
+  pageUrl
+}: {
+  familyName: string
+  html: string
+  pageUrl: string
+}): string => {
+  const title = escapeHtml(`${familyName} — Arbor`)
+  const url = escapeHtml(pageUrl)
+
+  return html
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${title}</title>`)
+    .replace(
+      /<meta\b[^>]*property="og:title"[^>]*>/,
+      () => `<meta content="${title}" property="og:title" />`
+    )
+    .replace(
+      /<meta\b[^>]*property="og:url"[^>]*>/,
+      () => `<meta content="${url}" property="og:url" />`
+    )
+}
 
 /**
  * The page path in lower case, for an address a QR code wrote in capitals:
@@ -51,10 +97,12 @@ const appDocument = async (
 /**
  * Any address gets the web app so it can render its own not-found page,
  * but one that names no page answers 404 for crawlers and link checkers.
+ * Family pages keep `noindex`, and carry the tree's name alone for link previews.
  */
 export const serveWebApp = async (
   request: Request,
-  assets: AssetFetcher
+  assets: AssetFetcher,
+  readFamilyName?: ReadFamilyName
 ): Promise<Response> => {
   const url = new URL(request.url)
   const lowerCasePath = lowerCasePagePath(url.pathname)
@@ -73,12 +121,39 @@ export const serveWebApp = async (
     return app
   }
 
-  const unlisted = new Response(app.body, {
-    headers: app.headers,
+  const isHtmlMethod = request.method === 'GET' || request.method === 'HEAD'
+  const familyId =
+    app.status === 200 && isHtmlMethod && readFamilyName !== undefined
+      ? familyIdOfPath(url.pathname)
+      : null
+  const familyName =
+    familyId !== null && readFamilyName !== undefined
+      ? await readFamilyName(familyId)
+      : null
+
+  const headers = new Headers(app.headers)
+  headers.set('X-Robots-Tag', 'noindex')
+
+  if (familyName === null || familyName.length === 0) {
+    return new Response(app.body, {
+      headers,
+      status: app.status,
+      statusText: app.statusText
+    })
+  }
+
+  const html = withFamilyShareMeta({
+    familyName,
+    html: await app.text(),
+    pageUrl: `${url.origin}${withoutTrailingSlash(url.pathname)}`
+  })
+  headers.set('Cache-Control', 'private, no-cache')
+  headers.delete('Content-Length')
+  headers.delete('ETag')
+
+  return new Response(request.method === 'HEAD' ? null : html, {
+    headers,
     status: app.status,
     statusText: app.statusText
   })
-  unlisted.headers.set('X-Robots-Tag', 'noindex')
-
-  return unlisted
 }
